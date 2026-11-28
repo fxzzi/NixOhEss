@@ -25,22 +25,22 @@ in
           text-stop = "dontshow";
         };
       };
-    };
-    hj.systemd.services.mpd-notification = {
-      description = "Notify about tracks played by mpd ";
-      documentation = [ "https://github.com/eworm-de/mpd-notification" ];
-      wantedBy = [ "mpd.service" ];
-      requires = [ "mpd.service" ];
-      # make sure it starts and stops with mpd
-      partOf = [ "mpd.service" ];
-      serviceConfig = {
-        Restart = "on-failure";
-        ExecStart = "${getExe pkgs.mpd-notification}";
+      systemd.services.mpd-notification = {
+        description = "Notify about tracks played by mpd ";
+        documentation = [ "https://github.com/eworm-de/mpd-notification" ];
+        wantedBy = [ "mpd.service" ];
+        requires = [ "mpd.service" ];
+        # make sure it starts and stops with mpd
+        partOf = [ "mpd.service" ];
+        serviceConfig = {
+          Restart = "on-failure";
+          ExecStart = "${getExe pkgs.mpd-notification}";
+        };
+        restartTriggers = [
+          config.hj.xdg.config.files."mpd-notification.conf".source
+          pkgs.mpd-notification
+        ];
       };
-      restartTriggers = [
-        config.hj.xdg.config.files."mpd-notification.conf".source
-        pkgs.mpd-notification
-      ];
     };
   };
 }

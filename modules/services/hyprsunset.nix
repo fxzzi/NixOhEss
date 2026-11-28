@@ -16,11 +16,11 @@ in
       packages = [
         pkgs.hyprsunset
       ];
-    };
-    hj.systemd.services.hyprsunset = self.lib.mkGraphicalService {
-      description = "Hyprsunset blue light filter";
-      # --identity starts hyprsunset without changing temperature
-      exec = "${getExe pkgs.hyprsunset} --identity";
+      systemd.services.hyprsunset = self.lib.mkGraphicalService {
+        description = "Hyprsunset blue light filter";
+        # --identity starts hyprsunset without changing temperature
+        exec = "${getExe pkgs.hyprsunset} --identity";
+      };
     };
   };
 }

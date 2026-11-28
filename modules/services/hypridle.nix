@@ -85,21 +85,21 @@ in
           };
         };
       };
-    };
-    hj.systemd.services.hypridle = self.lib.mkGraphicalService {
-      description = "Hyprland's idle daemon";
-      exec = getExe pkgs.hypridle;
-      extra = {
-        path = [
-          config.programs.hyprland.package # for hyprctl
-          pkgs.procps # for pidof
-          pkgs.hyprlock
-        ];
-        restartTriggers = [
-          config.hj.xdg.config.files."hypr/hypridle.conf".source
-          pkgs.hypridle
-          pkgs.hyprlock
-        ];
+      systemd.services.hypridle = self.lib.mkGraphicalService {
+        description = "Hyprland's idle daemon";
+        exec = getExe pkgs.hypridle;
+        extra = {
+          path = [
+            config.programs.hyprland.package # for hyprctl
+            pkgs.procps # for pidof
+            pkgs.hyprlock
+          ];
+          restartTriggers = [
+            config.hj.xdg.config.files."hypr/hypridle.conf".source
+            pkgs.hypridle
+            pkgs.hyprlock
+          ];
+        };
       };
     };
   };

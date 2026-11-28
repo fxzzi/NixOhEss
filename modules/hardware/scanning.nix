@@ -11,9 +11,9 @@ in
 {
   options.cfg.hardware.scanning.enable = mkEnableOption "scanning";
   config = mkIf cfg.enable {
-    hardware = {
-      sane.enable = true;
-      sane.extraBackends = [ pkgs.sane-airscan ];
+    hardware.sane = {
+      enable = true;
+      extraBackends = [ pkgs.sane-airscan ];
     };
     environment.systemPackages = [ pkgs.simple-scan ];
     users.users.${config.cfg.core.username}.extraGroups = [

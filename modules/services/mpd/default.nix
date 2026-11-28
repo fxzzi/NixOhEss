@@ -47,20 +47,20 @@ in
         replaygain_missing_preamp "-10"
         restore_paused "yes"
       '';
-    };
-    hj.systemd.services.mpd = {
-      description = "Music Player Daemon";
-      wantedBy = [
-        "default.target"
-      ];
-      serviceConfig = {
-        Restart = "always";
-        ExecStart = "${getExe pkgs.mpd} --systemd";
+      systemd.services.mpd = {
+        description = "Music Player Daemon";
+        wantedBy = [
+          "default.target"
+        ];
+        serviceConfig = {
+          Restart = "always";
+          ExecStart = "${getExe pkgs.mpd} --systemd";
+        };
+        restartTriggers = [
+          config.hj.xdg.config.files."mpd/mpd.conf".source
+          pkgs.mpd
+        ];
       };
-      restartTriggers = [
-        config.hj.xdg.config.files."mpd/mpd.conf".source
-        pkgs.mpd
-      ];
     };
   };
 }

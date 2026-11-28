@@ -142,21 +142,21 @@ in
           };
         };
       };
-    };
-    hj.systemd.services.dunst = {
-      unitConfig = {
-        Description = "Dunst notification daemon";
-        After = [ "graphical-session-pre.target" ];
-        PartOf = [ "graphical-session.target" ];
+      systemd.services.dunst = {
+        unitConfig = {
+          Description = "Dunst notification daemon";
+          After = [ "graphical-session-pre.target" ];
+          PartOf = [ "graphical-session.target" ];
+        };
+        serviceConfig = {
+          Type = "dbus";
+          BusName = "org.freedesktop.Notifications";
+          ExecStart = "${getExe pkgs.dunst}";
+          ExecReload = "${getExe' pkgs.dunst "dunstctl"} reload";
+        };
+        restartTriggers = [ pkgs.dunst ];
+        reloadTriggers = [ config.hj.xdg.config.files."dunst/dunstrc".source ];
       };
-      serviceConfig = {
-        Type = "dbus";
-        BusName = "org.freedesktop.Notifications";
-        ExecStart = "${getExe pkgs.dunst}";
-        ExecReload = "${getExe' pkgs.dunst "dunstctl"} reload";
-      };
-      restartTriggers = [ pkgs.dunst ];
-      reloadTriggers = [ config.hj.xdg.config.files."dunst/dunstrc".source ];
     };
   };
 }
