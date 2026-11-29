@@ -36,6 +36,7 @@ for _, match in ipairs({
 	{ class = "dotnet", initial_title = "Terraria: .*" },
 	{ initial_title = "Clustertruck" },
 	{ class = "dev.magicbean.Longshot" },
+	{ class = "victory.exe" },
 }) do
 	hl.window_rule({ match = match, tag = "+game", fullscreen = true })
 	hl.window_rule({ match = match, tag = "+confine" })
