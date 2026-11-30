@@ -19,7 +19,7 @@ in
         webrtcAddress = ":${toString port}";
         webrtcLocalUDPAddress = ":${toString port}";
         paths = {
-          fazzi = { };
+          stream = { };
         };
         writeQueueSize = 2048;
       };
