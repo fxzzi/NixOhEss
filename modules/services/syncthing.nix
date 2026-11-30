@@ -23,7 +23,7 @@ in
         devices = {
           "kappa".id = "XLI5OMS-7DDAHH3-N4WSXUV-T7VDUT2-BOB6G6V-7C44VO6-EDFGUA2-KOLUEQT";
           "lambda".id = "LLUHUU4-AY7D7DI-6NPBBWJ-2RTPT67-PHXH23H-3RPVPIF-2CEEDW2-DJZPMAD";
-          "fazphone".id = "KDTBUJE-6DU5J27-7UYQE26-QBMFOT2-4IW4QZE-XDSCTUK-LYDB3QO-ZA3MYQ6";
+          "fazphone".id = "A2ZG4GC-TYBKZUK-AC7OMOA-PEAGL47-IJHK3OG-YU3SL4O-WJZTV54-EUIVXQM";
         };
         folders = {
           "music" = {
