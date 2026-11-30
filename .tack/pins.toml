@@ -56,11 +56,13 @@ url = "raf:chroma"
 url = "github:hyprwm/Hyprland"
 patches = [
   # pointer: use plane size hints for HW cursor
-  "https://github.com/hyprwm/Hyprland/pull/17042",
+  # "https://github.com/hyprwm/Hyprland/pull/17042",
   # compositor: session stop changes
   "https://github.com/hyprwm/Hyprland/pull/17098",
   # input: pointer focus from bg layer fixes
   "https://github.com/hyprwm/Hyprland/pull/17106",
+  # Tons of small CM fixes
+  "https://github.com/hyprwm/Hyprland/pull/17135",
 ]
 
 [inputs.niqspkgs]

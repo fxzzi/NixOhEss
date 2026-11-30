@@ -1,0 +1,917 @@
+diff --git a/src/Compositor.cpp b/src/Compositor.cpp
+index 0fd29be6537..24dc7c62014 100644
+--- a/src/Compositor.cpp
++++ b/src/Compositor.cpp
+@@ -1009,20 +1009,11 @@ PImageDescription CCompositor::getHDRImageDescription() {
+         return getDefaultImageDescription();
+     }
+ 
+-    return State::monitorState()->monitors().size() == 1 && State::monitorState()->monitors()[0]->m_output &&
+-            State::monitorState()->monitors()[0]->m_output->parsedEDID.hdrMetadata.has_value() ?
+-        CImageDescription::from(SImageDescription{.transferFunction    = NColorManagement::CM_TRANSFER_FUNCTION_ST2084_PQ,
+-                                                  .primariesNameSet    = true,
+-                                                  .primariesNamed      = NColorManagement::CM_PRIMARIES_BT2020,
+-                                                  .primaries           = NColorManagement::getPrimaries(NColorManagement::CM_PRIMARIES_BT2020),
+-                                                  .masteringPrimaries  = State::monitorState()->monitors()[0]->getMasteringPrimaries(),
+-                                                  .luminances          = {.min       = State::monitorState()->monitors()[0]->minLuminance(HDR_MIN_LUMINANCE),
+-                                                                          .max       = State::monitorState()->monitors()[0]->maxLuminance(HDR_MAX_LUMINANCE),
+-                                                                          .reference = HDR_REF_LUMINANCE},
+-                                                  .masteringLuminances = State::monitorState()->monitors()[0]->getMasteringLuminances(),
+-                                                  .maxCLL              = State::monitorState()->monitors()[0]->maxCLL(),
+-                                                  .maxFALL             = State::monitorState()->monitors()[0]->maxFALL()}) :
+-        DEFAULT_HDR_IMAGE_DESCRIPTION;
++    const auto& MONITORS = State::monitorState()->monitors();
++    if (MONITORS.size() != 1 || !MONITORS[0]->m_output || !MONITORS[0]->m_output->parsedEDID.hdrMetadata.has_value())
++        return DEFAULT_HDR_IMAGE_DESCRIPTION;
++
++    return MONITORS[0]->getHDRImageDescription(NCMType::CM_HDR);
+ }
+ 
+ bool CCompositor::shouldChangePreferredImageDescription() {
+diff --git a/src/config/shared/monitor/MonitorRule.cpp b/src/config/shared/monitor/MonitorRule.cpp
+index cbc7da6163f..3042501574d 100644
+--- a/src/config/shared/monitor/MonitorRule.cpp
++++ b/src/config/shared/monitor/MonitorRule.cpp
+@@ -20,7 +20,7 @@ eMonitorRuleComparisonResult CMonitorRule::compare(const CMonitorRule& other) co
+     const auto SAME_CM = other.m_cmType == m_cmType && other.m_sdrSaturation == m_sdrSaturation && other.m_sdrBrightness == m_sdrBrightness &&
+         other.m_sdrMinLuminance == m_sdrMinLuminance && other.m_sdrMaxLuminance == m_sdrMaxLuminance && other.m_supportsWideColor == m_supportsWideColor &&
+         other.m_supportsHDR == m_supportsHDR && other.m_minLuminance == m_minLuminance && other.m_maxLuminance == m_maxLuminance && other.m_maxAvgLuminance == m_maxAvgLuminance &&
+-        other.m_iccFile == m_iccFile;
++        other.m_iccFile == m_iccFile && other.m_sdrEotf == m_sdrEotf;
+     const auto SAME_POS       = m_offset == other.m_offset;
+     const auto SAME_TRANSFORM = m_transform == other.m_transform;
+     const auto SAME_AUTO_DIR  = m_autoDir == other.m_autoDir;
+diff --git a/src/desktop/rule/windowRule/WindowRuleApplicator.cpp b/src/desktop/rule/windowRule/WindowRuleApplicator.cpp
+index 9224602de07..83b644bc104 100644
+--- a/src/desktop/rule/windowRule/WindowRuleApplicator.cpp
++++ b/src/desktop/rule/windowRule/WindowRuleApplicator.cpp
+@@ -73,6 +73,7 @@ std::unordered_set<CWindowRuleEffectContainer::storageType> CWindowRuleApplicato
+                                std::pair{std::ref(m_noScreenShare), [this] { return noScreenShareEffect(); }},
+                                std::pair{std::ref(m_noVRR), [this] { return noVRREffect(); }},
+                                std::pair{std::ref(m_noAutoHDR), [this] { return noAutoHDREffect(); }},
++                               std::pair{std::ref(m_tonemap), [this] { return tonemapEffect(); }},
+                                std::pair{std::ref(m_persistentSize), [this] { return persistentSizeEffect(); }},
+                                std::pair{std::ref(m_stayFocused), [this] { return stayFocusedEffect(); }},
+                                std::pair{std::ref(m_idleInhibitMode), [this] { return idleInhibitModeEffect(); }},
+@@ -404,7 +405,7 @@ CWindowRuleApplicator::SRuleResult CWindowRuleApplicator::applyDynamicRule(const
+             }
+             case WINDOW_RULE_EFFECT_TONEMAP: {
+                 m_tonemap.first.set(std::get<int64_t>(value), Types::PRIORITY_WINDOW_RULE);
+-                m_noAutoHDR.second |= rule->getPropertiesMask();
++                m_tonemap.second |= rule->getPropertiesMask();
+                 break;
+             }
+             case WINDOW_RULE_EFFECT_STAY_FOCUSED: {
+diff --git a/src/helpers/cm/ColorManagement.hpp b/src/helpers/cm/ColorManagement.hpp
+index 6b6943bafce..6b89d673303 100644
+--- a/src/helpers/cm/ColorManagement.hpp
++++ b/src/helpers/cm/ColorManagement.hpp
+@@ -21,6 +21,9 @@
+ #define HDR_REF_LUMINANCE 203.0f
+ #define HLG_MAX_LUMINANCE 1000.0f
+ 
++// keep in sync with constants.h
++#define ICC_LUT_GAMMA 2.2f
++
+ namespace Render {
+     class ITexture;
+     struct SCMSettings;
+diff --git a/src/helpers/cm/ICC.cpp b/src/helpers/cm/ICC.cpp
+index 94ebef006b0..e5496a3773a 100644
+--- a/src/helpers/cm/ICC.cpp
++++ b/src/helpers/cm/ICC.cpp
+@@ -1,5 +1,6 @@
+ #include "ColorManagement.hpp"
+ #include "../math/Math.hpp"
++#include <cmath>
+ #include <cstddef>
+ #include <fstream>
+ 
+@@ -77,7 +78,7 @@ static std::expected<std::optional<SVCGTTable16>, std::string> readVCGT16(cmsHPR
+ 
+     LOG(Log::DEBUG, "readVCGT16: table has {} channels, {} entries, and entry size of {}", table.channels, table.entries, table.entrySize);
+ 
+-    if (table.channels != 3 || table.entrySize != 2 || table.entries == 0)
++    if (table.channels != 3 || table.entrySize != 2 || table.entries < 2)
+         return std::unexpected("invalid vcgt table size");
+ 
+     size_t tableBytes = (size_t)table.channels * (size_t)table.entries * (size_t)table.entrySize;
+@@ -200,13 +201,16 @@ static std::expected<void, std::string> buildIcc3DLut(cmsHPROFILE profile, SImag
+         return ((size_t)b * image.icc.lutSize * image.icc.lutSize + (size_t)g * image.icc.lutSize + (size_t)r) * 3;
+     };
+ 
++    // linear nodes would be far too sparse in the shadows
++    auto node = [&image](size_t i) -> float { return std::pow(i / float(image.icc.lutSize - 1), ICC_LUT_GAMMA); };
++
+     for (size_t bz = 0; bz < image.icc.lutSize; ++bz) {
+         for (size_t gy = 0; gy < image.icc.lutSize; ++gy) {
+             for (size_t rx = 0; rx < image.icc.lutSize; ++rx) {
+                 float in[3] = {
+-                    rx / float(image.icc.lutSize - 1),
+-                    gy / float(image.icc.lutSize - 1),
+-                    bz / float(image.icc.lutSize - 1),
++                    node(rx),
++                    node(gy),
++                    node(bz),
+                 };
+                 float outRGB[3];
+                 cmsDoTransform(xform.get(), in, outRGB, 1);
+@@ -247,7 +251,8 @@ static std::expected<void, std::string> buildPrimaries(cmsHPROFILE profile, SIma
+     const cmsUInt32Number flags  = cmsFLAGS_BLACKPOINTCOMPENSATION | cmsFLAGS_HIGHRESPRECALC; // good quality precalc in LCMS
+ 
+     // float->float transform
+-    UniqueTransform xform{cmsCreateTransform(profile, TYPE_RGB_FLT, cmsCreateXYZProfile(), TYPE_XYZ_FLT, intent, flags)};
++    UniqueProfile   dst{cmsCreateXYZProfile()};
++    UniqueTransform xform{cmsCreateTransform(profile, TYPE_RGB_FLT, dst.get(), TYPE_XYZ_FLT, intent, flags)};
+     if (!xform)
+         return std::unexpected("Failed to create ICC transform");
+ 
+@@ -306,12 +311,11 @@ std::expected<SImageDescription, std::string> SImageDescription::fromICC(const s
+     if (*PVCGTENABLED) {
+         auto vcgtRes = readVCGT16(prof);
+         if (!vcgtRes)
+-            return std::unexpected(vcgtRes.error());
+-
+-        image.icc.vcgt = *vcgtRes;
+-
+-        if (!*vcgtRes)
++            LOG(Log::WARN, "Ignoring the ICC profile's VCGT: {}", vcgtRes.error());
++        else if (!*vcgtRes)
+             LOG(Log::DEBUG, "ICC profile has no VCGT data");
++        else
++            image.icc.vcgt = *vcgtRes;
+     } else
+         LOG(Log::DEBUG, "Skipping VCGT load, disabled by config");
+ 
+diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
+index 3ded10a6dc5..bdf9ab70e45 100644
+--- a/src/output/Monitor.cpp
++++ b/src/output/Monitor.cpp
+@@ -529,6 +529,7 @@ void CMonitor::applyCMType(NCMType::eCMType cmType, NTransferFunction::eTF cmSdr
+     switch (cmType) {
+         case NCMType::CM_SRGB:
+             m_imageDescription = CImageDescription::from({.transferFunction = chosenSdrEotf,
++                                                          .primariesNameSet = true,
+                                                           .primariesNamed   = NColorManagement::CM_PRIMARIES_SRGB,
+                                                           .primaries        = NColorManagement::getPrimaries(NColorManagement::CM_PRIMARIES_SRGB)});
+             break; // assumes SImageDescription defaults to sRGB
+@@ -587,13 +588,17 @@ void CMonitor::applyCMType(NCMType::eCMType cmType, NTransferFunction::eTF cmSdr
+         default: UNREACHABLE();
+     }
+ 
+-    if (oldImageDescription != m_imageDescription) {
+-        if (PROTO::colorManagement)
+-            PROTO::colorManagement->onMonitorImageDescriptionChanged(m_self);
+-        m_blurFBDirty = true;
+-        // the output's colour transform changed, so everything already composited is stale
+-        g_pHyprRenderer->damageMonitor(m_self.lock());
+-    }
++    if (oldImageDescription != m_imageDescription)
++        onImageDescriptionChanged();
++}
++
++void CMonitor::onImageDescriptionChanged() {
++    if (PROTO::colorManagement)
++        PROTO::colorManagement->onMonitorImageDescriptionChanged(m_self);
++    m_blurFBDirty = true;
++    // the output's colour transform changed, so everything already composited is stale
++    g_pHyprRenderer->damageMonitor(m_self.lock());
++    m_events.imageDescriptionChanged.emit();
+ }
+ 
+ bool CMonitor::applyMonitorRuleSoft(Config::CMonitorRule&& pMonitorRule) {
+@@ -640,9 +645,15 @@ bool CMonitor::applyMonitorRuleSoft(Config::CMonitorRule&& pMonitorRule) {
+                 ErrorOverlay::overlay()->queueError(std::format("failed to apply icc {} to {}: {}", m_activeMonitorRule.m_iccFile, m_name, image.error()));
+                 m_imageDescription = CImageDescription::from(SImageDescription{});
+             }
++
++            // an ICC overrides the preset
++            m_cmType = NCMType::CM_SRGB;
++            onImageDescriptionChanged();
+         }
+     }
+ 
++    updateVCGTRamps();
++
+     Vector2D xfmd     = m_transform % 2 == 1 ? Vector2D{m_pixelSize.y, m_pixelSize.x} : m_pixelSize;
+     m_size            = (xfmd / m_scale).round();
+     m_transformedSize = xfmd;
+@@ -1024,8 +1035,6 @@ bool CMonitor::applyMonitorRule(Config::CMonitorRule&& pMonitorRule) {
+         m_splash.reset();
+     }
+ 
+-    updateVCGTRamps();
+-
+     LOG(Log::DEBUG, "Monitor {} data dump: res {:X}@{:.2f}Hz, scale {:.2f}, transform {}, pos {:X}, 10b {}", m_name, m_pixelSize, m_refreshRate, m_scale, sc<int>(m_transform),
+         m_position, sc<int>(m_enabled10bit));
+ 
+@@ -1999,16 +2008,18 @@ uint16_t CMonitor::isDSBlocked(bool full) {
+             return reasons;
+     }
+ 
+-    const bool surfaceIsHDR   = PSURFACE->m_colorManagement.valid() && PSURFACE->m_colorManagement->isHDR();
+-    const bool surfaceIsScRGB = surfaceIsHDR && PSURFACE->m_colorManagement->isWindowsScRGB();
++    const auto& CM           = PSURFACE->m_colorManagement;
++    const bool  surfaceIsHDR = CM.valid() && CM->isHDR();
+ 
+-    if (surfaceIsScRGB)
+-        reasons |= DS_BLOCK_CM; // block scRGB
++    if (CM.valid() && !CM->isScanoutable())
++        reasons |= DS_BLOCK_CM; // block content the display can't decode
++    else if (surfaceIsHDR != inHDR())
++        reasons |= DS_BLOCK_CM; // block content that doesn't match the monitor's mode
+     else if (*PNONSHADER != CM_NS_IGNORE) {
+         if (!surfaceIsHDR && needsCM() && !canNoShaderCM(true))
+             reasons |= DS_BLOCK_CM; // block SDR that needs CM while non-shader CM isn't available
+-        else if (surfaceIsHDR && !inHDR())
+-            reasons |= DS_BLOCK_CM; // block HDR while monitor isn't in HDR mode
++        else if (surfaceIsHDR && CM->imageDescription().getPrimaries() != NColorPrimaries::BT2020)
++            reasons |= DS_BLOCK_CM; // block HDR with primaries other than the signalled ones
+     }
+ 
+     return reasons;
+@@ -2369,7 +2380,8 @@ float CMonitor::maxCLL() {
+ }
+ 
+ bool CMonitor::wantsWideColor() {
+-    return supportsWideColor() && (wantsHDR() || m_imageDescription->value().primariesNamed == CM_PRIMARIES_BT2020);
++    const auto& DESC = m_imageDescription->value();
++    return supportsWideColor() && (wantsHDR() || (DESC.primariesNameSet && DESC.primariesNamed == CM_PRIMARIES_BT2020));
+ }
+ 
+ bool CMonitor::wantsHDR() {
+@@ -2684,8 +2696,8 @@ bool CMonitor::needsACopyFB() {
+ 
+ bool CMonitor::needsUnmodifiedCopy() {
+     static const auto PKEEP = CConfigValue<Config::INTEGER>("render:keep_unmodified_copy");
+-    if (*PKEEP == 1)
+-        return true;
++    if (*PKEEP != 2)
++        return *PKEEP == 1;
+ 
+     const bool HAS_MODS = m_sdrMinLuminance != SDR_MIN_LUMINANCE || m_sdrMaxLuminance != SDR_MAX_LUMINANCE || (m_sdrBrightness > 0 && m_sdrBrightness != 1.0) ||
+         (m_sdrSaturation > 0 && m_sdrSaturation != 1.0);
+@@ -2694,10 +2706,7 @@ bool CMonitor::needsUnmodifiedCopy() {
+         return false;
+ 
+     // TODO handle some FP16 cases
+-    if (m_imageDescription->value().transferFunction != CM_TRANSFER_FUNCTION_ST2084_PQ && m_imageDescription->value().transferFunction != CM_TRANSFER_FUNCTION_HLG)
+-        return false;
+-
+-    return *PKEEP == 2 ? true : needsACopyFB();
++    return m_imageDescription->value().transferFunction == CM_TRANSFER_FUNCTION_ST2084_PQ || m_imageDescription->value().transferFunction == CM_TRANSFER_FUNCTION_HLG;
+ }
+ 
+ bool CMonitor::useFP16() {
+diff --git a/src/output/Monitor.hpp b/src/output/Monitor.hpp
+index 91e367a87c4..7cb3e18134b 100644
+--- a/src/output/Monitor.hpp
++++ b/src/output/Monitor.hpp
+@@ -193,6 +193,7 @@ namespace Monitor {
+             CSignalT<>                disconnect;
+             CSignalT<>                dpmsChanged;
+             CSignalT<>                modeChanged;
++            CSignalT<>                imageDescriptionChanged;
+             CSignalT<Time::steady_tp> presented;
+         } m_events;
+ 
+@@ -399,6 +400,7 @@ namespace Monitor {
+         void                scheduleModeRetry();
+         void                clearModeRetry();
+         void                updateVCGTRamps();
++        void                onImageDescriptionChanged();
+         bool                trySetFormat(std::span<const uint32_t> formats);
+ 
+         bool                m_doneScheduled  = false;
+diff --git a/src/pointer/PointerManager.cpp b/src/pointer/PointerManager.cpp
+index 9bf3ec4964d..b2fca3b7e2c 100644
+--- a/src/pointer/PointerManager.cpp
++++ b/src/pointer/PointerManager.cpp
+@@ -89,6 +89,8 @@ CPointerManager::CPointerManager() {
+         onMonitorLayoutChange();
+ 
+         monitor->m_events.modeChanged.listenStatic([this] { g_pEventLoopManager->doLater([this]() { onMonitorLayoutChange(); }); });
++        // the hw cursor buffer is encoded for the old description
++        monitor->m_events.imageDescriptionChanged.listenStatic([this] { g_pEventLoopManager->doLater([this]() { updateCursorBackend(); }); });
+         monitor->m_events.disconnect.listenStatic([this] { g_pEventLoopManager->doLater([this]() { onMonitorLayoutChange(); }); });
+         monitor->m_events.destroy.listenStatic([this] {
+             if (g_pCompositor && !g_pCompositor->m_isShuttingDown)
+@@ -552,6 +554,12 @@ SP<Aquamarine::IBuffer> CPointerManager::renderHWCursorBuffer(SP<CPointerManager
+ 
+     const bool  shouldUseCpuBuffer = *PCPUBUFFER == 1 || (*PCPUBUFFER != 0 && g_pHyprRenderer->isNvidia());
+ 
++    // CPU buffers aren't color managed, and sRGB values are blinding on a PQ output
++    if (shouldUseCpuBuffer && state->monitor->m_imageDescription->value().transferFunction == NColorManagement::CM_TRANSFER_FUNCTION_ST2084_PQ) {
++        LOG(Log::TRACE, "CPU cursor buffers can't be used in HDR, falling back to sw");
++        return nullptr;
++    }
++
+     if (maxSize == Vector2D{} || cursorSize.x <= 0 || cursorSize.y <= 0) {
+         LOG(Log::TRACE, "hardware cursor has zero max size {}, current {}", maxSize, cursorSize);
+         return nullptr;
+diff --git a/src/protocols/ColorManagement.cpp b/src/protocols/ColorManagement.cpp
+index 822d8a427ed..dabc3b1da65 100644
+--- a/src/protocols/ColorManagement.cpp
++++ b/src/protocols/ColorManagement.cpp
+@@ -303,6 +303,11 @@ CColorManagementSurface::CColorManagementSurface(SP<CWpColorManagementSurfaceV1>
+     m_resource->setSetImageDescription([this](CWpColorManagementSurfaceV1* r, wl_resource* image_description, uint32_t render_intent) {
+         LOG(Log::TRACE, "Set image description for surface={}, desc={}, intent={}", (uintptr_t)r, (uintptr_t)image_description, render_intent);
+ 
++        if (m_surface.expired()) {
++            r->error(WP_COLOR_MANAGEMENT_SURFACE_V1_ERROR_INERT, "Surface is inert");
++            return;
++        }
++
+         const auto PO = sc<CWpImageDescriptionV1*>(wl_resource_get_user_data(image_description));
+         if (!PO) { // FIXME check validity
+             r->error(WP_COLOR_MANAGEMENT_SURFACE_V1_ERROR_IMAGE_DESCRIPTION, "Image description creation failed");
+@@ -320,11 +325,22 @@ CColorManagementSurface::CColorManagementSurface(SP<CWpColorManagementSurfaceV1>
+             return;
+         }
+ 
++        if (!imageDescription->get()->m_settings) {
++            r->error(WP_COLOR_MANAGEMENT_SURFACE_V1_ERROR_IMAGE_DESCRIPTION, "Image description is not ready");
++            return;
++        }
++
+         setHasImageDescription(true);
+         m_imageDescription = imageDescription->get()->m_settings;
+     });
+     m_resource->setUnsetImageDescription([this](CWpColorManagementSurfaceV1* r) {
+         LOG(Log::TRACE, "Unset image description for surface={}", (uintptr_t)r);
++
++        if (m_surface.expired()) {
++            r->error(WP_COLOR_MANAGEMENT_SURFACE_V1_ERROR_INERT, "Surface is inert");
++            return;
++        }
++
+         m_imageDescription = getDefaultImageDescription();
+         setHasImageDescription(false);
+     });
+@@ -383,6 +399,11 @@ bool CColorManagementSurface::isWindowsScRGB() {
+     return m_imageDescription->value().primariesNamed == CM_PRIMARIES_SRGB && m_imageDescription->value().transferFunction == CM_TRANSFER_FUNCTION_EXT_LINEAR;
+ }
+ 
++bool CColorManagementSurface::isScanoutable() {
++    const auto TF = m_imageDescription->value().transferFunction;
++    return TF != CM_TRANSFER_FUNCTION_EXT_LINEAR && TF != CM_TRANSFER_FUNCTION_HLG;
++}
++
+ CColorManagementFeedbackSurface::CColorManagementFeedbackSurface(SP<CWpColorManagementSurfaceFeedbackV1> resource, SP<CWLSurfaceResource> surface_) :
+     m_surface(surface_), m_resource(resource) {
+     if UNLIKELY (!good())
+@@ -418,6 +439,7 @@ CColorManagementFeedbackSurface::CColorManagementFeedbackSurface(SP<CWpColorMana
+ 
+         RESOURCE->m_self     = RESOURCE;
+         RESOURCE->m_settings = m_surface->getPreferredImageDescription();
++        m_currentPreferredId = RESOURCE->m_settings->id();
+ 
+         RESOURCE->sendMaybeReady();
+     });
+@@ -463,6 +485,8 @@ void CColorManagementFeedbackSurface::onPreferredChanged() {
+     if (m_surface->m_enteredOutputs.size() == 1) {
+         const auto newId = m_surface->getPreferredImageDescription()->id();
+         if (m_currentPreferredId != newId) {
++            m_currentPreferredId = newId;
++
+             const uint32_t lo = sc<uint32_t>(newId & 0xFFFFFFFF);
+             const uint32_t hi = sc<uint32_t>(newId >> 32);
+             if (m_resource->version() > 1)
+@@ -549,8 +573,7 @@ CColorManagementParametricCreator::CColorManagementParametricCreator(SP<CWpImage
+     m_resource->setCreate([this](CWpImageDescriptionCreatorParamsV1* r, uint32_t id) {
+         LOG(Log::TRACE, "Create image description from params for id {}", id);
+ 
+-        // FIXME actually check completeness
+-        if (!m_valuesSet) {
++        if (!(m_valuesSet & (PC_TF | PC_TF_POWER)) || !(m_valuesSet & PC_PRIMARIES)) {
+             r->error(WP_IMAGE_DESCRIPTION_CREATOR_PARAMS_V1_ERROR_INCOMPLETE_SET, "Missing required settings");
+             return;
+         }
+@@ -565,10 +588,6 @@ CColorManagementParametricCreator::CColorManagementParametricCreator(SP<CWpImage
+         }
+ 
+         // FIXME actually check support
+-        if (!m_valuesSet) {
+-            RESOURCE->resource()->sendFailed(WP_IMAGE_DESCRIPTION_V1_CAUSE_UNSUPPORTED, "unsupported");
+-            return;
+-        }
+ 
+         if ((m_valuesSet & PC_TF) && !(m_valuesSet & PC_LUMINANCES)) {
+             m_settings.luminances = {
+@@ -765,6 +784,12 @@ CColorManagementImageDescription::CColorManagementImageDescription(SP<CWpImageDe
+ 
+     m_resource->setGetInformation([this](CWpImageDescriptionV1* r, uint32_t id) {
+         LOG(Log::TRACE, "Get image information for image={}, id={}", (uintptr_t)r, id);
++
++        if (!m_settings) {
++            r->error(WP_IMAGE_DESCRIPTION_V1_ERROR_NOT_READY, "Image description is not ready");
++            return;
++        }
++
+         if (!m_allowGetInformation) {
+             r->error(WP_IMAGE_DESCRIPTION_V1_ERROR_NO_INFORMATION, "Image descriptions doesn't allow get_information request");
+             return;
+diff --git a/src/protocols/ColorManagement.hpp b/src/protocols/ColorManagement.hpp
+index 394eadd1012..644431a1a9c 100644
+--- a/src/protocols/ColorManagement.hpp
++++ b/src/protocols/ColorManagement.hpp
+@@ -62,6 +62,7 @@ class CColorManagementSurface {
+     bool                                       needsHdrMetadataUpdate();
+     bool                                       isHDR();
+     bool                                       isWindowsScRGB();
++    bool                                       isScanoutable(); // whether the TF can be signalled to a display
+ 
+   private:
+     SP<CWpColorManagementSurfaceV1>     m_resource;
+diff --git a/src/render/OpenGL.cpp b/src/render/OpenGL.cpp
+index 008dea6b9a7..2fe55d3709b 100644
+--- a/src/render/OpenGL.cpp
++++ b/src/render/OpenGL.cpp
+@@ -2487,8 +2487,17 @@ bool CHyprOpenGLImpl::saveBufferForMirror(CRenderContext& ctx, const CBox& box)
+         LOG(Log::ERR, "Invalid source texture for mirror");
+         return false;
+     }
+-    auto fb    = ctx.m_data.pMonitor->resources()->mirrorFB();
+-    auto guard = g_pHyprRenderer->bindTempFB(ctx, fb);
++    auto              fb    = ctx.m_data.pMonitor->resources()->mirrorFB();
++    auto              guard = g_pHyprRenderer->bindTempFB(ctx, fb);
++
++    const auto        DESCRIPTION = TEX->m_imageDescription;
++    const CScopeGuard restoreDescription([&] { TEX->m_imageDescription = DESCRIPTION; });
++
++    // SDR white isn't at the reference luminance in HDR work buffers. Map it to the copy's white and let anything brighter clip.
++    if (!ctx.m_data.pMonitor->resources()->m_mirrorTex && ctx.m_data.pMonitor->m_imageDescription->value().transferFunction == CM_TRANSFER_FUNCTION_ST2084_PQ) {
++        const auto SDR_WHITE    = sc<uint32_t>(std::max(1, ctx.m_data.pMonitor->m_sdrMaxLuminance));
++        TEX->m_imageDescription = DESCRIPTION->with({.min = DESCRIPTION->value().luminances.min, .max = SDR_WHITE, .reference = SDR_WHITE});
++    }
+ 
+     LOG(Log::TRACE, "CM: saveBufferForMirror {} -> {}", TEX->m_imageDescription->value(), ctx.m_data.currentFB->imageDescription()->value());
+ 
+diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
+index 5c939c35414..7e671ff8262 100644
+--- a/src/render/Renderer.cpp
++++ b/src/render/Renderer.cpp
+@@ -2566,10 +2566,10 @@ static hdr_output_metadata       createHDRMetadata(SImageDescription settings, P
+         default: return NO_HDR_METADATA; // empty metadata for SDR
+     }
+ 
+-    const auto toNits  = [](uint32_t value) { return sc<uint16_t>(std::round(value)); };
+-    const auto to16Bit = [](float value) { return sc<uint16_t>(std::round(value * 50000)); };
++    const auto toNits  = [](uint32_t value) { return sc<uint16_t>(std::min<uint32_t>(value, UINT16_MAX)); };
++    const auto to16Bit = [](float value) { return sc<uint16_t>(std::round(std::clamp(value, 0.F, 1.F) * 50000)); };
+ 
+-    auto       colorimetry = settings.getPrimaries();
++    auto       colorimetry = settings.masteringPrimaries != SPCPRimaries{} ? settings.masteringPrimaries : settings.getPrimaries();
+     auto       luminances  = settings.masteringLuminances.max > 0 ? settings.masteringLuminances :
+                                                                     (settings.luminances != SImageDescription::SPCLuminances{} ?
+                                                                          SImageDescription::SPCMasteringLuminances{.min = settings.luminances.min, .max = settings.luminances.max} :
+@@ -2644,6 +2644,7 @@ void IHyprRenderer::handleFullscreenSettings(PHLMONITOR pMonitor) {
+     static auto PNSINTEROP = CConfigValue<Config::INTEGER>("render:non_shader_cm_interop");
+ 
+     const bool  configuredHDR = (pMonitor->m_cmType == NCMType::CM_HDR_EDID || pMonitor->m_cmType == NCMType::CM_HDR);
++    const bool  canAutoHDR    = *PAUTOHDR && pMonitor->m_activeMonitorRule.m_iccFile.empty();
+     bool        wantHDR       = configuredHDR;
+ 
+     const auto  FULLSCREEN_WORKSPACE = pMonitor->getCurrentWorkspace();
+@@ -2656,18 +2657,17 @@ void IHyprRenderer::handleFullscreenSettings(PHLMONITOR pMonitor) {
+         // HDR scRGB - monitor settings
+         // HDR PQ surface & DS is active - surface settings
+ 
+-        bool       hdrIsHandled = false;
+-        const auto ROOT_SURF    = FULLSCREEN_WINDOW ? FULLSCREEN_WINDOW->wlSurface()->resource() : nullptr;
+-        const auto SURF         = ROOT_SURF ? ROOT_SURF->findWithCM() : nullptr;
+-        const bool SURF_HAS_CM  = SURF && SURF->m_colorManagement.valid() && SURF->m_colorManagement->hasImageDescription();
+-        // we can't DS scRGB
+-        const bool SURF_HDR_PASSTHROUGH = SURF_HAS_CM && SURF->m_colorManagement->isHDR() && !SURF->m_colorManagement->isWindowsScRGB();
++        bool       hdrIsHandled         = false;
++        const auto ROOT_SURF            = FULLSCREEN_WINDOW ? FULLSCREEN_WINDOW->wlSurface()->resource() : nullptr;
++        const auto SURF                 = ROOT_SURF ? ROOT_SURF->findWithCM() : nullptr;
++        const bool SURF_HAS_CM          = SURF && SURF->m_colorManagement.valid() && SURF->m_colorManagement->hasImageDescription();
++        const bool SURF_HDR_PASSTHROUGH = SURF_HAS_CM && SURF->m_colorManagement->isHDR() && SURF->m_colorManagement->isScanoutable();
+ 
+         if (FULLSCREEN_WINDOW) {
+             // we have a surface with image description
+             if (SURF_HAS_CM) {
+                 const bool surfaceIsHDR = SURF->m_colorManagement->isHDR();
+-                wantHDR                 = *PAUTOHDR && surfaceIsHDR;
++                wantHDR                 = configuredHDR || (canAutoHDR && surfaceIsHDR);
+                 if (FULLSCREEN_WINDOW && FULLSCREEN_WINDOW->m_ruleApplicator->noAutoHDR().valueOrDefault())
+                     wantHDR = configuredHDR;
+                 if (SURF_HDR_PASSTHROUGH && !pMonitor->m_lastScanout.expired()) {
+@@ -2683,10 +2683,6 @@ void IHyprRenderer::handleFullscreenSettings(PHLMONITOR pMonitor) {
+             }
+         }
+ 
+-        // Do it here instead of disabling the block above to allow hdr -> hdr metadata changes in fullscreen
+-        if (!*PAUTOHDR && !pMonitor->m_lastScanout)
+-            wantHDR = configuredHDR;
+-
+         if (!hdrIsHandled) {
+             const bool HDR_CHANGED = pMonitor->inHDR() != wantHDR;
+ 
+@@ -2716,6 +2712,11 @@ void IHyprRenderer::handleFullscreenSettings(PHLMONITOR pMonitor) {
+ 
+             pMonitor->m_needsHDRupdate = true;
+         }
++    } else if (pMonitor->inHDR()) {
++        LOG(Log::INFO, "[CM] HDR isn't supported anymore, restoring SDR mode");
++        pMonitor->m_output->state->setHDRMetadata(NO_HDR_METADATA);
++        pMonitor->m_hdrMetadataFromSurface = false;
++        pMonitor->m_hdrMetadataWindow.reset();
+     }
+ 
+     const bool needsWCG = pMonitor->wantsWideColor();
+@@ -3794,7 +3795,8 @@ SP<ITexture> IHyprRenderer::renderSplash(const std::function<SP<ITexture>(const
+     return tex;
+ }
+ 
+-using ColorConversionKey = std::tuple<float, float, float, float, uint64_t>;
++// color, target description, SDR min and max luminance, saturation, brightness
++using ColorConversionKey = std::tuple<float, float, float, float, uint64_t, float, int, float, float>;
+ 
+ struct SColorConversionKeyHash {
+     size_t operator()(const ColorConversionKey& key) const {
+@@ -3805,11 +3807,7 @@ struct SColorConversionKeyHash {
+         // distribute bits and reduce collisions between adjacent fields.
+         const auto hashCombine = [&hash](const auto& value) { hash ^= std::hash<std::decay_t<decltype(value)>>{}(value) + 0x9e3779b97f4a7c15ULL + (hash << 6) + (hash >> 2); };
+ 
+-        hashCombine(std::get<0>(key));
+-        hashCombine(std::get<1>(key));
+-        hashCombine(std::get<2>(key));
+-        hashCombine(std::get<3>(key));
+-        hashCombine(std::get<4>(key));
++        std::apply([&hashCombine](const auto&... values) { (hashCombine(values), ...); }, key);
+ 
+         return hash;
+     }
+@@ -3835,13 +3833,17 @@ CHyprColor IHyprRenderer::getConvertedColor(CRenderContext& ctx, const CHyprColo
+     if (colorConversionCache.size() >= MAX_COLOR_CONVERSION_CACHE_SIZE)
+         colorConversionCache.clear();
+ 
+-    const ColorConversionKey key = {color.r, color.g, color.b, color.a, DESCR->id()};
++    const auto               PMONITOR        = ctx.m_data.pMonitor;
++    const float              SDRMINLUMINANCE = PMONITOR ? PMONITOR->m_sdrMinLuminance : -1.F;
++    const int                SDRMAXLUMINANCE = PMONITOR ? PMONITOR->m_sdrMaxLuminance : -1;
++    const ColorConversionKey key             = {
++        color.r, color.g, color.b, color.a, DESCR->id(), SDRMINLUMINANCE, SDRMAXLUMINANCE, PMONITOR ? PMONITOR->m_sdrSaturation : 1.F, PMONITOR ? PMONITOR->m_sdrBrightness : 1.F,
++    };
+ 
+     if (const auto IT = colorConversionCache.find(key); IT != colorConversionCache.end())
+         return IT->second;
+ 
+-    const auto settings  = getCMSettings(ctx, DEFAULT_SRGB_IMAGE_DESCRIPTION, DESCR, nullptr, true, ctx.m_data.pMonitor ? ctx.m_data.pMonitor->m_sdrMinLuminance : -1,
+-                                         ctx.m_data.pMonitor ? ctx.m_data.pMonitor->m_sdrMaxLuminance : -1);
++    const auto settings  = getCMSettings(ctx, DEFAULT_SRGB_IMAGE_DESCRIPTION, DESCR, nullptr, true, SDRMINLUMINANCE, SDRMAXLUMINANCE);
+     const auto converted = convertColor(color, DEFAULT_SRGB_IMAGE_DESCRIPTION, DESCR, settings);
+     colorConversionCache.emplace(key, converted);
+ 
+diff --git a/src/render/gl/blur/Kawase.cpp b/src/render/gl/blur/Kawase.cpp
+index c17d2e91c64..fb31a2ab565 100644
+--- a/src/render/gl/blur/Kawase.cpp
++++ b/src/render/gl/blur/Kawase.cpp
+@@ -133,16 +133,6 @@ SP<CGLFramebuffer> CDualKawaseBlurProvider::blurGL(CRenderContext& ctx, SP<CGLFr
+             shader              = m_impl.useShader(m_impl.getShaderVariant(SH_FRAG_BLURPREPARE, SH_FEAT_CM, settings.sourceTF, settings.targetTF));
+ 
+             m_impl.passCMUniforms(shader, g_pHyprRenderer->workBufferImageDescription(ctx), getDefaultImageDescription(), false, -1.F, -1, settings);
+-            shader->setUniformFloat(SHADER_SDR_SATURATION,
+-                                    m_renderData.pMonitor->m_sdrSaturation > 0 &&
+-                                            g_pHyprRenderer->workBufferImageDescription(ctx)->value().transferFunction == CM_TRANSFER_FUNCTION_ST2084_PQ ?
+-                                        m_renderData.pMonitor->m_sdrSaturation :
+-                                        1.0f);
+-            shader->setUniformFloat(SHADER_SDR_BRIGHTNESS,
+-                                    m_renderData.pMonitor->m_sdrBrightness > 0 &&
+-                                            g_pHyprRenderer->workBufferImageDescription(ctx)->value().transferFunction == CM_TRANSFER_FUNCTION_ST2084_PQ ?
+-                                        m_renderData.pMonitor->m_sdrBrightness :
+-                                        1.0f);
+         } else
+             shader = m_impl.useShader(m_impl.getShaderVariant(SH_FRAG_BLURPREPARE));
+ 
+@@ -253,16 +243,6 @@ SP<CGLFramebuffer> CDualKawaseBlurProvider::blurGL(CRenderContext& ctx, SP<CGLFr
+             shader              = m_impl.useShader(m_impl.getShaderVariant(MATERIAL_REQUIREMENTS.finishFragment, SH_FEAT_CM, settings.sourceTF, settings.targetTF));
+ 
+             m_impl.passCMUniforms(shader, getDefaultImageDescription(), g_pHyprRenderer->workBufferImageDescription(ctx), false, -1.F, -1, settings);
+-            shader->setUniformFloat(SHADER_SDR_SATURATION,
+-                                    m_renderData.pMonitor->m_sdrSaturation > 0 &&
+-                                            g_pHyprRenderer->workBufferImageDescription(ctx)->value().transferFunction == CM_TRANSFER_FUNCTION_ST2084_PQ ?
+-                                        m_renderData.pMonitor->m_sdrSaturation :
+-                                        1.0f);
+-            shader->setUniformFloat(SHADER_SDR_BRIGHTNESS,
+-                                    m_renderData.pMonitor->m_sdrBrightness > 0 &&
+-                                            g_pHyprRenderer->workBufferImageDescription(ctx)->value().transferFunction == CM_TRANSFER_FUNCTION_ST2084_PQ ?
+-                                        m_renderData.pMonitor->m_sdrBrightness :
+-                                        1.0f);
+         } else
+             shader = m_impl.useShader(m_impl.getShaderVariant(MATERIAL_REQUIREMENTS.finishFragment));
+ 
+diff --git a/src/render/shaders/glsl/blurprepare.frag b/src/render/shaders/glsl/blurprepare.frag
+index f7bb99444c8..d13ee482a24 100644
+--- a/src/render/shaders/glsl/blurprepare.frag
++++ b/src/render/shaders/glsl/blurprepare.frag
+@@ -20,7 +20,6 @@ uniform vec2  dstTFRange;
+ 
+ uniform mat3  convertMatrix;
+ 
+-uniform float sdrBrightnessMultiplier;
+ #include "cm_helpers.glsl"
+ #endif
+ 
+@@ -31,7 +30,7 @@ void main() {
+     fragColor = fragColor = blurPrepare(texture(tex, v_texcoord), contrast, brightness
+ #if USE_CM
+                                         ,
+-                                        sourceTF, targetTF, convertMatrix, srcTFRange, dstTFRange, sdrBrightnessMultiplier
++                                        sourceTF, targetTF, convertMatrix, srcTFRange, dstTFRange
+ #endif
+     );
+ }
+diff --git a/src/render/shaders/glsl/blurprepare.glsl b/src/render/shaders/glsl/blurprepare.glsl
+index 19a0427620e..177b814b56f 100644
+--- a/src/render/shaders/glsl/blurprepare.glsl
++++ b/src/render/shaders/glsl/blurprepare.glsl
+@@ -14,7 +14,7 @@
+ vec4 blurPrepare(vec4 pixColor, float contrast, float brightness
+ #if USE_CM
+                  ,
+-                 int sourceTF, int targetTF, mat3 convertMatrix, vec2 srcTFRange, vec2 dstTFRange, float sdrBrightnessMultiplier
++                 int sourceTF, int targetTF, mat3 convertMatrix, vec2 srcTFRange, vec2 dstTFRange
+ #endif
+ ) {
+     if (pixColor.a <= 0.0)
+@@ -22,9 +22,6 @@ vec4 blurPrepare(vec4 pixColor, float contrast, float brightness
+ 
+ #if USE_CM
+     pixColor.rgb /= pixColor.a;
+-    if (sourceTF == CM_TRANSFER_FUNCTION_ST2084_PQ) {
+-        pixColor.rgb /= sdrBrightnessMultiplier;
+-    }
+     pixColor.rgb = convertMatrix * toLinearRGB(pixColor.rgb, sourceTF);
+     pixColor     = toNit(pixColor, srcTFRange);
+     pixColor.rgb *= pixColor.a;
+diff --git a/src/render/shaders/glsl/cm_helpers.glsl b/src/render/shaders/glsl/cm_helpers.glsl
+index 68189f02878..e43d73c759a 100644
+--- a/src/render/shaders/glsl/cm_helpers.glsl
++++ b/src/render/shaders/glsl/cm_helpers.glsl
+@@ -19,7 +19,7 @@ vec4 saturate(vec4 color, mat3 primaries, float saturation) {
+ #endif
+ 
+ vec3 applyIcc3DLut(vec3 linearRgb01, highp sampler3D iccLut3D, float iccLutSize) {
+-    vec3 x = clamp(linearRgb01, 0.0, 1.0);
++    vec3 x = pow(clamp(linearRgb01, 0.0, 1.0), vec3(1.0 / ICC_LUT_GAMMA));
+ 
+     // Map [0..1] to texel centers to avoid edge issues
+     float N     = iccLutSize;
+@@ -239,6 +239,9 @@ vec4
+     pixColor.rgb = applyIcc3DLut(pixColor.rgb, iccLut3D, iccLutSize);
+     pixColor.a   = finalAlpha;
+     pixColor.rgb *= pixColor.a;
++#if USE_MIRROR
++    vec4 mirrorColor = pixColor;
++#endif
+ #else
+     pixColor.rgb = convertMatrix * pixColor.rgb;
+     if (srcTF != CM_TRANSFER_FUNCTION_LINEAR)
+diff --git a/src/render/shaders/glsl/constants.h b/src/render/shaders/glsl/constants.h
+index db8b2cc1d4a..6986028bf26 100644
+--- a/src/render/shaders/glsl/constants.h
++++ b/src/render/shaders/glsl/constants.h
+@@ -58,6 +58,9 @@
+ #define HDR_MAX_LUMINANCE 10000.0
+ #define HLG_MAX_LUMINANCE 1000.0
+ 
++// keep in sync with ColorManagement.hpp
++#define ICC_LUT_GAMMA 2.2
++
+ #define M_E 2.718281828459045
+ 
+ #endif
+diff --git a/src/render/shaders/glsl/gradient.glsl b/src/render/shaders/glsl/gradient.glsl
+index ac51f0c1d06..b4514f24ee1 100644
+--- a/src/render/shaders/glsl/gradient.glsl
++++ b/src/render/shaders/glsl/gradient.glsl
+@@ -14,10 +14,10 @@ vec4 okLabAToSrgb(vec4 lab) {
+     float m = m_ * m_ * m_;
+     float s = s_ * s_ * s_;
+ 
+-    return vec4(fromLinearRGB(vec3(l * 4.0767416621 + m * -3.3077115913 + s * 0.2309699292, l * (-1.2684380046) + m * 2.6097574011 + s * (-0.3413193965),
+-                                   l * (-0.0041960863) + m * (-0.7034186147) + s * 1.7076147010),
+-                              CM_TRANSFER_FUNCTION_GAMMA22),
+-                lab[3]);
++    vec3 linear = vec3(l * 4.0767416621 + m * -3.3077115913 + s * 0.2309699292, l * (-1.2684380046) + m * 2.6097574011 + s * (-0.3413193965),
++                       l * (-0.0041960863) + m * (-0.7034186147) + s * 1.7076147010);
++
++    return vec4(fromLinearRGB(max(linear, vec3(0.0)), CM_TRANSFER_FUNCTION_SRGB), lab[3]);
+ }
+ 
+ vec4 getOkColorForCoordArray1(vec2 normalizedCoord, int gradientLength, vec4 gradient[10], float angle) {
+diff --git a/src/render/shaders/glsl/surface.frag b/src/render/shaders/glsl/surface.frag
+index cc11fa92590..3b1b3eeea5a 100644
+--- a/src/render/shaders/glsl/surface.frag
++++ b/src/render/shaders/glsl/surface.frag
+@@ -210,8 +210,8 @@ void main() {
+ #endif
+     vec4  blurredMirrorColor = texture(blurredBG, blurUV);
+ #if USE_BLUR_PROPORTIONAL
+-    float t                  = 1.0 - pixColor.a;
+-    float blurredMirrorAlpha = 1.0 - t * t * t;
++    float mirrorT            = 1.0 - mirrorColor.a;
++    float blurredMirrorAlpha = 1.0 - mirrorT * mirrorT * mirrorT;
+ #else
+     float blurredMirrorAlpha = 1.0;
+ #endif
+@@ -228,8 +228,8 @@ void main() {
+ #endif
+         vec4  blurredMirrorColor = texture(blurredBG, blurUV);
+ #if USE_BLUR_PROPORTIONAL
+-        float t                  = 1.0 - pixColor.a;
+-        float blurredMirrorAlpha = 1.0 - t * t * t;
++        float mirrorT            = 1.0 - mirrorColor.a;
++        float blurredMirrorAlpha = 1.0 - mirrorT * mirrorT * mirrorT;
+ #else
+         float blurredMirrorAlpha = 1.0;
+ #endif
+diff --git a/src/render/shaders/glsl/tonemap.glsl b/src/render/shaders/glsl/tonemap.glsl
+index 7fccecae64c..c6e1600dc25 100644
+--- a/src/render/shaders/glsl/tonemap.glsl
++++ b/src/render/shaders/glsl/tonemap.glsl
+@@ -41,9 +41,28 @@ const mat3 ICtCpPQInv = mat3(                                                //
+ // ) / 4096.0);
+ // const mat3 ICtCpHLGInv = inverse(ICtCpHLG);
+ 
++const mat3 BT2020toXYZ = mat3(                //
++    0.6369580483, 0.2627002120, 0.0000000000, //
++    0.1446169036, 0.6779980715, 0.0280726930, //
++    0.1688809752, 0.0593017165, 1.0609850577  //
++);
++// const mat3 XYZtoBT2020 = inverse(BT2020toXYZ);
++const mat3 XYZtoBT2020 = mat3(                  //
++    1.7166511880, -0.6666843518, 0.0176398574,  //
++    -0.3556707838, 1.6164812366, -0.0427706133, //
++    -0.2533662814, 0.0157685458, 0.9421031212   //
++);
++
++// target primaries can be narrower than the content, e.g. an sRGB FP16 work buffer on an HDR output.
++// Clipping in those would discard the colors outside of them, so use the display's container instead.
++vec3 clipToLuminance(vec3 color, mat3 dstXYZ, float maxLuminance) {
++    vec3 clipped = clamp(XYZtoBT2020 * (dstXYZ * color), vec3(0.0), vec3(maxLuminance));
++    return inverse(dstXYZ) * (BT2020toXYZ * clipped);
++}
++
+ vec4 tonemap(vec4 color, mat3 dstXYZ, float maxLuminance, float dstMaxLuminance, float dstRefLuminance, int tonemapMode) {
+     if (maxLuminance < dstMaxLuminance * 1.01 || tonemapMode == 2)
+-        return vec4(clamp(color.rgb, vec3(0.0), vec3(dstMaxLuminance)), color[3]);
++        return vec4(clipToLuminance(color.rgb, dstXYZ, dstMaxLuminance), color[3]);
+ 
+     mat3  toLMS   = BT2020toLMS * dstXYZ;
+     mat3  fromLMS = inverse(dstXYZ) * LMStoBT2020;
+@@ -77,5 +96,5 @@ vec4 tonemap(vec4 color, mat3 dstXYZ, float maxLuminance, float dstMaxLuminance,
+ 
+     color = vec4(fromLMS * toLinear(vec4(ICtCpPQInv * ICtCp, 1.0), CM_TRANSFER_FUNCTION_ST2084_PQ).rgb * HDR_MAX_LUMINANCE, color[3]);
+ 
+-    return clamp(color, 0.0, dstMaxLuminance);
++    return vec4(clipToLuminance(color.rgb, dstXYZ, dstMaxLuminance), color[3]);
+ }
+diff --git a/tests/config/shared/MonitorRule.cpp b/tests/config/shared/MonitorRule.cpp
+new file mode 100644
+index 00000000000..df46112565d
+--- /dev/null
++++ b/tests/config/shared/MonitorRule.cpp
+@@ -0,0 +1,13 @@
++#include <config/shared/monitor/MonitorRule.hpp>
++
++#include <gtest/gtest.h>
++
++using namespace Config;
++
++TEST(MonitorRule, sdrEotfChangeIsASoftMismatch) {
++    CMonitorRule rule, other;
++    EXPECT_EQ(rule.compare(other), COMPARISON_FULL_MATCH);
++
++    other.m_sdrEotf = NTransferFunction::TF_GAMMA22;
++    EXPECT_EQ(rule.compare(other), COMPARISON_SOFT_MISMATCH);
++}
+diff --git a/tests/protocols/ColorManagement.cpp b/tests/protocols/ColorManagement.cpp
+index 3cb09b1b45d..f8a3c2bde30 100644
+--- a/tests/protocols/ColorManagement.cpp
++++ b/tests/protocols/ColorManagement.cpp
+@@ -1,4 +1,5 @@
+ #include <protocols/ColorManagement.hpp>
++#include <protocols/core/Output.hpp>
+ #include <Compositor.hpp>
+ 
+ #include <gtest/gtest.h>
+@@ -12,6 +13,7 @@
+ #include <optional>
+ #include <span>
+ #include <sys/socket.h>
++#include <vector>
+ 
+ using namespace Hyprutils::OS;
+ using namespace NColorManagement;
+@@ -28,6 +30,8 @@ class CColorManagementTest : public ::testing::Test {
+     void createParametric(wpColorManagerV1TransferFunction tf, PImageDescription& description, std::optional<std::array<uint32_t, 3>> luminances = std::nullopt,
+                           bool luminancesFirst = false);
+     void expectLuminances(PImageDescription description, float min, uint32_t max, uint32_t reference);
++    void expectProtocolError(uint32_t objectID, uint32_t error);
++    void makeInertOutput(uint32_t id, UP<CWlOutput>& output);
+ 
+   private:
+     std::unique_ptr<wl_display, decltype(&wl_display_destroy)> m_display{nullptr, wl_display_destroy};
+@@ -190,6 +194,98 @@ void CColorManagementTest::expectLuminances(PImageDescription description, float
+     EXPECT_FLOAT_EQ(settings.getTFRefLuminance(), reference);
+ }
+ 
++void CColorManagementTest::expectProtocolError(uint32_t objectID, uint32_t error) {
++    wl_display_flush_clients(m_display.get());
++
++    for (size_t event = 0; event < 64; ++event) {
++        std::array<uint32_t, 2> header = {};
++        ASSERT_NO_FATAL_FAILURE(readExact(std::as_writable_bytes(std::span{header})));
++        const auto size = header[1] >> 16;
++        ASSERT_GE(size, sizeof(header));
++
++        std::vector<uint32_t> payload((size - sizeof(header)) / sizeof(uint32_t));
++        ASSERT_NO_FATAL_FAILURE(readExact(std::as_writable_bytes(std::span{payload})));
++        if (header[0] != 1 || (header[1] & 0xFFFFU) != 0)
++            continue;
++
++        ASSERT_GE(payload.size(), 2U);
++        EXPECT_EQ(payload[0], objectID);
++        EXPECT_EQ(payload[1], error);
++        return;
++    }
++
++    FAIL() << "No protocol error for object " << objectID;
++}
++
++// An output resource without a CWLOutputResource, like one whose monitor is gone.
++void CColorManagementTest::makeInertOutput(uint32_t id, UP<CWlOutput>& output) {
++    output = makeUnique<CWlOutput>(m_client, 4, id);
++    ASSERT_NE(output->resource(), nullptr);
++}
++
++TEST_F(CColorManagementTest, FailedDescriptionsAreNotReady) {
++    UP<CWlOutput> output;
++    ASSERT_NO_FATAL_FAILURE(makeInertOutput(3, output));
++
++    // Manager opcode 1 gets the CM output, whose opcode 1 creates a description that fails here.
++    ASSERT_NO_FATAL_FAILURE(sendRequest({
++        2,
++        (16U << 16) | 1U,
++        4,
++        3,
++    }));
++    ASSERT_NO_FATAL_FAILURE(sendRequest({
++        4,
++        (12U << 16) | 1U,
++        5,
++    }));
++    // Description opcode 1 gets its information.
++    ASSERT_NO_FATAL_FAILURE(sendRequest({
++        5,
++        (12U << 16) | 1U,
++        6,
++    }));
++    ASSERT_NO_FATAL_FAILURE(expectProtocolError(5, WP_IMAGE_DESCRIPTION_V1_ERROR_NOT_READY));
++}
++
++TEST_F(CColorManagementTest, ParametricDescriptionsRequireTransferFunction) {
++    ASSERT_NO_FATAL_FAILURE(sendRequest({
++        2,
++        (12U << 16) | 5U,
++        3,
++    }));
++    ASSERT_NO_FATAL_FAILURE(sendRequest({
++        3,
++        (12U << 16) | 3U,
++        WP_COLOR_MANAGER_V1_PRIMARIES_SRGB,
++    }));
++    ASSERT_NO_FATAL_FAILURE(sendRequest({
++        3,
++        12U << 16,
++        4,
++    }));
++    ASSERT_NO_FATAL_FAILURE(expectProtocolError(3, WP_IMAGE_DESCRIPTION_CREATOR_PARAMS_V1_ERROR_INCOMPLETE_SET));
++}
++
++TEST_F(CColorManagementTest, ParametricDescriptionsRequirePrimaries) {
++    ASSERT_NO_FATAL_FAILURE(sendRequest({
++        2,
++        (12U << 16) | 5U,
++        3,
++    }));
++    ASSERT_NO_FATAL_FAILURE(sendRequest({
++        3,
++        (12U << 16) | 1U,
++        WP_COLOR_MANAGER_V1_TRANSFER_FUNCTION_ST2084_PQ,
++    }));
++    ASSERT_NO_FATAL_FAILURE(sendRequest({
++        3,
++        12U << 16,
++        4,
++    }));
++    ASSERT_NO_FATAL_FAILURE(expectProtocolError(3, WP_IMAGE_DESCRIPTION_CREATOR_PARAMS_V1_ERROR_INCOMPLETE_SET));
++}
++
+ TEST_F(CColorManagementTest, OmittedLinearLuminancesUseSDRDefaults) {
+     PImageDescription description;
+     ASSERT_NO_FATAL_FAILURE(createParametric(WP_COLOR_MANAGER_V1_TRANSFER_FUNCTION_EXT_LINEAR, description));
