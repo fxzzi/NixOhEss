@@ -14,7 +14,7 @@
     "nix-gaming": "github:fufexan/nix-gaming",
     "nixcord": "github:4evy/nixcord",
     "nixos-core": "github:manic-systems/nixos-core",
-    "nixpkgs": "https://channels.nixos.org/nixos-unstable-small/nixexprs.tar.zst",
+    "nixpkgs": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst",
     "nvf": "github:NotAShelf/nvf",
     "rags": "github:NotAShelf/rags",
     "startpage": "gitlab:fazzi/startpage",
@@ -112,9 +112,9 @@
     "type": "github",
     "owner": "feel-co",
     "repo": "hjem",
-    "rev": "d18b69ac5007602089b91714c194ce77dab7d10a",
-    "narHash": "sha256-1pa5tFqUKFkUtAap+wqET93Zvjc11lSN6EUeCXpk4yY=",
-    "lastModified": 1795817280,
+    "rev": "fa81f6cd4e5b8b99553643c9f018202f6ffe6a2d",
+    "narHash": "sha256-etbb30xGGTeky3uxUzCBcdxU0FF3tBSZW4FRy/c7YvQ=",
+    "lastModified": 1796006757,
     "public": true
   },
   "hyprland": {
@@ -170,12 +170,12 @@
     "type": "github",
     "owner": "fufexan",
     "repo": "nix-gaming",
-    "rev": "aa0b759c69dd2306b2358ad463113a124271194b",
-    "narHash": "sha256-Jd7GEkCnPP0tiGQWYn7omVZ6fLBBOkkyHI4zcOreMOI=",
-    "lastModified": 1795933560,
+    "rev": "3c69433cdac6c3db5640d7718d202f7a884371f3",
+    "narHash": "sha256-qThzHWYkNonv0/XyAphsK6cBZb4fHMru/4Kl8pf5CvU=",
+    "lastModified": 1796023542,
     "archive": {
-      "hash": "sha256-VUy0kBtcxx5j99F7tJMdwpE4RRSCb1DWbcbc/TPD8Cg=",
-      "outHash": "sha256-LKPQDj90Jd+C7/qhmmqlFau4uzUX/48mjQXf89UK6CI="
+      "hash": "sha256-6Vj2kYD5YDSpCf1GOeBqYOWPhbsK+dETmVd24u28jNE=",
+      "outHash": "sha256-xOw/0oP1uu12k6FJFhmILUcKLQTYrnoK/SAxJTbLQz0="
     },
     "public": true
   },
@@ -203,38 +203,24 @@
   },
   "nixpkgs": {
     "type": "tarball",
-    "url": "https://releases.nixos.org/nixos/unstable-small/nixos-27.05pre1132013.eb477848b18c/nixexprs.tar.zst?lastModified=1795868413&rev=eb477848b18c1376153a351fb087dd886213b889",
-    "rev": "eb477848b18c1376153a351fb087dd886213b889",
-    "narHash": "sha256-Dl2QaDAP8TNJYYha0uFfHQcgw6YdcvSE+htVITD6gOc=",
-    "lastModified": 1795868413,
+    "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1132319.e713fda5ec9f/nixexprs.tar.zst?lastModified=1795911899&rev=e713fda5ec9fad59317d86214b1ee646a11896ea",
+    "rev": "e713fda5ec9fad59317d86214b1ee646a11896ea",
+    "narHash": "sha256-SBSMjrMszjivAkz/ppocNu6AF7GIxCeLJvV/V5C1fTg=",
+    "lastModified": 1795911899,
     "patched": {
-      "path": "/nix/store/vj4zybicjg1lnn0j0xjapvnn2a7ap4zk-source",
-      "narHash": "sha256-cBgV3yBCyRTJ5aeLJiYUT4vR3joAy0HPpvFXoC4QzU4=",
-      "lastModified": 1795868413,
+      "path": "/nix/store/8azhh0jqayckzd7yiwp45l66r7hw57rn-source",
+      "narHash": "sha256-qkJtYOn0gLVh4IIQEkyIfrvtI+/pD535LAXYp+/X9TU=",
+      "lastModified": 1795911899,
       "patches": [
-        {
-          "source": "https://github.com/NixOS/nixpkgs/pull/593147",
-          "url": "https://github.com/NixOS/nixpkgs/pull/593147",
-          "file": "patches/nixpkgs/pr-593147.patch",
-          "sha256": "663e9e9c69edce99296e83df15a5fcd68944a5393f743dbfa1c909d391650645",
-          "head": "780f28337054a04ce88e2486efe87dd1abbd4aad"
-        },
-        {
-          "source": "https://github.com/NixOS/nixpkgs/pull/595179",
-          "url": "https://github.com/NixOS/nixpkgs/pull/595179",
-          "file": "patches/nixpkgs/pr-595179.patch",
-          "sha256": "81ae77a7dfc8c6cdc2cb45ded9f592ab5e10c575f83c7921d42a13e85c59f382",
-          "head": "2e40f26fc555228d3c699edd78e998994c33fe31"
-        },
         {
           "source": "https://github.com/NixOS/nixpkgs/pull/533027",
           "url": "https://github.com/NixOS/nixpkgs/pull/533027",
           "file": "patches/nixpkgs/pr-533027.patch",
-          "sha256": "8dcb89eb23439068ded855d987594df82a7582f8c01985f7bd5c05bc25140656",
+          "sha256": "426743a0159950fd99f1893d04fcf33abed5891136f778236456e1fc82adc511",
           "head": "b459c017d60f42f967d1754f40020a3a8da18926"
         }
       ],
-      "diff": "7e040ab7bb9bc6165e31378230587f5c21b7157f50ab9133bd4ca4cd9754286d"
+      "diff": "000987a0f33f3bac8da7d1cbe74c48eca02654bb88e9991ecda604f9efe74b6a"
     }
   },
   "nvf": {

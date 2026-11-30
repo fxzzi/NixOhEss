@@ -1,5 +1,5 @@
 diff --git a/nixos/modules/module-list.nix b/nixos/modules/module-list.nix
-index b87750c762d99..75290ebe167ed 100644
+index b87750c762d99f..75290ebe167ed3 100644
 --- a/nixos/modules/module-list.nix
 +++ b/nixos/modules/module-list.nix
 @@ -1372,6 +1372,7 @@
@@ -12,7 +12,7 @@ index b87750c762d99..75290ebe167ed 100644
    ./services/networking/nebula.nix
 diff --git a/nixos/modules/services/networking/ncro.nix b/nixos/modules/services/networking/ncro.nix
 new file mode 100644
-index 0000000000000..75f9f60df8a26
+index 00000000000000..75f9f60df8a261
 --- /dev/null
 +++ b/nixos/modules/services/networking/ncro.nix
 @@ -0,0 +1,565 @@
@@ -583,7 +583,7 @@ index 0000000000000..75f9f60df8a26
 +}
 diff --git a/pkgs/by-name/nc/ncro/package.nix b/pkgs/by-name/nc/ncro/package.nix
 new file mode 100644
-index 0000000000000..a858ce839b6da
+index 00000000000000..a858ce839b6dab
 --- /dev/null
 +++ b/pkgs/by-name/nc/ncro/package.nix
 @@ -0,0 +1,78 @@
