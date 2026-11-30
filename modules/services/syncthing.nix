@@ -59,7 +59,7 @@ in
 
     # only sync on laptops whilst plugged in
     systemd.services.syncthing.unitConfig.ConditionACPower = true;
-    services.udev.extraRules = ''
+    services.udev.extraRules = mkIf config.cfg.core.isLaptop ''
       SUBSYSTEM=="power_supply", ATTR{type}=="Mains", ATTR{online}=="0", RUN+="${systemctl} --no-block stop syncthing.service"
       SUBSYSTEM=="power_supply", ATTR{type}=="Mains", ATTR{online}=="1", RUN+="${systemctl} --no-block start syncthing.service syncthing-init.service"
     '';
