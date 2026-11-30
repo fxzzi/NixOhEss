@@ -77,7 +77,7 @@
         "windows_names"
         "x-gvfs-show"
         "x-gvfs-name=Windoes"
-        "x-gvfs-icon=distributor-logo-windows"
+        "x-gvfs-icon=windows95"
         "x-gvfs-symbolic-icon=view-grid-symbolic"
       ];
     };
