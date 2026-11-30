@@ -66,20 +66,16 @@ in
 
       (pkgs.writeShellApplication {
         name = "evaltime";
-        runtimeInputs = [
-          config.nix.package
-          pkgs.jaq
-        ];
+        runtimeInputs = [ config.nix.package ];
         text = ''
           # use current host if one isn't given
           HOST="''${1:-$(hostname)}"
-          # stats go to fd 3 so stderr warnings don't mix into the json
-          NIX_SHOW_STATS=1 NIX_SHOW_STATS_PATH=/dev/fd/3 nix eval \
+          TIMEFORMAT="%Rs"
+          time nix eval \
             "$NH_FLAKE"#nixosConfigurations."$HOST".config.system.build.toplevel \
             --substituters " " \
             --option eval-cache false \
-            --raw --read-only 3>&1 >/dev/null |
-            jaq -r '"\(.cpuTime)s"'
+            --raw --read-only >/dev/null
         '';
       })
     ];
