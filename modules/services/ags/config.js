@@ -109,15 +109,16 @@ hyprland.connect("monitor-removed", (_, name) => {
 App.config({
 	style: "./style.css",
 	icons: "./icons",
-	windows: [Polkit()],
-	// popups, only built the first time they're toggled with `ags -t <name>`
+	// popups, only built the first time they're opened
 	lazyWindows: {
+		polkit: Polkit,
 		"wall-picker": WallPicker,
 		"power-menu": PowerMenu,
 	},
 });
 
 const polkit = await Service.import("polkit");
+polkit.connect("begin", () => App.openWindow("polkit"));
 polkit.registerAgent();
 
 // on startup, create bars for all monitors
