@@ -18,6 +18,30 @@ in
         webrtc = true;
         webrtcAddress = ":${toString port}";
         webrtcLocalUDPAddress = ":${toString port}";
+        authInternalUsers = [
+          {
+            user = "any";
+            permissions = [
+              {
+                action = "read";
+                path = "stream";
+              }
+            ];
+          }
+          {
+            user = "any";
+            ips = [
+              "127.0.0.1"
+              "::1"
+            ];
+            permissions = [
+              {
+                action = "publish";
+                path = "stream";
+              }
+            ];
+          }
+        ];
         paths = {
           stream = { };
         };
