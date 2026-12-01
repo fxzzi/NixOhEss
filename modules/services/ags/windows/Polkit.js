@@ -7,7 +7,7 @@ export function Polkit() {
 		on_accept: (self) => polkit.respond(self.text),
 	});
 
-	polkit.connect("request", () => (password.text = ""));
+	polkit.connect("changed", () => (password.text = ""));
 
 	return Widget.Window({
 		name: "polkit",
