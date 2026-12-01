@@ -86,3 +86,19 @@ index 48270a678fd..87b13175a13 100644
  int64_t                                 getPPIDof(int64_t pid);
  std::optional<float>                    getPlusMinusKeywordResult(std::string in, float relative);
  double                                  normalizeAngleRad(double ang);
+diff --git a/src/managers/ProtocolManager.cpp b/src/managers/ProtocolManager.cpp
+index 80b5839ae42..94ba5fd1170 100644
+--- a/src/managers/ProtocolManager.cpp
++++ b/src/managers/ProtocolManager.cpp
+@@ -151,7 +151,10 @@ CProtocolManager::CProtocolManager() {
+         PROTO::outputs.emplace(M->m_name, ref);
+         ref->m_self = ref;
+ 
+-        m_modeChangeListeners[M->m_name] = M->m_events.modeChanged.listen([this, M] { onMonitorModeChange(M); });
++        m_modeChangeListeners[M->m_name] = M->m_events.modeChanged.listen([this, monitor = PHLMONITORREF{M}] {
++            if (monitor)
++                onMonitorModeChange(monitor.lock());
++        });
+     });
+ 
+     static auto P2 = Event::bus()->m_events.monitor.removed.listen([this](PHLMONITOR M) {

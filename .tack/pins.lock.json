@@ -121,13 +121,13 @@
     "type": "github",
     "owner": "hyprwm",
     "repo": "Hyprland",
-    "rev": "8f53d4824ddae14ec2d6192681178581f7b34dab",
-    "narHash": "sha256-s9lvjMtKKJ9Ejxk460o0a0P1Ik5vK+Kak0UBfxtj59w=",
-    "lastModified": 1796128983,
+    "rev": "289e195da8428929037bb4de75e394ff3b2d7a4e",
+    "narHash": "sha256-M1bRMDrh8yIZ3/x5wKLy+c+xyLgDALEwTY/VL9dmBL8=",
+    "lastModified": 1796141638,
     "patched": {
-      "path": "/nix/store/n49cl5l84q4iapj9q9airsnxrfv5y6l5-source",
-      "narHash": "sha256-G+1ls/rz+CqFoQCf6L4f4L36RMe6fDAUTkxekPifuRI=",
-      "lastModified": 1796128983,
+      "path": "/nix/store/qdjsxz4npgvng99ah7f1dj7ifr492j8g-source",
+      "narHash": "sha256-eC0+agYPfz+ZKs8tzRv3+8ZHZxH+FnXZ+KQXOjGPTy0=",
+      "lastModified": 1796141638,
       "patches": [
         {
           "source": "https://github.com/hyprwm/Hyprland/pull/17042",
@@ -140,8 +140,8 @@
           "source": "https://github.com/hyprwm/Hyprland/pull/17098",
           "url": "https://github.com/hyprwm/Hyprland/pull/17098",
           "file": "patches/hyprland/pr-17098.patch",
-          "sha256": "b99782511068c9303b1d068eea4b0ec1f74d86417dd6a358ae41bcca8f8071db",
-          "head": "3d69c10143947d75f486bd3275a2fefc35ec1285"
+          "sha256": "3e4ae7fa459a6d6c566939e1d99ef782cd9ea4e42fd085826b47be216cd4d32a",
+          "head": "25e99f7901ac4853a2605613fd8078a10763e204"
         },
         {
           "source": "https://github.com/hyprwm/Hyprland/pull/17106",
@@ -151,7 +151,7 @@
           "head": "99b5cf4626361bfe755e27b749e05fd960c385a4"
         }
       ],
-      "diff": "d0c90219aa08fbb6fa1b8707e10ef2fd8093a4c46edd7cf47a31b4904b9a4879"
+      "diff": "3c6461103fb0dc2b0cccfc26ebb38d2214b0cc764ec76e868ba85bda4c2865b1"
     }
   },
   "niqspkgs": {
@@ -170,12 +170,12 @@
     "type": "github",
     "owner": "fufexan",
     "repo": "nix-gaming",
-    "rev": "e85da1a5c6f6a13e47cf96e39680c3cdde89b567",
-    "narHash": "sha256-DfpZB8kY+1OUzyHS9+p+CMsZ0pF5hzi9PM91D+RtYFo=",
-    "lastModified": 1796125245,
+    "rev": "6dad6b06a762ebd57a8134aa89d68838070d897d",
+    "narHash": "sha256-Tew6kqsYFNXzV93owowZhZuZxFpvQzmrL93UlTbsmhI=",
+    "lastModified": 1796138248,
     "archive": {
-      "hash": "sha256-kmhZCTuf6IVH+SEEprW8IQg229tyMdNqN5KGALPVSeY=",
-      "outHash": "sha256-6DrDckYdpDtD2KmpDFiyXx9FydnUlew0EsWxsn1d24c="
+      "hash": "sha256-djOM4K9kdmIPVjLEvtOQcWz+ULElZdBbvLqBl1mbpKc=",
+      "outHash": "sha256-DnIdnFwODtWNyIIYy2QEpUMMzO2CxxEw7NH6aEgiKlA="
     },
     "public": true
   },
