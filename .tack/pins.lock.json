@@ -112,22 +112,22 @@
     "type": "github",
     "owner": "feel-co",
     "repo": "hjem",
-    "rev": "fa81f6cd4e5b8b99553643c9f018202f6ffe6a2d",
-    "narHash": "sha256-etbb30xGGTeky3uxUzCBcdxU0FF3tBSZW4FRy/c7YvQ=",
-    "lastModified": 1796006757,
+    "rev": "ac916fbd74489f393eace13ad36e46c780cee273",
+    "narHash": "sha256-3baDGAqh9WHnXmWUvf/lAuwhY0+yIeNYvGhOcfUg7cw=",
+    "lastModified": 1796127263,
     "public": true
   },
   "hyprland": {
     "type": "github",
     "owner": "hyprwm",
     "repo": "Hyprland",
-    "rev": "97f1d42160f70616720954d064ebc7f3ad817235",
-    "narHash": "sha256-+5swe52gEbpCKT9E5g5C9tcALbHB2uprjTQ95Jayjbc=",
-    "lastModified": 1796084493,
+    "rev": "8f53d4824ddae14ec2d6192681178581f7b34dab",
+    "narHash": "sha256-s9lvjMtKKJ9Ejxk460o0a0P1Ik5vK+Kak0UBfxtj59w=",
+    "lastModified": 1796128983,
     "patched": {
-      "path": "/nix/store/siyakrcz28xwswfrm391rs77ri0mghs1-source",
-      "narHash": "sha256-1QGog8lwLf44/fHnhdBCayaV+rbUHqQqz9aNPwfM4bg=",
-      "lastModified": 1796084493,
+      "path": "/nix/store/n49cl5l84q4iapj9q9airsnxrfv5y6l5-source",
+      "narHash": "sha256-G+1ls/rz+CqFoQCf6L4f4L36RMe6fDAUTkxekPifuRI=",
+      "lastModified": 1796128983,
       "patches": [
         {
           "source": "https://github.com/hyprwm/Hyprland/pull/17042",
@@ -140,8 +140,8 @@
           "source": "https://github.com/hyprwm/Hyprland/pull/17098",
           "url": "https://github.com/hyprwm/Hyprland/pull/17098",
           "file": "patches/hyprland/pr-17098.patch",
-          "sha256": "67dc9082751a1b1137cb16b1707095c8215b1cb265a529e835b8c95cfd20d9c6",
-          "head": "fa68452f7fa44a699b4167840ffa05112eeee6a7"
+          "sha256": "b99782511068c9303b1d068eea4b0ec1f74d86417dd6a358ae41bcca8f8071db",
+          "head": "3d69c10143947d75f486bd3275a2fefc35ec1285"
         },
         {
           "source": "https://github.com/hyprwm/Hyprland/pull/17106",
@@ -151,7 +151,7 @@
           "head": "99b5cf4626361bfe755e27b749e05fd960c385a4"
         }
       ],
-      "diff": "5ea05b8298a7c0355f81f818b9b5ca9b3ac1a6aa3f9c12e1cf604fbc717103ea"
+      "diff": "d0c90219aa08fbb6fa1b8707e10ef2fd8093a4c46edd7cf47a31b4904b9a4879"
     }
   },
   "niqspkgs": {

@@ -36,12 +36,6 @@ in
           name "PipeWire Sound Server"
         }
 
-        # opus decoder incorrectly applies replaygain
-        decoder {
-          plugin "opus"
-          enabled "no"
-        }
-
         replaygain "auto"
         replaygain_missing_preamp "-10"
         restore_paused "yes"

@@ -101,15 +101,20 @@ diff --git a/src/Compositor.cpp b/src/Compositor.cpp
  
      return 0;
  }
-@@ -563,8 +568,9 @@
+@@ -562,9 +567,13 @@
+ 
      if (shouldManageSdEnv()) {
  #ifdef USES_SYSTEMD
-         if (m_sdSessionTarget)
+-        if (m_sdSessionTarget)
 -            // stopping hyprland-session doesn't wait for dependent services; this does
 -            Config::Supplementary::executor()->spawn("systemctl --user stop graphical-session.target");
++        if (m_sdSessionTarget) {
 +            // stopping hyprland-session doesn't wait for dependent services; this does.
-+            // run it synchronously so session services exit before their wayland clients are destroyed
-+            execAndGet("systemctl --user stop graphical-session.target");
++            // wait for it, so session services can exit before their wayland clients are destroyed,
++            // but don't let a stuck service block our exit
++            if (!execAndGetWithTimeout("systemctl --user stop graphical-session.target", std::chrono::seconds(5)))
++                LOG(Log::WARN, "Timed out waiting for graphical-session.target to stop");
++        }
  #endif
          const auto CMD =
  #ifdef USES_SYSTEMD
@@ -129,6 +134,56 @@ diff --git a/src/config/shared/actions/ConfigActions.cpp b/src/config/shared/act
  
      const static auto PWARPONWORKSPACECHANGE = CConfigValue<Config::INTEGER>("cursor:warp_on_change_workspace");
      const static auto PWARPONMONITORCHANGE   = CConfigValue<Config::INTEGER>("cursor:warp_on_monitor_change");
+diff --git a/src/helpers/MiscFunctions.cpp b/src/helpers/MiscFunctions.cpp
+--- a/src/helpers/MiscFunctions.cpp
++++ b/src/helpers/MiscFunctions.cpp
+@@ -17,6 +17,8 @@
+ #include <iomanip>
+ #include <sstream>
+ #include <fstream>
++#include <future>
++#include <thread>
+ #ifdef HAS_EXECINFO
+ #include <execinfo.h>
+ #endif
+@@ -165,6 +167,19 @@
+     return proc.stdOut();
+ }
+ 
++std::optional<std::string> execAndGetWithTimeout(const std::string& cmd, std::chrono::milliseconds timeout) {
++    std::promise<std::string> promise;
++    auto                      future = promise.get_future();
++
++    // detached, because std::async's future would block on destruction
++    std::thread([cmd, promise = std::move(promise)]() mutable { promise.set_value(execAndGet(cmd.c_str())); }).detach();
++
++    if (future.wait_for(timeout) != std::future_status::ready)
++        return std::nullopt;
++
++    return future.get();
++}
++
+ int64_t getPPIDof(int64_t pid) {
+ #if defined(KERN_PROC_PID)
+     int mib[] = {
+diff --git a/src/helpers/MiscFunctions.hpp b/src/helpers/MiscFunctions.hpp
+--- a/src/helpers/MiscFunctions.hpp
++++ b/src/helpers/MiscFunctions.hpp
+@@ -1,5 +1,6 @@
+ #pragma once
+ 
++#include <chrono>
+ #include <optional>
+ #include <wayland-server.h>
+ #include <vector>
+@@ -21,6 +22,7 @@
+ std::optional<std::string>              cleanCmdForWorkspace(const std::string&, std::string);
+ float                                   vecToRectDistanceSquared(const Vector2D& vec, const Vector2D& p1, const Vector2D& p2);
+ std::string                             execAndGet(const char*);
++std::optional<std::string>              execAndGetWithTimeout(const std::string& cmd, std::chrono::milliseconds timeout);
+ int64_t                                 getPPIDof(int64_t pid);
+ std::optional<float>                    getPlusMinusKeywordResult(std::string in, float relative);
+ double                                  normalizeAngleRad(double ang);
 diff --git a/src/managers/input/InputManager.cpp b/src/managers/input/InputManager.cpp
 --- a/src/managers/input/InputManager.cpp
 +++ b/src/managers/input/InputManager.cpp
