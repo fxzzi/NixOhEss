@@ -243,14 +243,9 @@
     "type": "github",
     "owner": "NotAShelf",
     "repo": "rags",
-    "rev": "df8a6091ffe6bc8bf226e1c3559ecde175b43216",
-    "narHash": "sha256-qMU2i6EOqJFzfyW0pZ30bVMb1qCuD3bNS51twymcu7g=",
-    "lastModified": 1795675976,
-    "archive": {
-      "hash": "sha256-rdWBgu0e6TpvNxAoEts0zK3eSifH3h3hCqMHri0+lio=",
-      "outHash": "sha256-nVEJtWa5fc+BjeztkuyFyeggygk6yXEjEcasC+V4bgc="
-    },
-    "public": true
+    "rev": "09dd420ba7dab063eafc1ab4e74951d2f61fd3ee",
+    "narHash": "sha256-oHDFVq7RU0NqAWaGhZR1oV0h0el0QiZRBgd+gXpoy8k=",
+    "lastModified": 1796137842
   },
   "startpage": {
     "type": "gitlab",
