@@ -43,7 +43,15 @@ in
           }
         ];
         paths = {
-          stream = { };
+          stream = {
+            alwaysAvailable = true;
+            # codecs and track order must match the publisher's (OBS: Opus then H264) or publishing is rejected
+            # ffmpeg -loop 1 -framerate 30 -i offline.png \
+            #   -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=48000 \
+            #   -map 1:a -map 0:v -t 2 -c:v libx264 -profile:v baseline -pix_fmt yuv420p -g 30 -tune stillimage \
+            #   -c:a libopus -b:a 32k -shortest -movflags +faststart stream-offline.mp4
+            alwaysAvailableFile = "${./stream-offline.mp4}";
+          };
         };
         writeQueueSize = 2048;
       };

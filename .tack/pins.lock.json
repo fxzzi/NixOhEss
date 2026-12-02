@@ -54,9 +54,9 @@
     "type": "git",
     "url": "ssh://git@git.notashelf.dev:33/notashelf/beer",
     "ref": "HEAD",
-    "rev": "d706cf881f3b55519c41a23bf662da1cf53a73dd",
-    "narHash": "sha256-MruMnRtmRp54nJxdruktlw2b4fwxm9S9Te+ZzfFfGcc=",
-    "lastModified": 1795854097
+    "rev": "468cee481ceaee0ef6ac0ad9552b4c0a92d47482",
+    "narHash": "sha256-5EykVWOSyy5XQLZBmX42BN99x0e9yh+kHto3jQKjZAM=",
+    "lastModified": 1796225396
   },
   "chroma": {
     "type": "git",
@@ -177,12 +177,12 @@
     "type": "github",
     "owner": "fufexan",
     "repo": "nix-gaming",
-    "rev": "6dad6b06a762ebd57a8134aa89d68838070d897d",
-    "narHash": "sha256-Tew6kqsYFNXzV93owowZhZuZxFpvQzmrL93UlTbsmhI=",
-    "lastModified": 1796138248,
+    "rev": "6f78fb484077766c6d3eb1d4cffe0ab731a7c26c",
+    "narHash": "sha256-JKyLKgScaNBhqm4zhgBt7ckrR0N3tgxkt+H+HVq0gEw=",
+    "lastModified": 1796245145,
     "archive": {
-      "hash": "sha256-djOM4K9kdmIPVjLEvtOQcWz+ULElZdBbvLqBl1mbpKc=",
-      "outHash": "sha256-DnIdnFwODtWNyIIYy2QEpUMMzO2CxxEw7NH6aEgiKlA="
+      "hash": "sha256-6FZalKaGHPX2QL33z3xW2Igd9s5A72sQ8KccLmR9klU=",
+      "outHash": "sha256-iloDOF3ivIfLKYLlZLqK+vzV438PsOnXyxQmI1hJ1Mk="
     },
     "public": true
   },
@@ -190,12 +190,12 @@
     "type": "github",
     "owner": "4evy",
     "repo": "nixcord",
-    "rev": "2532c00f6eb6fc3be3036156446a0a6b2d616142",
-    "narHash": "sha256-KLfXAxIoRqqbThKjrP/t7eVAQekwpkG6iLg4UyTCGXc=",
-    "lastModified": 1796154296,
+    "rev": "a85fabc0eaeae46aa36e10ef8966fed75a966244",
+    "narHash": "sha256-SAA5WEWdVdTFFNEjCNBgDYsEd9K1Tub4QfVPJ9ymKO0=",
+    "lastModified": 1796225740,
     "archive": {
-      "hash": "sha256-7Bn/qOY07uZSUq57F01ZyvEZMkvMCweItcv4zC83uzU=",
-      "outHash": "sha256-PudwD/WXt//6pNxasAiJbvm9/779orOY7ZESjQKXFs4="
+      "hash": "sha256-JlS4/aZGmnt5FZMGcNumva4D6wFEx7vlglKOnZExb8I=",
+      "outHash": "sha256-nQlZrxNwuRTVLZZso81FV4cLAZSzh16iEzQBK+UQeHE="
     },
     "public": true
   },
@@ -234,9 +234,9 @@
     "type": "github",
     "owner": "NotAShelf",
     "repo": "nvf",
-    "rev": "023d0142494ae6a62e6ae41e757fbc12be1271c9",
-    "narHash": "sha256-s8CWzWubnhhStUpq478VD0RUujxd1RlR2Xevf1els4A=",
-    "lastModified": 1796154421,
+    "rev": "9dc5dde27c3b41162f0762d6ad216e611c323379",
+    "narHash": "sha256-2+JsZxR3GzRDrThGKZOyG+LMeAfH0stib7RLyY8xbZ0=",
+    "lastModified": 1796224063,
     "public": true
   },
   "rags": {
