@@ -18,5 +18,7 @@ in
       };
       printing.enable = true;
     };
+    # stop before cupsd on shutdown, else cups-browsed hangs
+    systemd.services.cups-browsed.after = [ "cups.service" ];
   };
 }
