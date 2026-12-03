@@ -46,6 +46,7 @@ in
           "default.target"
         ];
         serviceConfig = {
+          Type = "notify";
           Restart = "always";
           ExecStart = "${getExe pkgs.mpd} --systemd";
         };
