@@ -47,7 +47,6 @@ in
         };
         moduleParams = {
           nvidia = {
-            NVreg_EnableResizableBar = 1; # enable reBAR
             NVreg_RegistryDwords = concatStringsSep ";" [
               # reduces the time spent in the interrupt top half for low-latency display interrupts
               # by deferring work.
