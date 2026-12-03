@@ -63,6 +63,8 @@ patches = [
   "https://github.com/hyprwm/Hyprland/pull/17098",
   # input: pointer focus from bg layer fixes
   "https://github.com/hyprwm/Hyprland/pull/17106",
+  # cm: make the auto HDR preference opt-in with cm_auto_hdr prefer values
+  "https://github.com/hyprwm/Hyprland/pull/16976",
   # cm: BT.1886 fixes, use declared lums
   "https://github.com/hyprwm/Hyprland/pull/17151",
 ]

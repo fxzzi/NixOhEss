@@ -69,7 +69,7 @@
   "clankerpatches": {
     "type": "fixed",
     "url": "https://github.com/gulafaran/open-gpu-kernel-modules/compare/main...patches.diff",
-    "sha256": "sha256-jUHzUaLaS7SNo7qsKYlmSt5GmpdUQQONeKH74JNsPYI=",
+    "sha256": "sha256-BEhfb25U15sK5lsfXwa1Ai5gURApUJ1Qs8wZMSoKsQE=",
     "unpack": "file"
   },
   "creamlinux": {
@@ -121,13 +121,13 @@
     "type": "github",
     "owner": "hyprwm",
     "repo": "Hyprland",
-    "rev": "289e195da8428929037bb4de75e394ff3b2d7a4e",
-    "narHash": "sha256-M1bRMDrh8yIZ3/x5wKLy+c+xyLgDALEwTY/VL9dmBL8=",
-    "lastModified": 1796141638,
+    "rev": "305c646f729e626b5ba77157576e5601df0bf585",
+    "narHash": "sha256-MAnr5LDl5xj6PndhwZOGhDXjV1OM5qw8FyICAKmX2YE=",
+    "lastModified": 1796298006,
     "patched": {
-      "path": "/nix/store/rb7nvllhbi7zw7xwlk7yiygk6l96z4fg-source",
-      "narHash": "sha256-1DbZ/nXxbh2n9H7DaWuvGtSy9WySliVPk5jONgf8o7s=",
-      "lastModified": 1796141638,
+      "path": "/nix/store/ivy1ajlsz1bqhyndvfssww3a69jq6wf3-source",
+      "narHash": "sha256-rfxmpbpjuEOWz2mwCuuCz3PYGs74BKZGt93RoHXQyP4=",
+      "lastModified": 1796298006,
       "patches": [
         {
           "source": "https://github.com/hyprwm/Hyprland/pull/17042",
@@ -151,6 +151,13 @@
           "head": "99b5cf4626361bfe755e27b749e05fd960c385a4"
         },
         {
+          "source": "https://github.com/hyprwm/Hyprland/pull/16976",
+          "url": "https://github.com/hyprwm/Hyprland/pull/16976",
+          "file": "patches/hyprland/pr-16976.patch",
+          "sha256": "51af8b571b205841e9283851dc3a98cd3dd7b25251772c011fc713b177ef13fa",
+          "head": "ab88b48eb20361b44524c86d1692fcf034688966"
+        },
+        {
           "source": "https://github.com/hyprwm/Hyprland/pull/17151",
           "url": "https://github.com/hyprwm/Hyprland/pull/17151",
           "file": "patches/hyprland/pr-17151.patch",
@@ -158,7 +165,7 @@
           "head": "28f2e3ba71b4250b6e6c128b16e07fa4e7e6bb5c"
         }
       ],
-      "diff": "0633cf5ac029144fd0733632985f163c92cddca275c0a1652247a7ea30aeb695"
+      "diff": "2bcdd016d0435deb9d2ec80e4d12272d89933478c45b20ce402e6b51bedb7fa9"
     }
   },
   "niqspkgs": {
@@ -177,12 +184,12 @@
     "type": "github",
     "owner": "fufexan",
     "repo": "nix-gaming",
-    "rev": "6f78fb484077766c6d3eb1d4cffe0ab731a7c26c",
-    "narHash": "sha256-JKyLKgScaNBhqm4zhgBt7ckrR0N3tgxkt+H+HVq0gEw=",
-    "lastModified": 1796245145,
+    "rev": "ff2d842f07af7859b341c60a02747639c5b499f4",
+    "narHash": "sha256-OEdNEl/kVqgCHukO7X9Z85rxMQHhWbiTuV8MybxsOks=",
+    "lastModified": 1796295731,
     "archive": {
-      "hash": "sha256-6FZalKaGHPX2QL33z3xW2Igd9s5A72sQ8KccLmR9klU=",
-      "outHash": "sha256-iloDOF3ivIfLKYLlZLqK+vzV438PsOnXyxQmI1hJ1Mk="
+      "hash": "sha256-joQRW0H3n/0SWvY5vI/3cry7P1Z1j972cQo9E8Uc2Pw=",
+      "outHash": "sha256-Hy1Ct+0bshqWztascWb+hbPCfiIaCPTXi7nMG3vMBjg="
     },
     "public": true
   },
