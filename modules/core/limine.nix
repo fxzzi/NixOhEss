@@ -5,20 +5,11 @@
   ...
 }:
 let
-  inherit (lib) mkOption types mkIf;
+  inherit (lib) mkOption types optionalString;
+  cfg = config.cfg.core.limine;
 in
 {
-  # HACK: limine lets you do a float for the timeout.
-  # by default the nix timeout option can only be an int though.
-  disabledModules = [ "system/boot/loader/loader.nix" ];
   options = {
-    boot.loader.timeout = mkOption {
-      default = 5;
-      type = types.nullOr types.number;
-      description = ''
-        Timeout (in seconds) until loader boots the default menu item. Use null if the loader menu should be displayed indefinitely.
-      '';
-    };
     cfg.core.limine.timeout = mkOption {
       type = types.number;
       default = 5;
@@ -32,7 +23,6 @@ in
     boot = {
       loader = {
         efi.canTouchEfiVariables = true;
-        inherit (config.cfg.core.limine) timeout;
         limine = {
           enable = true;
           maxGenerations = 8;
@@ -68,8 +58,9 @@ in
                 protocol: efi
                 path: boot():/EFI/Microsoft/Boot/bootmgfw.efi
           '';
-          extraConfig = mkIf (config.cfg.core.limine.timeout < 1) ''
-            quiet: yes
+          extraConfig = ''
+            timeout: ${toString cfg.timeout}
+            ${optionalString (cfg.timeout < 1) "quiet: yes"}
           '';
         };
       };
