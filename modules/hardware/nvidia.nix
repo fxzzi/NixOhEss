@@ -70,15 +70,6 @@ in
 
     environment = {
       sessionVariables = {
-        # disable vsync
-        __GL_SYNC_TO_VBLANK = "0";
-        # enable gsync / vrr support
-        __GL_VRR_ALLOWED = "1";
-        # lowest frame buffering -> lower latency
-        __GL_MaxFramesAllowed = "1";
-
-        # enable saving shaders to disk
-        __GL_SHADER_DISK_CACHE = 1;
         # increase max size to xGB
         __GL_SHADER_DISK_CACHE_SIZE = 12 * 1024 * 1024 * 1024;
         # clean up ~
