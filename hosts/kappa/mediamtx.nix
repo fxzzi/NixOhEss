@@ -15,18 +15,18 @@ in
     services.mediamtx = {
       enable = true;
       settings = {
+        rtsp = false;
+        rtmp = false;
+        hls = false;
+        srt = false;
+        moq = false;
         webrtc = true;
         webrtcAddress = ":${toString port}";
         webrtcLocalUDPAddress = ":${toString port}";
         authInternalUsers = [
           {
             user = "any";
-            permissions = [
-              {
-                action = "read";
-                path = "stream";
-              }
-            ];
+            permissions = [ { action = "read"; } ];
           }
           {
             user = "any";
@@ -34,12 +34,7 @@ in
               "127.0.0.1"
               "::1"
             ];
-            permissions = [
-              {
-                action = "publish";
-                path = "stream";
-              }
-            ];
+            permissions = [ { action = "publish"; } ];
           }
         ];
         paths = {
