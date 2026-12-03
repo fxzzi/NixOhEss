@@ -10,6 +10,7 @@
     "disblock-origin": "git+https://codeberg.org/AllPurposeMat/Disblock-Origin",
     "hjem": "github:feel-co/hjem",
     "hyprland": "github:hyprwm/Hyprland",
+    "mpd-notification": "github:eworm-de/mpd-notification",
     "niqspkgs": "github:diniamo/niqspkgs",
     "nix-gaming": "github:fufexan/nix-gaming",
     "nixcord": "github:4evy/nixcord",
@@ -167,6 +168,19 @@
       ],
       "diff": "2bcdd016d0435deb9d2ec80e4d12272d89933478c45b20ce402e6b51bedb7fa9"
     }
+  },
+  "mpd-notification": {
+    "type": "github",
+    "owner": "eworm-de",
+    "repo": "mpd-notification",
+    "rev": "ce471af82f63235130354f8b363cb3e8af5ffad5",
+    "narHash": "sha256-uqHaNno3v7TLYw+jlet9U7FCQ6sEG83sqln7clGH1d0=",
+    "lastModified": 1796312462,
+    "archive": {
+      "hash": "sha256-u3+wcLEdfa5SWWqEukaw2RwdpFFU3qlPq/u1KdL4gFQ=",
+      "outHash": "sha256-I2uK9KatoHBgRvqwf+npj+w8CZQO/d59wy3Y8tWDXIc="
+    },
+    "public": true
   },
   "niqspkgs": {
     "type": "github",

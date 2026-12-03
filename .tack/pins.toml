@@ -95,3 +95,7 @@ unpack = "file"
 url     = "git+https://codeberg.org/AllPurposeMat/Disblock-Origin"
 type    = "fetch"
 patches = ["https://codeberg.org/AllPurposeMat/Disblock-Origin/pulls/163"]
+
+[inputs.mpd-notification]
+url  = "github:eworm-de/mpd-notification"
+type = "fetch"

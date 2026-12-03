@@ -2,11 +2,16 @@
   lib,
   config,
   pkgs,
+  inputs,
   ...
 }:
 let
   inherit (lib) mkEnableOption mkIf getExe;
   cfg = config.cfg.services.mpd.notification;
+  pkg = pkgs.mpd-notification.overrideAttrs {
+    src = inputs.mpd-notification;
+    version = "0-unstable-${builtins.substring 0 8 inputs._meta.mpd-notification.rev}";
+  };
 in
 {
   options.cfg.services.mpd.notification.enable = mkEnableOption "mpd-notification";
@@ -20,9 +25,9 @@ in
           timeout = 3;
           text-topic = "Now Playing";
           text-play = " %t\\n %a";
-          # these below notifs are hidden by dunst
-          text-pause = "dontshow";
-          text-stop = "dontshow";
+          # don't show these notifications
+          text-pause = "";
+          text-stop = "";
         };
       };
       systemd.services.mpd-notification = {
@@ -34,11 +39,11 @@ in
         partOf = [ "mpd.service" ];
         serviceConfig = {
           Restart = "on-failure";
-          ExecStart = "${getExe pkgs.mpd-notification}";
+          ExecStart = "${getExe pkg}";
         };
         restartTriggers = [
           config.hj.xdg.config.files."mpd-notification.conf".source
-          pkgs.mpd-notification
+          pkg
         ];
       };
     };

@@ -97,12 +97,6 @@ in
               word_wrap = false;
               timeout = 3;
             };
-            mpd-notification-hide = {
-              appname = "mpd-notification";
-              body = "dontshow";
-              skip_display = true;
-              history_ignore = true;
-            };
             qbittorrent-ioerror-hide = {
               # qbittorrent shows an I/O error notification when you have
               # deselected files in a torrent and it tries to seed it.
