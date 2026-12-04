@@ -137,7 +137,7 @@ diff --git a/src/config/shared/actions/ConfigActions.cpp b/src/config/shared/act
 diff --git a/src/config/values/ConfigValues.cpp b/src/config/values/ConfigValues.cpp
 --- a/src/config/values/ConfigValues.cpp
 +++ b/src/config/values/ConfigValues.cpp
-@@ -685,8 +685,8 @@
+@@ -686,8 +686,8 @@
                  {.min = 0, .max = 2, .map = OptionMap{{"disable", 0}, {"enable", 1}, {"auto", 2}}}),
          MS<Bool>("render:cm_enabled", "Enable Color Management pipelines (requires restart to fully take effect)", true),
          MS<Bool>("render:send_content_type", "Report content type to allow monitor profile autoswitch", true),

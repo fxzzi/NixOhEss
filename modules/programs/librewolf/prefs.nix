@@ -37,9 +37,9 @@ let
     "browser.startup.couldRestoreSession.count" = 0;
 
     # enable vulkan video decoding
-    "media.hardware-video-decoding-vulkan.enabled" = true;
-    "media.hardware-video-decoding-vulkan.direct-export.enabled" = true;
-    "media.hardware-video-decoding-vulkan.force-enabled" = config.cfg.hardware.nvidia.enable;
+    # "media.hardware-video-decoding-vulkan.enabled" = true;
+    # "media.hardware-video-decoding-vulkan.direct-export.enabled" = true;
+    # "media.hardware-video-decoding-vulkan.force-enabled" = config.cfg.hardware.nvidia.enable;
 
     # Mouse behavior
     "middlemouse.paste" = false;
