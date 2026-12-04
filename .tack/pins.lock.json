@@ -122,13 +122,13 @@
     "type": "github",
     "owner": "hyprwm",
     "repo": "Hyprland",
-    "rev": "c67d43fcccce7b6dfdbbcf8b2c9e5826ef3c6a43",
-    "narHash": "sha256-hNw3DR0wE6QjbCzrKLyolTxPABsvImLj75C0bsY/5+M=",
-    "lastModified": 1796376732,
+    "rev": "984b61c6ff97d8303544b9af42bdd148372b2dcd",
+    "narHash": "sha256-LFnP7LaZpVlaRUZtf8wu3atLWNDMlQFyofjVPANIEQI=",
+    "lastModified": 1796395679,
     "patched": {
-      "path": "/nix/store/362iagzsvs5fqp2sjmcqpgml208jk6rj-source",
-      "narHash": "sha256-c5G86KlWcWBIe1a0pA52kf2qhG/qap/+3v3Lc0y4nMA=",
-      "lastModified": 1796376732,
+      "path": "/nix/store/6km6m3s699l438j9nvmzjpp17db3prss-source",
+      "narHash": "sha256-px7MzMgwC9E99tq5Vu8Njz1/5B1GoeSSRE7k0Swa9Dw=",
+      "lastModified": 1796395679,
       "patches": [
         {
           "source": "https://github.com/hyprwm/Hyprland/pull/17042",
@@ -166,7 +166,7 @@
           "head": "28f2e3ba71b4250b6e6c128b16e07fa4e7e6bb5c"
         }
       ],
-      "diff": "2bcdd016d0435deb9d2ec80e4d12272d89933478c45b20ce402e6b51bedb7fa9"
+      "diff": "d8b3de617fb961e5a07fed3a7b84b9a8aa1dc0a7dbec1c55034660b0412ffb8f"
     }
   },
   "mpd-notification": {

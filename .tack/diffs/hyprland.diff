@@ -1,7 +1,7 @@
 diff --git a/hyprtester/src/tests/main/layer.cpp b/hyprtester/src/tests/main/layer.cpp
 --- a/hyprtester/src/tests/main/layer.cpp
 +++ b/hyprtester/src/tests/main/layer.cpp
-@@ -113,6 +113,81 @@
+@@ -146,6 +146,81 @@
      OK(getFromSocket("/eval hl.plugin.test.check_keyboard_focus_window('pointer_focus_ws2')"));
  }
  
@@ -121,7 +121,7 @@ diff --git a/src/Compositor.cpp b/src/Compositor.cpp
 diff --git a/src/config/shared/actions/ConfigActions.cpp b/src/config/shared/actions/ConfigActions.cpp
 --- a/src/config/shared/actions/ConfigActions.cpp
 +++ b/src/config/shared/actions/ConfigActions.cpp
-@@ -1085,10 +1085,8 @@
+@@ -1086,10 +1086,8 @@
          Pointer::pointerController()->warpTo(middle);
      }
  
@@ -479,7 +479,7 @@ diff --git a/src/managers/input/InputManager.cpp b/src/managers/input/InputManag
 diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 --- a/src/output/Monitor.cpp
 +++ b/src/output/Monitor.cpp
-@@ -2406,16 +2406,28 @@
+@@ -2417,16 +2417,28 @@
  
  // the HDR description auto HDR would switch to, offered to the fullscreen surface so it can trigger the switch
  std::optional<NColorManagement::PImageDescription> CMonitor::getAutoHDRImageDescription(const SP<CWLSurfaceResource>& surface) {
@@ -514,7 +514,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  }
  
  NColorManagement::SPCPRimaries CMonitor::getMasteringPrimaries() {
-@@ -2509,12 +2521,17 @@
+@@ -2520,12 +2532,17 @@
  
      LOG(Log::TRACE, "CM: can no shder compares src={} to output={}", SRC_DESC_VALUE, m_imageDescription->value());
  
@@ -537,7 +537,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 diff --git a/src/output/Monitor.hpp b/src/output/Monitor.hpp
 --- a/src/output/Monitor.hpp
 +++ b/src/output/Monitor.hpp
-@@ -345,6 +345,8 @@
+@@ -353,6 +353,8 @@
  
          std::optional<NColorManagement::PImageDescription>          getFSImageDescription();
          std::optional<NColorManagement::PImageDescription>          getAutoHDRImageDescription(const SP<CWLSurfaceResource>& surface);
