@@ -71,7 +71,7 @@ in
     environment = {
       sessionVariables = {
         # increase max size to xGB
-        __GL_SHADER_DISK_CACHE_SIZE = 12 * 1024 * 1024 * 1024;
+        __GL_SHADER_DISK_CACHE_SIZE = 24 * 1024 * 1024 * 1024;
         # clean up ~
         __GL_SHADER_DISK_CACHE_PATH = "$HOME/.cache/nv";
 

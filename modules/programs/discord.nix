@@ -31,8 +31,7 @@ let
   commandLineArgs = [
     # hdr, wcg
     "--enable-experimental-web-platform-features"
-  ]
-  ++ [
+
     "--enable-features=${concatStringsSep "," enableFeatures}"
     "--disable-features=${concatStringsSep "," disableFeatures}"
   ]

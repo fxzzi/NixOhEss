@@ -33,7 +33,7 @@ in
     environment = {
       sessionVariables = {
         # Increase AMD's shader cache size to xGB
-        MESA_SHADER_CACHE_MAX_SIZE = "12G";
+        MESA_SHADER_CACHE_MAX_SIZE = "24G";
       };
     };
   };
