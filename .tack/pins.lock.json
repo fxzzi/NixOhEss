@@ -15,7 +15,7 @@
     "nix-gaming": "github:fufexan/nix-gaming",
     "nixcord": "github:4evy/nixcord",
     "nixos-core": "github:manic-systems/nixos-core",
-    "nixpkgs": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst",
+    "nixpkgs": "https://channels.nixos.org/nixos-unstable-small/nixexprs.tar.zst",
     "nvf": "github:NotAShelf/nvf",
     "rags": "github:NotAShelf/rags",
     "startpage": "gitlab:fazzi/startpage",
@@ -198,12 +198,12 @@
     "type": "github",
     "owner": "fufexan",
     "repo": "nix-gaming",
-    "rev": "ff2d842f07af7859b341c60a02747639c5b499f4",
-    "narHash": "sha256-OEdNEl/kVqgCHukO7X9Z85rxMQHhWbiTuV8MybxsOks=",
-    "lastModified": 1796295731,
+    "rev": "fa9ae40c324bc024e75951002c38d7d20c3f35fe",
+    "narHash": "sha256-Zk1LSe1WEHgtem2vpzKxRkw0w8KAtN96fycrTDlN+4E=",
+    "lastModified": 1796453926,
     "archive": {
-      "hash": "sha256-joQRW0H3n/0SWvY5vI/3cry7P1Z1j972cQo9E8Uc2Pw=",
-      "outHash": "sha256-Hy1Ct+0bshqWztascWb+hbPCfiIaCPTXi7nMG3vMBjg="
+      "hash": "sha256-4fisGZ43mfWIG+mLsVEJ47Km1wKRvqQ0iMcz5lf2ytk=",
+      "outHash": "sha256-hFKWW61raGTYEwG5XwRKOkIbPIcs7PXcPivWgw1TMrQ="
     },
     "public": true
   },
@@ -211,12 +211,12 @@
     "type": "github",
     "owner": "4evy",
     "repo": "nixcord",
-    "rev": "f74365e1d5ec97cfc9fcb88efa3718a4a95ce5d1",
-    "narHash": "sha256-Slc8TcrBzAgdhhS/yowf2/LwHo4WLLEBSvLZqEm7fl0=",
-    "lastModified": 1796434960,
+    "rev": "0401231946b0e284ee19fb0013152252c8108868",
+    "narHash": "sha256-EtXkAnRCcYXUhTxjvIod8o0hXHF+LkkzB1w7GK5eGbg=",
+    "lastModified": 1796468268,
     "archive": {
-      "hash": "sha256-tbZi7DGaEFdhn5D+8AYew9onGM+EnK3B4ULZL9AXnXc=",
-      "outHash": "sha256-L0jGcWQHXWdQ7KwCpvFPixSdsJBdy5lubCxJRHQXfiI="
+      "hash": "sha256-txybYNJEgeqDQjuIdMs9D7KkbNGTjHLHHCCxEYIxdfo=",
+      "outHash": "sha256-yE8sbU5TubSChpI3LK+9y02M9cZ1DUceKdDlROFb+Dw="
     },
     "public": true
   },
@@ -224,21 +224,21 @@
     "type": "github",
     "owner": "manic-systems",
     "repo": "nixos-core",
-    "rev": "ed45c4b8743331fbf856f5bd6056eaf80d314b91",
-    "narHash": "sha256-aoAUT98f0ReVnoBgv1kFeH8/Dm1omW9L0YEOuu57KIs=",
-    "lastModified": 1795839931,
+    "rev": "046d5338bae9630f0a0122b186199b31452e96bf",
+    "narHash": "sha256-lCpC81+kYJAHnHtaKAmMhqV8DKYeXU4qRiDQPwXOZVM=",
+    "lastModified": 1796444701,
     "public": true
   },
   "nixpkgs": {
     "type": "tarball",
-    "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1133805.c555305170f8/nixexprs.tar.zst?lastModified=1796087880&rev=c555305170f8bdcc9d420912c04cdf3d6d61d08c",
-    "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
-    "narHash": "sha256-F5k2iGWFHyuGmoT591I+1h26ZbdInh3jETd62cCn8W4=",
-    "lastModified": 1796087880,
+    "url": "https://releases.nixos.org/nixos/unstable-small/nixos-27.05pre1136473.c37168b22a9d/nixexprs.tar.zst?lastModified=1796435975&rev=c37168b22a9d0ff8abd114d57c3779ac347656a6",
+    "rev": "c37168b22a9d0ff8abd114d57c3779ac347656a6",
+    "narHash": "sha256-C9nE0fjx+xLWnlRD/TCM/bp/fY8kKAjdv5GnUWiOO+w=",
+    "lastModified": 1796435975,
     "patched": {
-      "path": "/nix/store/56cy8azp7ngnzm95vcmw732xj8xx3m6y-source",
-      "narHash": "sha256-QQ0ZZek1o+Cm8SaYW8QjDOu3XCqGbvss29d5BQ/MlDQ=",
-      "lastModified": 1796087880,
+      "path": "/nix/store/6zfra94yw0h0fpmwjslkzs75dvhj3z8d-source",
+      "narHash": "sha256-BF/LKmHNdPimnSCp4ekCEynK/SAn8e9fjZHNSE6w6Wk=",
+      "lastModified": 1796435975,
       "patches": [
         {
           "source": "https://github.com/NixOS/nixpkgs/pull/533027",
@@ -246,16 +246,9 @@
           "file": "patches/nixpkgs/pr-533027.patch",
           "sha256": "426743a0159950fd99f1893d04fcf33abed5891136f778236456e1fc82adc511",
           "head": "b459c017d60f42f967d1754f40020a3a8da18926"
-        },
-        {
-          "source": "https://github.com/NixOS/nixpkgs/pull/596794",
-          "url": "https://github.com/NixOS/nixpkgs/pull/596794",
-          "file": "patches/nixpkgs/pr-596794.patch",
-          "sha256": "a76a93f54c6d1a15b4898f9ce53dd9674851df88a1a9bcfe069727456ecf0daa",
-          "head": "75990a7158153052f8e5459793736fc650d87b6a"
         }
       ],
-      "diff": "f3e689d71ea87c08eb76d044d5916c92c16e3abe5d4aeb259dc151f8997349aa"
+      "diff": "033e642646700ef8263f5f4d267b3744659b1a676241c62c6b20b6ddd3a7833e"
     }
   },
   "nvf": {

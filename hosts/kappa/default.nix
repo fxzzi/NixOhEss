@@ -16,7 +16,9 @@
       steamguard-cli
       picard
       rsgain
-      olympus
+      (olympus.override {
+        celesteWrapper = "steam-run";
+      })
       nicotine-plus
       sgdboop
       cemu
