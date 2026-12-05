@@ -42,8 +42,11 @@
         flake-registry = "";
       };
     };
-    nixpkgs.config = {
-      allowUnfree = true; # not too fussed as long as app works on linux tbh
+    nixpkgs = {
+      config = {
+        allowUnfree = true; # not too fussed as long as app works on linux tbh
+      };
+      overlays = [ inputs.azzipkgs.overlays.default ];
     };
 
     # remove useless docs .desktop

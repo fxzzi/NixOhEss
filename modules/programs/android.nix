@@ -27,12 +27,11 @@ in
     environment = {
       shellAliases =
         let
-          webcam =
-            fps: ''
-              scrcpy --video-source=camera --camera-facing=back --camera-size=1920x1080 \
-              --camera-fps=${toString fps} --video-codec=h265 \
-              --video-encoder=c2.qti.hevc.encoder --video-bit-rate=20M --no-audio \
-              --v4l2-sink=/dev/video0'';
+          webcam = fps: ''
+            scrcpy --video-source=camera --camera-facing=back --camera-size=1920x1080 \
+            --camera-fps=${toString fps} --video-codec=h265 \
+            --video-encoder=c2.qti.hevc.encoder --video-bit-rate=20M --no-audio \
+            --v4l2-sink=/dev/video0'';
         in
         {
           webcam = webcam 30;

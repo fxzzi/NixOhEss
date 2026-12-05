@@ -2,7 +2,6 @@
   config,
   pkgs,
   self,
-  inputs,
   ...
 }:
 {
@@ -39,8 +38,8 @@
       ))
       pcsx2
       self.packages.${pkgs.stdenv.hostPlatform.system}.transcode
-      inputs.azzipkgs.packages.${pkgs.stdenv.hostPlatform.system}.flac2vorbis
-      inputs.azzipkgs.packages.${pkgs.stdenv.hostPlatform.system}.flac2opus
+      pkgs.azzipkgs.flac2vorbis
+      pkgs.azzipkgs.flac2opus
     ];
   };
   hardware.display = {

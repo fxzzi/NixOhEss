@@ -1,6 +1,5 @@
 {
   pkgs,
-  inputs,
   config,
   lib,
   ...
@@ -49,7 +48,7 @@ in
     };
     hj = {
       # mangohud with some patches for hdr
-      packages = [ inputs.azzipkgs.packages.${pkgs.stdenv.hostPlatform.system}.mangohud-patched ];
+      packages = [ pkgs.azzipkgs.mangohud-patched ];
       xdg.config.files = {
         "MangoHud/MangoHud.conf" = {
           generator = generators.toKeyValue { };

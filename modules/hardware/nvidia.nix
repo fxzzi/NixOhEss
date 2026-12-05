@@ -22,7 +22,7 @@ in
         enable32Bit = true;
         extraPackages = [
           # nvidia-vaapi-driver from azzipkgs is more up to date
-          inputs.azzipkgs.packages.${pkgs.stdenv.hostPlatform.system}.nvidia-vaapi-driver
+          pkgs.azzipkgs.nvidia-vaapi-driver
         ];
       };
       nvidia = {

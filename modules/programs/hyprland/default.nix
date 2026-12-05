@@ -22,7 +22,7 @@ let
   hyprlandSet = if cfg.useGit then inputs.hyprland.packages.${system} else pkgs;
 
   selfPkgs = self.packages.${system};
-  azzipkgs = inputs.azzipkgs.packages.${system};
+  inherit (pkgs) azzipkgs;
 
   # values exposed to the lua config as the global `nix` table.
   nixVars = {
