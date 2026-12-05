@@ -78,7 +78,7 @@
         defaultMonitor = "eDP-1";
         # useGit = true;
         hlConfig = {
-          # tearing kinda useful on 60hz
+          # tearing is useful at 60hz and without VRR
           general.allow_tearing = 1;
           render = {
             # sidestep all cm issues by just disabling it

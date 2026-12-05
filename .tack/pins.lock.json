@@ -211,12 +211,12 @@
     "type": "github",
     "owner": "4evy",
     "repo": "nixcord",
-    "rev": "b1caa4d0e3424f5177ae9a82893815afb3630e44",
-    "narHash": "sha256-i9Qz3Y0YWvQHTOq1ClnriG1l+2Y9Uy0zm91V4Q7yiMQ=",
-    "lastModified": 1796410848,
+    "rev": "f74365e1d5ec97cfc9fcb88efa3718a4a95ce5d1",
+    "narHash": "sha256-Slc8TcrBzAgdhhS/yowf2/LwHo4WLLEBSvLZqEm7fl0=",
+    "lastModified": 1796434960,
     "archive": {
-      "hash": "sha256-TdOaEJFGqY1s5xlwPmpZI93+fh8kfoZAaXkcco1tgcM=",
-      "outHash": "sha256-L0GK5lGOAPZK/zyG0kBvTalPXJk86HvJ5XYMkg7uNBg="
+      "hash": "sha256-tbZi7DGaEFdhn5D+8AYew9onGM+EnK3B4ULZL9AXnXc=",
+      "outHash": "sha256-L0jGcWQHXWdQ7KwCpvFPixSdsJBdy5lubCxJRHQXfiI="
     },
     "public": true
   },

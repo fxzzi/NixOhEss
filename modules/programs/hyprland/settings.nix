@@ -38,7 +38,9 @@ in
         gaps_in = 2;
         # Set window border width
         border_size = 2;
-        # tearing causes problems and is honestly useless most the time
+        # tearing forces sw cursor and is only useful
+        # when you don't have VRR. For the love of everything
+        # just use DS + VRR
         allow_tearing = 0;
       };
       render = {
