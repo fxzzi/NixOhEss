@@ -73,9 +73,6 @@
     CLAUDE_CONFIG_DIR = "$HOME/.config/claude";
   };
 
-  # symlink the games subvolume to ~
-  systemd.tmpfiles.rules = [ "L ${config.hj.directory}/Games - - - - /games" ];
-
   # kappa has a WOLED main monitor with subpixel layout RGWB,
   # and a secondary monitor of layout BGR. Therefore we shouldn't
   # use subpixel rendering.

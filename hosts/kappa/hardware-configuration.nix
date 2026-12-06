@@ -58,6 +58,10 @@
         "subvol=@games"
         "noatime"
         "compress=zstd:1"
+        "x-gvfs-show"
+        "x-gvfs-name=Games"
+        "x-gvfs-icon=applications-games"
+        "x-gvfs-symbolic-icon=applications-games-symbolic"
       ];
     };
 
