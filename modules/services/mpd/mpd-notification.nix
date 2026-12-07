@@ -2,16 +2,11 @@
   lib,
   config,
   pkgs,
-  inputs,
   ...
 }:
 let
   inherit (lib) mkEnableOption mkIf getExe;
   cfg = config.cfg.services.mpd.notification;
-  pkg = pkgs.mpd-notification.overrideAttrs {
-    src = inputs.mpd-notification;
-    version = "0-unstable-${builtins.substring 0 8 inputs._meta.mpd-notification.rev}";
-  };
 in
 {
   options.cfg.services.mpd.notification.enable = mkEnableOption "mpd-notification";
@@ -40,11 +35,11 @@ in
         partOf = [ "mpd.service" ];
         serviceConfig = {
           Restart = "on-failure";
-          ExecStart = "${getExe pkg}";
+          ExecStart = "${getExe pkgs.mpd-notification}";
         };
         restartTriggers = [
           config.hj.xdg.config.files."mpd-notification.conf".source
-          pkg
+          pkgs.mpd-notification
         ];
       };
     };

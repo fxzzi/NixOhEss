@@ -1,0 +1,41 @@
+diff --git a/pkgs/by-name/mp/mpd-notification/package.nix b/pkgs/by-name/mp/mpd-notification/package.nix
+index 8c7d75b14c0849..449f4a784ac079 100644
+--- a/pkgs/by-name/mp/mpd-notification/package.nix
++++ b/pkgs/by-name/mp/mpd-notification/package.nix
+@@ -10,17 +10,18 @@
+   libmpdclient,
+   discount,
+   systemdLibs,
++  nix-update-script,
+ }:
+ 
+ stdenv.mkDerivation (finalAttrs: {
+   pname = "mpd-notification";
+-  version = "0.9.3";
++  version = "0.9.4";
+ 
+   src = fetchFromGitHub {
+     owner = "eworm-de";
+     repo = "mpd-notification";
+     rev = finalAttrs.version;
+-    hash = "sha256-1xTIqJtTz7vfg34JvlwNe6kNZuPfd3KnAT0rI8ZYk2U=";
++    hash = "sha256-MzQX4rR+aGUNkKCGE+NuFTOM1TnPvT1dgYqSXZOD+GA=";
+   };
+ 
+   nativeBuildInputs = [
+@@ -53,12 +54,15 @@ stdenv.mkDerivation (finalAttrs: {
+     substituteInPlace systemd/mpd-notification.service --replace /usr $out
+   '';
+ 
++  passthru.updateScript = nix-update-script { };
++
+   meta = {
+     description = "Notifications for mpd";
+     homepage = "https://github.com/eworm-de/mpd-notification";
+     license = lib.licenses.gpl3Plus;
+     maintainers = with lib.maintainers; [
+       CaitlinDavitt
++      fazzi
+       matthiasbeyer
+     ];
+     platforms = lib.platforms.unix;

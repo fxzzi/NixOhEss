@@ -19,6 +19,8 @@ url = "channel:nixos-unstable-small"
 patches = [
   # ncro: init at 2.4.0; init module
   "https://github.com/NixOS/nixpkgs/pull/533027",
+  # mpd-notification: 0.9.3 -> 0.9.4
+  "https://github.com/NixOS/nixpkgs/pull/598773",
 ]
 [inputs.systems]
 url = "github:nix-systems/x86_64-linux"
@@ -47,7 +49,7 @@ url = "github:NotAShelf/nvf"
 [inputs.rags]
 url = "github:NotAShelf/rags"
 [inputs.beer]
-url = "raf:beer?ref=notashelf/push-rlzllqqlzkxq"
+url = "raf:beer"
 [inputs.chroma]
 url = "raf:chroma"
 
@@ -96,7 +98,3 @@ unpack = "file"
 url     = "git+https://codeberg.org/AllPurposeMat/Disblock-Origin"
 type    = "fetch"
 patches = ["https://codeberg.org/AllPurposeMat/Disblock-Origin/pulls/163"]
-
-[inputs.mpd-notification]
-url  = "github:eworm-de/mpd-notification"
-type = "fetch"
