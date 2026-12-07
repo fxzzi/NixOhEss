@@ -49,7 +49,7 @@ bind({ "XF86AudioNext" }, hl.dsp.exec_raw(playerctl .. "next"))
 
 -- shortcuts for OBS
 bind({ "CTRL", "SHIFT", "grave" }, hl.dsp.global("com.obsproject.Studio:_toggle_recording"))
-bind({ "CTRL", "grave" }, hl.dsp.global("com.obsproject.Studio:ReplayBuffer.Save"))
+bind({ "CTRL", "grave" }, hl.dsp.global("com.obsproject.Studio:OBSBasic.SaveReplayBuffer"))
 
 -- window management
 bind({ mainMod, "Q" }, hl.dsp.window.close())
