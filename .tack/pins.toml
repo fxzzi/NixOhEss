@@ -47,7 +47,7 @@ url = "github:NotAShelf/nvf"
 [inputs.rags]
 url = "github:NotAShelf/rags"
 [inputs.beer]
-url = "raf:beer"
+url = "raf:beer?ref=notashelf/push-rlzllqqlzkxq"
 [inputs.chroma]
 url = "raf:chroma"
 
@@ -65,6 +65,8 @@ patches = [
   "https://github.com/hyprwm/Hyprland/pull/16976",
   # cm: BT.1886 fixes, use declared lums
   "https://github.com/hyprwm/Hyprland/pull/17151",
+  # screenshare: capture from direct scanout instead of blocking
+  "https://github.com/hyprwm/Hyprland/pull/17176",
 ]
 
 [inputs.niqspkgs]

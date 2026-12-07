@@ -3,7 +3,7 @@
     "KvLibadwaita": "github:GabePoel/KvLibadwaita",
     "agenix": "github:ryantm/agenix",
     "azzipkgs": "gitlab:fazzi/azzipkgs",
-    "beer": "git+ssh://git@git.notashelf.dev:33/notashelf/beer",
+    "beer": "git+ssh://git@git.notashelf.dev:33/notashelf/beer?ref=notashelf/push-rlzllqqlzkxq",
     "chroma": "git+ssh://git@git.notashelf.dev:33/notashelf/chroma",
     "clankerpatches": "https://github.com/fxzzi/open-gpu-kernel-modules/compare/vulkan...621.73.03-clankerpatches.patch",
     "creamlinux": "github:fxzzi/creamlinux-installer",
@@ -54,10 +54,10 @@
   "beer": {
     "type": "git",
     "url": "ssh://git@git.notashelf.dev:33/notashelf/beer",
-    "ref": "HEAD",
-    "rev": "468cee481ceaee0ef6ac0ad9552b4c0a92d47482",
-    "narHash": "sha256-5EykVWOSyy5XQLZBmX42BN99x0e9yh+kHto3jQKjZAM=",
-    "lastModified": 1796225396
+    "ref": "refs/heads/notashelf/push-rlzllqqlzkxq",
+    "rev": "33aaf0ecc308de744408528ca13b4b63793c08b8",
+    "narHash": "sha256-xIegwUu7yPivKr/HpcQKJq3e/jxYW7fa42pyNDUrq4Y=",
+    "lastModified": 1796369460
   },
   "chroma": {
     "type": "git",
@@ -122,13 +122,13 @@
     "type": "github",
     "owner": "hyprwm",
     "repo": "Hyprland",
-    "rev": "a6a518a1a789a7e6fcc6fecaa76bb57420f7f329",
-    "narHash": "sha256-YL8LZ5XmlcQRuaw4NlH6L5tKtBqumfw12qTyBjMJWaY=",
-    "lastModified": 1796417538,
+    "rev": "06566cc08020e22ada2c1e9759afc8488d5ea24e",
+    "narHash": "sha256-uaT4oSGhhjSrwn+qFysbZFSKRNosQuARehDH5rO93bw=",
+    "lastModified": 1796603633,
     "patched": {
-      "path": "/nix/store/almj0ac3d0j7cc6s3w335qf80inbgyz1-source",
-      "narHash": "sha256-t+P3cxwyEqwO5Xqr9ZkctvG+75cKD6IHU6krb3Rl9z8=",
-      "lastModified": 1796417538,
+      "path": "/nix/store/hb43w5w3hz1knx2bhib2mhmbp0c6k3m6-source",
+      "narHash": "sha256-2IWrm1vKnCJmutewXXsJrOMbOsmV7coIOoutNCsSoes=",
+      "lastModified": 1796603633,
       "patches": [
         {
           "source": "https://github.com/hyprwm/Hyprland/pull/17042",
@@ -164,9 +164,16 @@
           "file": "patches/hyprland/pr-17151.patch",
           "sha256": "5f12ba335833d37535e59f2f4527d0fc662d2ec418c583739a3e20bdbf5297d0",
           "head": "28f2e3ba71b4250b6e6c128b16e07fa4e7e6bb5c"
+        },
+        {
+          "source": "https://github.com/hyprwm/Hyprland/pull/17176",
+          "url": "https://github.com/hyprwm/Hyprland/pull/17176",
+          "file": "patches/hyprland/pr-17176.patch",
+          "sha256": "7f3cb156f7f444575818cd443708c14f0ce966d363782f80928ceb2236701e46",
+          "head": "5a4258a81bc261a0738b8b915d88ad3fda510b16"
         }
       ],
-      "diff": "0e3527d8ebe9ccba6bfc214bdd7d722c9e12872f60cd927c15882ef2f179ba05"
+      "diff": "ac2b5a02c57138998f698270dceb6194fbfb5bbe21d922f9d05fbd942d62a713"
     }
   },
   "mpd-notification": {
@@ -198,12 +205,12 @@
     "type": "github",
     "owner": "fufexan",
     "repo": "nix-gaming",
-    "rev": "fa9ae40c324bc024e75951002c38d7d20c3f35fe",
-    "narHash": "sha256-Zk1LSe1WEHgtem2vpzKxRkw0w8KAtN96fycrTDlN+4E=",
-    "lastModified": 1796453926,
+    "rev": "346d5b7f9ef2dfce533afd87d8c95fbe651dc7c8",
+    "narHash": "sha256-DG3SjwmEa2dPHRtaze6fFrVvoK0FnzqK7q8d+TWRrxk=",
+    "lastModified": 1796539743,
     "archive": {
-      "hash": "sha256-4fisGZ43mfWIG+mLsVEJ47Km1wKRvqQ0iMcz5lf2ytk=",
-      "outHash": "sha256-hFKWW61raGTYEwG5XwRKOkIbPIcs7PXcPivWgw1TMrQ="
+      "hash": "sha256-9tTPcc55wltiv8UZWURT44RmgszJYSpiAQ0IIMVZaTY=",
+      "outHash": "sha256-Tpk0hkY1xneepaoP1kpUaU8hlGs4OaoB+pKgfa0kW90="
     },
     "public": true
   },
@@ -211,12 +218,12 @@
     "type": "github",
     "owner": "4evy",
     "repo": "nixcord",
-    "rev": "0401231946b0e284ee19fb0013152252c8108868",
-    "narHash": "sha256-EtXkAnRCcYXUhTxjvIod8o0hXHF+LkkzB1w7GK5eGbg=",
-    "lastModified": 1796468268,
+    "rev": "79557a71c29373909ab54e85da823753facc7fe1",
+    "narHash": "sha256-aEob9bC/hjobUlumPbjb5WLytgwFsArM5/fXpp4gGbI=",
+    "lastModified": 1796601967,
     "archive": {
-      "hash": "sha256-txybYNJEgeqDQjuIdMs9D7KkbNGTjHLHHCCxEYIxdfo=",
-      "outHash": "sha256-yE8sbU5TubSChpI3LK+9y02M9cZ1DUceKdDlROFb+Dw="
+      "hash": "sha256-PaDgpe62/h3HDOCJsR3SwywHCvhVDQw+Q6nYOf7QeWc=",
+      "outHash": "sha256-dgCsdeaT6BsxmwsP2GspZYbUKmuN865GPiU7oIbiFbE="
     },
     "public": true
   },

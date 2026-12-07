@@ -13,6 +13,7 @@ in
   config = mkIf cfg.enable {
     programs.gamescope = {
       enable = true;
+      capSysNice = true;
     };
   };
 }

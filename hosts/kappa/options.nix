@@ -49,7 +49,7 @@
       printing.enable = true;
     };
     programs = {
-      # gamescope.enable = true;
+      gamescope.enable = true;
       osu.enable = true;
       proton = {
         enable = true;
