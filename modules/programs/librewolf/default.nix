@@ -5,12 +5,25 @@
   ...
 }:
 let
-  inherit (lib) mkEnableOption mkIf;
+  inherit (lib) mkEnableOption mkIf mapAttrs;
+
+  extensions = {
+    "uBlock0@raymondhill.net" = "ublock-origin";
+    "addon@darkreader.org" = "darkreader";
+    "sponsorBlocker@ajay.app" = "sponsorblock";
+    "CanvasBlocker@kkapsner.de" = "canvasblocker";
+  };
 
   cfg = config.cfg.programs.librewolf;
   librewolf = pkgs.librewolf-bin.override {
     extraPrefs = cfg.prefs;
     extraPolicies = {
+      "3rdparty".Extensions."uBlock0@raymondhill.net" = cfg.ublock;
+      ExtensionSettings = mapAttrs (_: slug: {
+        install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
+        installation_mode = "force_installed";
+        private_browsing = true;
+      }) extensions;
       SearchSuggestEnabled = false;
       SearchEngines = {
         PreventInstalls = true;
