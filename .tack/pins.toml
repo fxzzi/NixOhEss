@@ -54,8 +54,15 @@ url = "raf:beer"
 url = "raf:chroma"
 
 # everything else
+[inputs.aquamarine]
+url = "github:hyprwm/aquamarine"
+patches = [
+  # drm: flip format-only changes instead of modesetting
+  "https://github.com/hyprwm/aquamarine/pull/517",
+]
 [inputs.hyprland]
 url = "github:hyprwm/Hyprland"
+follows = { aquamarine = "aquamarine" }
 patches = [
   # pointer: use plane size hints for HW cursor
   "https://github.com/hyprwm/Hyprland/pull/17042",
@@ -69,6 +76,8 @@ patches = [
   "https://github.com/hyprwm/Hyprland/pull/17151",
   # screenshare: capture from direct scanout instead of blocking
   "https://github.com/hyprwm/Hyprland/pull/17176",
+  # monitor: don't reconfigure the swapchain in DS
+  "https://github.com/hyprwm/Hyprland/pull/17184",
 ]
 
 [inputs.niqspkgs]

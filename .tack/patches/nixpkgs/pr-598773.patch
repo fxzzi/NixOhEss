@@ -1,8 +1,8 @@
 diff --git a/pkgs/by-name/mp/mpd-notification/package.nix b/pkgs/by-name/mp/mpd-notification/package.nix
-index 8c7d75b14c0849..449f4a784ac079 100644
+index 8c7d75b14c0849..8f172398b6fc9b 100644
 --- a/pkgs/by-name/mp/mpd-notification/package.nix
 +++ b/pkgs/by-name/mp/mpd-notification/package.nix
-@@ -10,17 +10,18 @@
+@@ -10,21 +10,23 @@
    libmpdclient,
    discount,
    systemdLibs,
@@ -23,8 +23,43 @@ index 8c7d75b14c0849..449f4a784ac079 100644
    };
  
    nativeBuildInputs = [
-@@ -53,12 +54,15 @@ stdenv.mkDerivation (finalAttrs: {
-     substituteInPlace systemd/mpd-notification.service --replace /usr $out
+     pkg-config
++    discount
+   ];
+ 
+   buildInputs = [
+@@ -33,32 +35,34 @@ stdenv.mkDerivation (finalAttrs: {
+     file
+     ffmpeg
+     libmpdclient
+-    discount
++  ]
++  ++ lib.optionals (lib.meta.availableOn stdenv.hostPlatform systemdLibs) [
+     systemdLibs
+   ];
+ 
+-  installPhase = ''
+-    runHook preInstall
+-
+-    mkdir -p $out/bin
+-    mv mpd-notification $out/bin
+-
+-    mkdir -p $out/lib/systemd/user
+-    cp systemd/mpd-notification.service $out/lib/systemd/user
++  makeFlags = [
++    "CC=${stdenv.cc.targetPrefix}cc"
++    "DESTDIR=${placeholder "out"}"
++  ];
+ 
+-    runHook postInstall
++  postInstall = ''
++    mv $out/usr/* $out
++    rmdir $out/usr
+   '';
+ 
+   postPatch = ''
+-    substituteInPlace systemd/mpd-notification.service --replace /usr $out
++    substituteInPlace systemd/mpd-notification.service --replace-fail /usr $out
    '';
  
 +  passthru.updateScript = nix-update-script { };

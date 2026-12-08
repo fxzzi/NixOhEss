@@ -2,6 +2,7 @@
   "$declared": {
     "KvLibadwaita": "github:GabePoel/KvLibadwaita",
     "agenix": "github:ryantm/agenix",
+    "aquamarine": "github:hyprwm/aquamarine",
     "azzipkgs": "gitlab:fazzi/azzipkgs",
     "beer": "git+ssh://git@git.notashelf.dev:33/notashelf/beer",
     "chroma": "git+ssh://git@git.notashelf.dev:33/notashelf/chroma",
@@ -41,6 +42,29 @@
     "narHash": "sha256-yPlK2RCDORlzdflKxIudPZ1fspEGTvHxrdUl54R1mOk=",
     "lastModified": 1795823210,
     "public": true
+  },
+  "aquamarine": {
+    "type": "github",
+    "owner": "hyprwm",
+    "repo": "aquamarine",
+    "rev": "409a243871a540c75d3c9be79a074469075f26fe",
+    "narHash": "sha256-yzQEFBqe3rMWrRrYMPDU22KDnYLOXUhR9qxwr32hxkA=",
+    "lastModified": 1796603654,
+    "patched": {
+      "path": "/nix/store/k57yxh4hgqlnsfbbh4xyahqyv4z1hpc4-source",
+      "narHash": "sha256-aU0yJTmpW5IAtP7QbLRYQHfghYPciYHNKDGu4oh+rmo=",
+      "lastModified": 1796603654,
+      "patches": [
+        {
+          "source": "https://github.com/hyprwm/aquamarine/pull/517",
+          "url": "https://github.com/hyprwm/aquamarine/pull/517",
+          "file": "patches/aquamarine/pr-517.patch",
+          "sha256": "9e815cbfd91b6f9b11dcc310b1d06e7b43a7a3ef6259bf1d9dd1542d0e9dc532",
+          "head": "2d53f616a7ec2e5bc8c1fb33938ff59bd5ca2099"
+        }
+      ],
+      "diff": "773764b618136345a3329ed8e4d88dca59a0a3eebb8596ef5f680a7b6dbe8caa"
+    }
   },
   "azzipkgs": {
     "type": "gitlab",
@@ -121,13 +145,13 @@
     "type": "github",
     "owner": "hyprwm",
     "repo": "Hyprland",
-    "rev": "06566cc08020e22ada2c1e9759afc8488d5ea24e",
-    "narHash": "sha256-uaT4oSGhhjSrwn+qFysbZFSKRNosQuARehDH5rO93bw=",
-    "lastModified": 1796603633,
+    "rev": "361cb009d331c0a17f9138e0c52c0ad2c7c92592",
+    "narHash": "sha256-5gjtf5rB1tnYDH0p0pJQnPEgbHAwya/JOx7/lzRmtHk=",
+    "lastModified": 1796670606,
     "patched": {
-      "path": "/nix/store/hb43w5w3hz1knx2bhib2mhmbp0c6k3m6-source",
-      "narHash": "sha256-2IWrm1vKnCJmutewXXsJrOMbOsmV7coIOoutNCsSoes=",
-      "lastModified": 1796603633,
+      "path": "/nix/store/4v7yj7qpqi25p95yhbzilg5084kf9a3q-source",
+      "narHash": "sha256-jROVZEWajw88egk/MBuStVRZqHv7mHEwOMdPbnjsQ1c=",
+      "lastModified": 1796670606,
       "patches": [
         {
           "source": "https://github.com/hyprwm/Hyprland/pull/17042",
@@ -140,8 +164,8 @@
           "source": "https://github.com/hyprwm/Hyprland/pull/17098",
           "url": "https://github.com/hyprwm/Hyprland/pull/17098",
           "file": "patches/hyprland/pr-17098.patch",
-          "sha256": "3e4ae7fa459a6d6c566939e1d99ef782cd9ea4e42fd085826b47be216cd4d32a",
-          "head": "25e99f7901ac4853a2605613fd8078a10763e204"
+          "sha256": "bde49fa849c441669a70f6b2618fb09d44af4e956dcd7a34bb80c10321c8f3b0",
+          "head": "51b05fd812540b75ac193b288509aaf3b108e969"
         },
         {
           "source": "https://github.com/hyprwm/Hyprland/pull/17106",
@@ -170,9 +194,16 @@
           "file": "patches/hyprland/pr-17176.patch",
           "sha256": "7f3cb156f7f444575818cd443708c14f0ce966d363782f80928ceb2236701e46",
           "head": "5a4258a81bc261a0738b8b915d88ad3fda510b16"
+        },
+        {
+          "source": "https://github.com/hyprwm/Hyprland/pull/17184",
+          "url": "https://github.com/hyprwm/Hyprland/pull/17184",
+          "file": "patches/hyprland/pr-17184.patch",
+          "sha256": "0b5f4d5e6b94ef919c5d0609e87f3f42d397086ad7bd4390c56f50adfdc89fee",
+          "head": "a5f00d8ee502b546fbb3d3995a7e658d69eeb72a"
         }
       ],
-      "diff": "ac2b5a02c57138998f698270dceb6194fbfb5bbe21d922f9d05fbd942d62a713"
+      "diff": "47a104351860bd4ce51d9d476a57770b7b4b788b0cd67d65797d19903e98016b"
     }
   },
   "niqspkgs": {
@@ -204,12 +235,12 @@
     "type": "github",
     "owner": "4evy",
     "repo": "nixcord",
-    "rev": "91833688df30fcad62cc0856d04fbbb710614ce7",
-    "narHash": "sha256-5y8eC909OLQqm4dxr04wtSTnXQG7GY118GuTPYkHomE=",
-    "lastModified": 1796638259,
+    "rev": "d3a09588afbbdf76102b674be9e4dd68414e20fe",
+    "narHash": "sha256-xS7sv3KfZYIUZNuN5Sg+Gu5Ezjw+QWb4PSeeD22OpV8=",
+    "lastModified": 1796687542,
     "archive": {
-      "hash": "sha256-HnkJDrWE9c9CJrub2WDJF4gvNFHQ2egUJAHyWyJK3sE=",
-      "outHash": "sha256-aOFgS374X3iUR72BUNLdKbd0dwHHZvxXt9474kt05IA="
+      "hash": "sha256-0bay8s1xWE4didO+GFG45QaQoR6YbH+zDBoqrTNj5tE=",
+      "outHash": "sha256-qhliolE0KfthJRxYEYPS1ZWxGGF0nCbzSK7edIo/GIQ="
     },
     "public": true
   },
@@ -229,8 +260,8 @@
     "narHash": "sha256-C9nE0fjx+xLWnlRD/TCM/bp/fY8kKAjdv5GnUWiOO+w=",
     "lastModified": 1796435975,
     "patched": {
-      "path": "/nix/store/7sywwwdy5m20apxa9s0h5pxji6ljs8n0-source",
-      "narHash": "sha256-w/r2ODnHNckmO7BkCYpm/Wgyo/+9AW+/SttnkttIx+Y=",
+      "path": "/nix/store/mjidjhr8gk2dn0mv461p6wznb94kdmlq-source",
+      "narHash": "sha256-TX00RBZc+AK42MEVy8TTfuzx0eCiSFnXFEBOVmq2FBw=",
       "lastModified": 1796435975,
       "patches": [
         {
@@ -244,11 +275,11 @@
           "source": "https://github.com/NixOS/nixpkgs/pull/598773",
           "url": "https://github.com/NixOS/nixpkgs/pull/598773",
           "file": "patches/nixpkgs/pr-598773.patch",
-          "sha256": "8949baf7eb338b0f00112c919cc97a9b7fd4e24d17cc0816dbc4d112835cee00",
-          "head": "98ff893735385a2348445fabf8ed521b54b906da"
+          "sha256": "ce68b1d34a2318d9cddfa3c246f6e629e953d20c0857563395a8de4ea19670a9",
+          "head": "b9cc1100fc9df75ab88dc198642c1443ace30076"
         }
       ],
-      "diff": "2598caa4848f7ab85ae4bcc28e2f2370e0f1438060a35cbec42dcd9c052c43c2"
+      "diff": "3b420dc636303f40aceea4b5278db80800ba36a0ab26511b8b59c07909134c0e"
     }
   },
   "nvf": {
