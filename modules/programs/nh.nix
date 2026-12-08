@@ -30,6 +30,7 @@ in
       rbb = "nh os boot";
     };
     hj.packages = [
+      pkgs.dix
       (pkgs.writeShellApplication {
         name = "crb";
         runtimeInputs = [
