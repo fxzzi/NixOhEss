@@ -19,6 +19,8 @@ url = "channel:nixos-unstable-small"
 patches = [
   # ncro: init at 2.4.0; init module
   "https://github.com/NixOS/nixpkgs/pull/533027",
+  # mpd-discord-rpc: 1.11.0 -> 1.11.1
+  "https://github.com/NixOS/nixpkgs/pull/599421",
 ]
 [inputs.systems]
 url = "github:nix-systems/x86_64-linux"

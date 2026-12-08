@@ -16,10 +16,8 @@ in
       description = "MPRIS bridge for MPD";
       documentation = [ "https://github.com/natsukagami/mpd-mpris" ];
       wantedBy = [ "mpd.service" ];
-      requires = [ "mpd.service" ];
+      bindsTo = [ "mpd.service" ];
       after = [ "mpd.service" ];
-      # make sure it starts and stops with mpd
-      partOf = [ "mpd.service" ];
       serviceConfig = {
         Restart = "on-failure";
         ExecStart = "${getExe pkg} -no-instance";

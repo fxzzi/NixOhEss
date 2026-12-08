@@ -7,7 +7,6 @@
 let
   inherit (lib) mkEnableOption mkIf getExe;
   cfg = config.cfg.services.mpd.discord-rpc;
-  pkg = pkgs.mpd-discord-rpc;
 in
 {
   options.cfg.services.mpd.discord-rpc.enable = mkEnableOption "discord-rpc";
@@ -35,20 +34,16 @@ in
         description = "Discord Rich Presence for MPD";
         documentation = [ "https://github.com/JakeStanger/mpd-discord-rpc" ];
         wantedBy = [ "mpd.service" ];
-        requires = [ "mpd.service" ];
+        bindsTo = [ "mpd.service" ];
         after = [ "mpd.service" ];
-        # make sure it starts and stops with mpd
-        partOf = [ "mpd.service" ];
         serviceConfig = {
-          Restart = "always";
-          # mpd-discord-rpc likes to get stuck sometimes
-          # restart it every x minutes to work around it
-          RuntimeMaxSec = "10m";
-          ExecStart = getExe pkg;
+          Restart = "on-failure";
+          RestartSec = 5;
+          ExecStart = getExe pkgs.mpd-discord-rpc;
         };
         restartTriggers = [
           config.hj.xdg.config.files."discord-rpc/config.toml".source
-          pkg
+          pkgs.mpd-discord-rpc
         ];
       };
     };

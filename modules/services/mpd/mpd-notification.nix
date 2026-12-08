@@ -29,11 +29,10 @@ in
         description = "Notify about tracks played by mpd ";
         documentation = [ "https://github.com/eworm-de/mpd-notification" ];
         wantedBy = [ "mpd.service" ];
-        requires = [ "mpd.service" ];
+        bindsTo = [ "mpd.service" ];
         after = [ "mpd.service" ];
-        # make sure it starts and stops with mpd
-        partOf = [ "mpd.service" ];
         serviceConfig = {
+          Type = "notify";
           Restart = "on-failure";
           ExecStart = "${getExe pkgs.mpd-notification}";
         };
