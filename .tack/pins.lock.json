@@ -46,9 +46,9 @@
     "type": "gitlab",
     "owner": "fazzi",
     "repo": "azzipkgs",
-    "rev": "c526c30ad51ccba6630ea367eb6e4cdd45c609e4",
-    "narHash": "sha256-v43N9moUfYWBIN4RrGuBjGthWWdh56XNxRjHmcDOuXE=",
-    "lastModified": 1796563412
+    "rev": "01239495c33dd1c9c05820203afb475d80d91863",
+    "narHash": "sha256-04g1TTkE/b4GTAQSZWnyjVlwcYSQylCDq9EMo/2FlRU=",
+    "lastModified": 1796753929
   },
   "beer": {
     "type": "git",
