@@ -48,6 +48,13 @@ in
               alpha = 0.8;
             };
             cursor.style = "beam";
+            bell = {
+              command = [
+                (getExe' config.services.pipewire.package "pw-play")
+                "${pkgs.sound-theme-freedesktop}/share/sounds/freedesktop/stereo/bell.oga"
+              ];
+              urgent = true;
+            };
           };
         };
         "wallust/wallust.toml".value = {
