@@ -231,14 +231,14 @@
   },
   "nixpkgs": {
     "type": "tarball",
-    "url": "https://releases.nixos.org/nixos/unstable-small/nixos-27.05pre1136473.c37168b22a9d/nixexprs.tar.zst?lastModified=1796435975&rev=c37168b22a9d0ff8abd114d57c3779ac347656a6",
-    "rev": "c37168b22a9d0ff8abd114d57c3779ac347656a6",
-    "narHash": "sha256-C9nE0fjx+xLWnlRD/TCM/bp/fY8kKAjdv5GnUWiOO+w=",
-    "lastModified": 1796435975,
+    "url": "https://releases.nixos.org/nixos/unstable-small/nixos-27.05pre1138776.9aa2ed1cc2cd/nixexprs.tar.zst?lastModified=1796723397&rev=9aa2ed1cc2cd64eb23d046ac943f5fa9c95ac1ea",
+    "rev": "9aa2ed1cc2cd64eb23d046ac943f5fa9c95ac1ea",
+    "narHash": "sha256-9e4g6kVHEroww8MxokHz979rUN6jJwi5CcEi5SQjfHg=",
+    "lastModified": 1796723397,
     "patched": {
-      "path": "/nix/store/mjidjhr8gk2dn0mv461p6wznb94kdmlq-source",
-      "narHash": "sha256-TX00RBZc+AK42MEVy8TTfuzx0eCiSFnXFEBOVmq2FBw=",
-      "lastModified": 1796435975,
+      "path": "/nix/store/qcyrqm1bb2zbgd0zhyi55y9p6ywhgw0w-source",
+      "narHash": "sha256-a2bTwDDQIQhFxsjOg/X3CjNyxSCWERjU5KrPqHTIQv8=",
+      "lastModified": 1796723397,
       "patches": [
         {
           "source": "https://github.com/NixOS/nixpkgs/pull/533027",
@@ -246,16 +246,9 @@
           "file": "patches/nixpkgs/pr-533027.patch",
           "sha256": "426743a0159950fd99f1893d04fcf33abed5891136f778236456e1fc82adc511",
           "head": "b459c017d60f42f967d1754f40020a3a8da18926"
-        },
-        {
-          "source": "https://github.com/NixOS/nixpkgs/pull/598773",
-          "url": "https://github.com/NixOS/nixpkgs/pull/598773",
-          "file": "patches/nixpkgs/pr-598773.patch",
-          "sha256": "ce68b1d34a2318d9cddfa3c246f6e629e953d20c0857563395a8de4ea19670a9",
-          "head": "b9cc1100fc9df75ab88dc198642c1443ace30076"
         }
       ],
-      "diff": "3b420dc636303f40aceea4b5278db80800ba36a0ab26511b8b59c07909134c0e"
+      "diff": "dad448f4d552a41ab24e044ae949989d21edb8a6cb2a9b5bccec3de1bec5d026"
     }
   },
   "nvf": {
