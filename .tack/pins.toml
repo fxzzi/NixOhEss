@@ -54,15 +54,8 @@ url = "raf:beer"
 url = "raf:chroma"
 
 # everything else
-[inputs.aquamarine]
-url = "github:hyprwm/aquamarine"
-patches = [
-  # drm: flip format-only changes instead of modesetting
-  "https://github.com/hyprwm/aquamarine/pull/517",
-]
 [inputs.hyprland]
 url = "github:hyprwm/Hyprland"
-follows = { aquamarine = "aquamarine" }
 patches = [
   # pointer: use plane size hints for HW cursor
   "https://github.com/hyprwm/Hyprland/pull/17042",

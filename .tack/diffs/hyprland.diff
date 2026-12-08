@@ -86,7 +86,7 @@ diff --git a/hyprtester/src/tests/main/layer.cpp b/hyprtester/src/tests/main/lay
 diff --git a/src/Compositor.cpp b/src/Compositor.cpp
 --- a/src/Compositor.cpp
 +++ b/src/Compositor.cpp
-@@ -98,8 +98,13 @@
+@@ -100,8 +100,13 @@
  static int handleCritSignal(int signo, void* data) {
      LOG(Log::DEBUG, "Hyprland received signal {}", signo);
  
@@ -101,7 +101,7 @@ diff --git a/src/Compositor.cpp b/src/Compositor.cpp
  
      return 0;
  }
-@@ -563,9 +568,13 @@
+@@ -565,9 +570,13 @@
  
      if (shouldManageSdEnv()) {
  #ifdef USES_SYSTEMD

@@ -2,7 +2,6 @@
   "$declared": {
     "KvLibadwaita": "github:GabePoel/KvLibadwaita",
     "agenix": "github:ryantm/agenix",
-    "aquamarine": "github:hyprwm/aquamarine",
     "azzipkgs": "gitlab:fazzi/azzipkgs",
     "beer": "git+ssh://git@git.notashelf.dev:33/notashelf/beer",
     "chroma": "git+ssh://git@git.notashelf.dev:33/notashelf/chroma",
@@ -42,29 +41,6 @@
     "narHash": "sha256-yPlK2RCDORlzdflKxIudPZ1fspEGTvHxrdUl54R1mOk=",
     "lastModified": 1795823210,
     "public": true
-  },
-  "aquamarine": {
-    "type": "github",
-    "owner": "hyprwm",
-    "repo": "aquamarine",
-    "rev": "409a243871a540c75d3c9be79a074469075f26fe",
-    "narHash": "sha256-yzQEFBqe3rMWrRrYMPDU22KDnYLOXUhR9qxwr32hxkA=",
-    "lastModified": 1796603654,
-    "patched": {
-      "path": "/nix/store/k57yxh4hgqlnsfbbh4xyahqyv4z1hpc4-source",
-      "narHash": "sha256-aU0yJTmpW5IAtP7QbLRYQHfghYPciYHNKDGu4oh+rmo=",
-      "lastModified": 1796603654,
-      "patches": [
-        {
-          "source": "https://github.com/hyprwm/aquamarine/pull/517",
-          "url": "https://github.com/hyprwm/aquamarine/pull/517",
-          "file": "patches/aquamarine/pr-517.patch",
-          "sha256": "9e815cbfd91b6f9b11dcc310b1d06e7b43a7a3ef6259bf1d9dd1542d0e9dc532",
-          "head": "2d53f616a7ec2e5bc8c1fb33938ff59bd5ca2099"
-        }
-      ],
-      "diff": "773764b618136345a3329ed8e4d88dca59a0a3eebb8596ef5f680a7b6dbe8caa"
-    }
   },
   "azzipkgs": {
     "type": "gitlab",
@@ -145,13 +121,13 @@
     "type": "github",
     "owner": "hyprwm",
     "repo": "Hyprland",
-    "rev": "361cb009d331c0a17f9138e0c52c0ad2c7c92592",
-    "narHash": "sha256-5gjtf5rB1tnYDH0p0pJQnPEgbHAwya/JOx7/lzRmtHk=",
-    "lastModified": 1796670606,
+    "rev": "ec07a818989bf55bea9e0dfc4a595977d841bdbb",
+    "narHash": "sha256-bPKqu/r7r2oiO/fi77at1x91X04tn5Y7j9vd0rh7v20=",
+    "lastModified": 1796734014,
     "patched": {
-      "path": "/nix/store/4v7yj7qpqi25p95yhbzilg5084kf9a3q-source",
-      "narHash": "sha256-jROVZEWajw88egk/MBuStVRZqHv7mHEwOMdPbnjsQ1c=",
-      "lastModified": 1796670606,
+      "path": "/nix/store/a5aaz3iyl6r0jddfnjhskahyk26cpcbj-source",
+      "narHash": "sha256-dtUwGLug8uBB9MQTwRbbUk9j0y/TYUhjw/4f5yNcV5U=",
+      "lastModified": 1796734014,
       "patches": [
         {
           "source": "https://github.com/hyprwm/Hyprland/pull/17042",
@@ -203,7 +179,7 @@
           "head": "a5f00d8ee502b546fbb3d3995a7e658d69eeb72a"
         }
       ],
-      "diff": "47a104351860bd4ce51d9d476a57770b7b4b788b0cd67d65797d19903e98016b"
+      "diff": "91ac9e68a953055d54e9bc4b6376dc7b55e6277d6e056c0c7d60c721d796c0a6"
     }
   },
   "niqspkgs": {
@@ -222,12 +198,12 @@
     "type": "github",
     "owner": "fufexan",
     "repo": "nix-gaming",
-    "rev": "4110837ed92ea9b91b8aeb35805ae9ac1a2f7306",
-    "narHash": "sha256-D0wecBVPeo+ChsaGs52k3ayvVSodREujOK74g6II+KI=",
-    "lastModified": 1796627912,
+    "rev": "0051fdf55f73d7238b541bc27bc5287170e35447",
+    "narHash": "sha256-e8yxDvbsf8YAcwkVFtydwYgUIvP8QyjcRi2aXH90bNM=",
+    "lastModified": 1796724131,
     "archive": {
-      "hash": "sha256-jJRh/YxHlh3XG2UzhgEtTrJYZamyWacQmTziTcnJlkk=",
-      "outHash": "sha256-ne4TVu84f4D3PDoBSX5T2QoB4S+LkyTHUFt6rAmCDbA="
+      "hash": "sha256-9SLFDy5nZ1TUObbXTfGk9CO5d358XSjd0XnMQ3+Mqyw=",
+      "outHash": "sha256-RQnE7vXvuqnIMLnNftLj6E7HFzoYQlxKZSemZxNM27c="
     },
     "public": true
   },
@@ -235,12 +211,12 @@
     "type": "github",
     "owner": "4evy",
     "repo": "nixcord",
-    "rev": "d3a09588afbbdf76102b674be9e4dd68414e20fe",
-    "narHash": "sha256-xS7sv3KfZYIUZNuN5Sg+Gu5Ezjw+QWb4PSeeD22OpV8=",
-    "lastModified": 1796687542,
+    "rev": "dc920c66f4f81e293927c2bd8ad031664c95d299",
+    "narHash": "sha256-zVlcbV/9XDVbeGi9VMfnUzEO8vZjcXK4pYg9Nu/jFS0=",
+    "lastModified": 1796723926,
     "archive": {
-      "hash": "sha256-0bay8s1xWE4didO+GFG45QaQoR6YbH+zDBoqrTNj5tE=",
-      "outHash": "sha256-qhliolE0KfthJRxYEYPS1ZWxGGF0nCbzSK7edIo/GIQ="
+      "hash": "sha256-MqNh0+HAN+weBPjiQWBhK18wJVSBs3mC+JFHtnpm+KE=",
+      "outHash": "sha256-4aJpo9DFl8iID9O4oFdCKWnrILJr2nmByir+REs6/pE="
     },
     "public": true
   },
