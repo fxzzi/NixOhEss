@@ -42,6 +42,8 @@ url  = "fazzi:walls"
 type = "fetch"
 [inputs.creamlinux]
 url = "github:fxzzi/creamlinux-installer"
+[inputs.obs-kmscap]
+url = "github:fxzzi/obs-kmscap"
 
 # raf stuff :D
 [inputs.nvf]
