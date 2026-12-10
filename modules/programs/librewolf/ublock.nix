@@ -60,6 +60,7 @@ in
         "easylist-notifications"
         "easylist-annoyances"
         "ublock-annoyances"
+        # custom filter lists
         "https://raw.githubusercontent.com/yokoffing/filterlists/main/block_third_party_fonts.txt"
         "https://raw.githubusercontent.com/Stevoisiak/Stevos-AI-Blocklist/refs/heads/main/GenAI-Blocklist.txt"
       ];
@@ -152,6 +153,10 @@ in
 
           ! block the join button for yt memberships
           www.youtube.com###sponsor-button
+
+          ! make the video thumbnails in the sidebar smaller again
+          www.youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.kevlar_watch_secondary_max_width, 410)
+          www.youtube.com###related a:is(.yt-lockup-view-model__content-image,.ytLockupViewModelContentImage), #related ytd-thumbnail:style( width: 170px !important; )
         ''
       );
     };
