@@ -55,9 +55,9 @@
     "type": "git",
     "url": "ssh://git@git.notashelf.dev:33/notashelf/beer",
     "ref": "HEAD",
-    "rev": "9109246599bfb7bdb9016be669a4d085fa61dcdb",
-    "narHash": "sha256-xIegwUu7yPivKr/HpcQKJq3e/jxYW7fa42pyNDUrq4Y=",
-    "lastModified": 1796629750
+    "rev": "50faaa20753a2771f6f8462c274589439418bb23",
+    "narHash": "sha256-uGtgb5O4lKoN/MFDLUyBSezO7m4MAzBrgqf6cH8Tgpg=",
+    "lastModified": 1796917560
   },
   "chroma": {
     "type": "git",
