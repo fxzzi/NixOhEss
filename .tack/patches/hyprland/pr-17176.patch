@@ -1,3 +1,22 @@
+diff --git a/src/ipc/s1/Commands.cpp b/src/ipc/s1/Commands.cpp
+index ff292c26b02..342b49963a5 100644
+--- a/src/ipc/s1/Commands.cpp
++++ b/src/ipc/s1/Commands.cpp
+@@ -157,12 +157,12 @@ std::string CCommandFormatter::getSolitaryBlockedReason(PHLMONITOR m, eHyprCtlOu
+ 
+ const std::array<const char*, Monitor::CMonitor::DS_CHECKS_COUNT> DS_REASONS_JSON = {
+     "\"UNKNOWN\"",   "\"USER\"",    "\"WINDOWED\"",  "\"CONTENT\"", "\"MIRROR\"", "\"RECORD\"", "\"SW\"",
+-    "\"CANDIDATE\"", "\"SURFACE\"", "\"TRANSFORM\"", "\"DMA\"",     "\"FAILED\"", "\"CM\"",
++    "\"CANDIDATE\"", "\"SURFACE\"", "\"TRANSFORM\"", "\"DMA\"",     "\"FAILED\"", "\"CM\"",     "\"NO_SCREEN_SHARE\"",
+ };
+ 
+ const std::array<const char*, Monitor::CMonitor::DS_CHECKS_COUNT> DS_REASONS_TEXT = {
+     "unknown reason",    "user settings",   "windowed mode",           "content type",   "monitor mirrors",   "screen record/screenshot", "software renders/cursors",
+-    "missing candidate", "invalid surface", "surface transformations", "invalid buffer", "activation failed", "color management",
++    "missing candidate", "invalid surface", "surface transformations", "invalid buffer", "activation failed", "color management",         "no_screen_share active",
+ };
+ 
+ std::string CCommandFormatter::getDSBlockedReason(PHLMONITOR m, eHyprCtlOutputFormat format) {
 diff --git a/src/managers/screenshare/ScreenshareFrame.cpp b/src/managers/screenshare/ScreenshareFrame.cpp
 index 8978bd7de21..a0be80cc9e3 100644
 --- a/src/managers/screenshare/ScreenshareFrame.cpp
@@ -176,10 +195,23 @@ index 674e8752249..b46684563b4 100644
          friend class CScreenshareManager;
          friend class CScreenshareSession;
 diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
-index bdf9ab70e45..3f877aa5258 100644
+index bdf9ab70e45..ff4eaaefe28 100644
 --- a/src/output/Monitor.cpp
 +++ b/src/output/Monitor.cpp
-@@ -2061,6 +2061,10 @@ bool CMonitor::attemptDirectScanout() {
+@@ -1988,6 +1988,12 @@ uint16_t CMonitor::isDSBlocked(bool full) {
+             return reasons;
+     }
+ 
++    if (PCANDIDATE->m_ruleApplicator->noScreenShare().valueOrDefault() && Screenshare::mgr()->isOutputBeingSSd(m_self.lock())) {
++        reasons |= DS_BLOCK_NO_SCREEN_SHARE;
++        if (!full)
++            return reasons;
++    }
++
+     const auto PSURFACE = PCANDIDATE->getSolitaryResource();
+     if (!PSURFACE || !PSURFACE->m_current.texture || !PSURFACE->m_current.buffer) {
+         reasons |= DS_BLOCK_SURFACE;
+@@ -2061,6 +2067,10 @@ bool CMonitor::attemptDirectScanout() {
          if (PSURFACE->m_fifo && !m_tearingState.activelyTearing && *PSAMEFIFO)
              PSURFACE->m_stateQueue.unlockFirst(LOCK_REASON_FIFO);
  
@@ -190,6 +222,48 @@ index bdf9ab70e45..3f877aa5258 100644
          return true;
      }
  
+diff --git a/src/output/Monitor.hpp b/src/output/Monitor.hpp
+index 7cb3e18134b..6a3db86d961 100644
+--- a/src/output/Monitor.hpp
++++ b/src/output/Monitor.hpp
+@@ -203,21 +203,22 @@ namespace Monitor {
+         enum eDSBlockReason : uint16_t {
+             DS_OK = 0,
+ 
+-            DS_BLOCK_UNKNOWN   = (1 << 0),
+-            DS_BLOCK_USER      = (1 << 1),
+-            DS_BLOCK_WINDOWED  = (1 << 2),
+-            DS_BLOCK_CONTENT   = (1 << 3),
+-            DS_BLOCK_MIRROR    = (1 << 4),
+-            DS_BLOCK_RECORD    = (1 << 5),
+-            DS_BLOCK_SW        = (1 << 6),
+-            DS_BLOCK_CANDIDATE = (1 << 7),
+-            DS_BLOCK_SURFACE   = (1 << 8),
+-            DS_BLOCK_TRANSFORM = (1 << 9),
+-            DS_BLOCK_DMA       = (1 << 10),
+-            DS_BLOCK_FAILED    = (1 << 11),
+-            DS_BLOCK_CM        = (1 << 12),
+-
+-            DS_CHECKS_COUNT = 13,
++            DS_BLOCK_UNKNOWN         = (1 << 0),
++            DS_BLOCK_USER            = (1 << 1),
++            DS_BLOCK_WINDOWED        = (1 << 2),
++            DS_BLOCK_CONTENT         = (1 << 3),
++            DS_BLOCK_MIRROR          = (1 << 4),
++            DS_BLOCK_RECORD          = (1 << 5),
++            DS_BLOCK_SW              = (1 << 6),
++            DS_BLOCK_CANDIDATE       = (1 << 7),
++            DS_BLOCK_SURFACE         = (1 << 8),
++            DS_BLOCK_TRANSFORM       = (1 << 9),
++            DS_BLOCK_DMA             = (1 << 10),
++            DS_BLOCK_FAILED          = (1 << 11),
++            DS_BLOCK_CM              = (1 << 12),
++            DS_BLOCK_NO_SCREEN_SHARE = (1 << 13),
++
++            DS_CHECKS_COUNT = 14,
+         };
+ 
+         // keep in sync with socket1 output
 diff --git a/src/output/OutputCommitCoordinator.cpp b/src/output/OutputCommitCoordinator.cpp
 index 27bfbcca5eb..c921165a7e5 100644
 --- a/src/output/OutputCommitCoordinator.cpp

@@ -47,9 +47,9 @@
     "type": "gitlab",
     "owner": "fazzi",
     "repo": "azzipkgs",
-    "rev": "feeb5aa3c2b7570fbed0bf39732bbc01d7641211",
-    "narHash": "sha256-V4M3DeaA/qdckT5EJYedao3jIsFOr1j36VjQILAKEXY=",
-    "lastModified": 1796850696
+    "rev": "2fefbef4c62ce81f4cc8a8213f7c880c92701f28",
+    "narHash": "sha256-t6NdXlcs6ln3ZzQ2ldRM2oACYRoHqZCI5L2KRDWoIlA=",
+    "lastModified": 1796937617
   },
   "beer": {
     "type": "git",
@@ -122,13 +122,13 @@
     "type": "github",
     "owner": "hyprwm",
     "repo": "Hyprland",
-    "rev": "fb363ee40f458a9c922230baa104c5d64adf08fb",
-    "narHash": "sha256-SJBOOt+P022HKtbeWTSX7pN84VwQ/gn4+VlVEKMTWYM=",
-    "lastModified": 1796925335,
+    "rev": "eb7ead95624268cf59d45f1cb9076a5e15f4c77d",
+    "narHash": "sha256-IAQzgbFdR62fgdX9b4Wx51//UkwGpr2NQnlmKmlkYr8=",
+    "lastModified": 1796934624,
     "patched": {
-      "path": "/nix/store/s5s6s7zx31z3igapa6488jsqinvfkp99-source",
-      "narHash": "sha256-Kp7i7rHZSJTQkSXq3ihKd9a0IPqRA97PaOLr1F0iQYw=",
-      "lastModified": 1796925335,
+      "path": "/nix/store/cfl2i0v2q6n4hpp21wzikkini46zic7s-source",
+      "narHash": "sha256-Yo6wR56dmKh2Yj5eNRIV8ahAsP+Y0RZW4wyQlw0q2Yk=",
+      "lastModified": 1796934624,
       "patches": [
         {
           "source": "https://github.com/hyprwm/Hyprland/pull/17042",
@@ -162,11 +162,11 @@
           "source": "https://github.com/hyprwm/Hyprland/pull/17176",
           "url": "https://github.com/hyprwm/Hyprland/pull/17176",
           "file": "patches/hyprland/pr-17176.patch",
-          "sha256": "93937b1ba1dac7e5a7116444987cf89758e966ccf07545245af2e2f7f9c9e0a2",
-          "head": "ad966430d7ffa349f2b2271ff9f653d14161f835"
+          "sha256": "577c6ff3b85959676a04be743ee1db6b9b0fccb0bab16dae243b5d054be25c29",
+          "head": "673cedf470ec31e51b0b6d34d623401314ad27ee"
         }
       ],
-      "diff": "655ede2788112c6179968e93ee36cf0636bbfa5d3ba3dae315ec01f0e98b2794"
+      "diff": "b904b3a7a6ccfd16f0f7c1edfe51d86b73df3a88c01019f01d25c952d8b440b3"
     }
   },
   "niqspkgs": {
@@ -198,12 +198,12 @@
     "type": "github",
     "owner": "4evy",
     "repo": "nixcord",
-    "rev": "b5791faeb77f24d3c69a07c71c1be2aa6b457d82",
-    "narHash": "sha256-ixMXqgLuBJlkqTGgmiMuvRVghiHIpSu2JWwIqtVfMOk=",
-    "lastModified": 1796901582,
+    "rev": "cf6264e355c7f3aa6401264d5bfa984109f25beb",
+    "narHash": "sha256-J1HXWwM4dyEcT5tj/pOspqD3vExEEQKV1o+bAbdmQw8=",
+    "lastModified": 1796930400,
     "archive": {
-      "hash": "sha256-CX1pJVaBxgr2Qqzu9R22u/7kA1+fdS+63Uljln3eTnU=",
-      "outHash": "sha256-RjL7qfjDmkOA2nYdw51zeMmgFSI7bdeRrWS0hPnpi6U="
+      "hash": "sha256-gHGWFnu9eHxLzn0cJW6B5v8/j5WycL30R+t9DNvGFAY=",
+      "outHash": "sha256-Xa56ng2hh4FvukfblEN+c8dOQcyB+i4A12xpuNZ3QzQ="
     },
     "public": true
   },
@@ -223,8 +223,8 @@
     "narHash": "sha256-9e4g6kVHEroww8MxokHz979rUN6jJwi5CcEi5SQjfHg=",
     "lastModified": 1796723397,
     "patched": {
-      "path": "/nix/store/cyjag24www94g1jhk6r1l2awv6d2bvpl-source",
-      "narHash": "sha256-UeKAF2aTTgmlGlAk/8Fz9Rz9/bNt0on4je25j787XeM=",
+      "path": "/nix/store/5ih4z8w4hj4j9xjj66p122p0bi4gd1vb-source",
+      "narHash": "sha256-kaXlBBX1eE6sfY1EQigtcRs837svnJCVYxR3O1Y8oy0=",
       "lastModified": 1796723397,
       "patches": [
         {
@@ -239,10 +239,17 @@
           "url": "https://github.com/NixOS/nixpkgs/pull/599421",
           "file": "patches/nixpkgs/pr-599421.patch",
           "sha256": "67b656a5f6c5c98126a7bf2dcce9dbe9f5261f36a374d6c843badc8baaf349fd",
-          "head": "22575d38b16ed47df57b7db4bcba9e5392395707"
+          "head": "f98cee30eabebf9614aa0ca2a9dd28b1245c2a43"
+        },
+        {
+          "source": "https://github.com/NixOS/nixpkgs/pull/600390",
+          "url": "https://github.com/NixOS/nixpkgs/pull/600390",
+          "file": "patches/nixpkgs/pr-600390.patch",
+          "sha256": "4f200cd602649844980118f0500537dd959c875507d32b563227906511ab9cc1",
+          "head": "476f39f6482e52658d54b30785586e15a2797121"
         }
       ],
-      "diff": "517af23eeb1c9f52a0861a67daf512bb21ae62310302bd40175a514460006658"
+      "diff": "36f33f5203fba25975653a5a4d9674fd2a2f3b5b7c7c33213f4a9aa6f5093738"
     }
   },
   "nvf": {

@@ -20,14 +20,8 @@ in
       graphics = {
         enable = true;
         enable32Bit = true;
-        extraPackages = [
-          # nvidia-vaapi-driver from azzipkgs is more up to date
-          pkgs.azzipkgs.nvidia-vaapi-driver
-        ];
       };
       nvidia = {
-        # we add nvidia-vaapi-driver manually above.
-        videoAcceleration = false;
         open = true;
         powerManagement.enable = true;
         nvidiaSettings = false; # useless on wayland still
