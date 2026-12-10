@@ -41,7 +41,7 @@ for _, a in ipairs({
 	{ "zoomFactor", true, 4, "snappy" },
 	-- wsAnim will be vertical if multi-monitor, otherwise the animation will be weird
 	-- and it will look like windows are moving into each other across the monitors.
-	{ "workspaces", true, 3, "snappy", nix.monitors.secondary and "slidefadevert 60%" or "slidefade 60%" },
+	{ "workspaces", true, 3, "snappy", nix.monitors.secondary and "slidevert" or "slide" },
 	-- disable the bootup animation
 	{ "monitorAdded", false },
 }) do
