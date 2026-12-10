@@ -61,8 +61,6 @@ url = "github:hyprwm/Hyprland"
 patches = [
   # pointer: use plane size hints for HW cursor
   "https://github.com/hyprwm/Hyprland/pull/17042",
-  # compositor: session stop changes
-  "https://github.com/hyprwm/Hyprland/pull/17098",
   # input: pointer focus from bg layer fixes
   "https://github.com/hyprwm/Hyprland/pull/17106",
   # cm: make the auto HDR preference opt-in with cm_auto_hdr prefer values
@@ -71,8 +69,6 @@ patches = [
   "https://github.com/hyprwm/Hyprland/pull/17151",
   # screenshare: capture from direct scanout instead of blocking
   "https://github.com/hyprwm/Hyprland/pull/17176",
-  # monitor: don't reconfigure the swapchain in DS
-  "https://github.com/hyprwm/Hyprland/pull/17184",
 ]
 
 [inputs.niqspkgs]

@@ -83,41 +83,6 @@ diff --git a/hyprtester/src/tests/main/layer.cpp b/hyprtester/src/tests/main/lay
  TEST_CASE(exclusiveLayerTakesPointerFocusFromRuleConfinedWindow) {
      static constexpr const char* WINDOW_CLASS    = "layer_confined_window";
      static constexpr const char* LAYER_NAMESPACE = "exclusive-confined-layer";
-diff --git a/src/Compositor.cpp b/src/Compositor.cpp
---- a/src/Compositor.cpp
-+++ b/src/Compositor.cpp
-@@ -100,8 +100,13 @@
- static int handleCritSignal(int signo, void* data) {
-     LOG(Log::DEBUG, "Hyprland received signal {}", signo);
- 
--    if (signo == SIGTERM || signo == SIGINT || signo == SIGKILL)
-+    if (signo == SIGTERM || signo == SIGINT || signo == SIGKILL) {
-+        // run hyprland.shutdown hooks
-+        if (!g_pCompositor->m_isShuttingDown)
-+            Event::bus()->m_events.exit.emit();
-+
-         g_pCompositor->stopCompositor();
-+    }
- 
-     return 0;
- }
-@@ -565,9 +570,13 @@
- 
-     if (shouldManageSdEnv()) {
- #ifdef USES_SYSTEMD
--        if (m_sdSessionTarget)
--            // stopping hyprland-session doesn't wait for dependent services; this does
--            Config::Supplementary::executor()->spawn("systemctl --user stop graphical-session.target");
-+        if (m_sdSessionTarget) {
-+            // stopping hyprland-session doesn't wait for dependent services; this does.
-+            // wait for it, so session services can exit before their wayland clients are destroyed,
-+            // but don't let a stuck service block our exit
-+            if (!Config::Supplementary::executor()->spawnRawSync("systemctl --user stop graphical-session.target", std::chrono::seconds(5)))
-+                LOG(Log::WARN, "Timed out waiting for graphical-session.target to stop");
-+        }
- #endif
-         const auto CMD =
- #ifdef USES_SYSTEMD
 diff --git a/src/config/shared/actions/ConfigActions.cpp b/src/config/shared/actions/ConfigActions.cpp
 --- a/src/config/shared/actions/ConfigActions.cpp
 +++ b/src/config/shared/actions/ConfigActions.cpp
@@ -134,50 +99,6 @@ diff --git a/src/config/shared/actions/ConfigActions.cpp b/src/config/shared/act
  
      const static auto PWARPONWORKSPACECHANGE = CConfigValue<Config::INTEGER>("cursor:warp_on_change_workspace");
      const static auto PWARPONMONITORCHANGE   = CConfigValue<Config::INTEGER>("cursor:warp_on_monitor_change");
-diff --git a/src/config/supplementary/executor/Executor.cpp b/src/config/supplementary/executor/Executor.cpp
---- a/src/config/supplementary/executor/Executor.cpp
-+++ b/src/config/supplementary/executor/Executor.cpp
-@@ -215,3 +215,29 @@
- 
-     return child;
- }
-+
-+bool CExecutor::spawnRawSync(const std::string& args, std::chrono::milliseconds timeout) {
-+    const auto PROC = spawnRawProc(args);
-+    if (!PROC)
-+        return false;
-+
-+    const auto CHILD    = sc<pid_t>(*PROC);
-+    const auto DEADLINE = std::chrono::steady_clock::now() + timeout;
-+
-+    while (std::chrono::steady_clock::now() < DEADLINE) {
-+        const pid_t RET = waitpid(CHILD, nullptr, WNOHANG);
-+        if (RET == CHILD || (RET < 0 && errno == ECHILD))
-+            return true;
-+        if (RET < 0 && errno != EINTR)
-+            break;
-+
-+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
-+    }
-+
-+    kill(CHILD, SIGKILL);
-+    while (waitpid(CHILD, nullptr, 0) < 0 && errno == EINTR) {
-+        ;
-+    }
-+
-+    return false;
-+}
-diff --git a/src/config/supplementary/executor/Executor.hpp b/src/config/supplementary/executor/Executor.hpp
---- a/src/config/supplementary/executor/Executor.hpp
-+++ b/src/config/supplementary/executor/Executor.hpp
-@@ -34,6 +34,7 @@
-         std::optional<uint64_t> spawnRaw(const std::string& args);
- 
-         std::optional<uint64_t> spawnRawProc(const std::string&, PHLWORKSPACE pInitialWorkspace = nullptr, const std::string& execRuleToken = "");
-+        bool                    spawnRawSync(const std::string& args, std::chrono::milliseconds timeout);
-         std::optional<uint64_t> spawnWithRules(std::string, PHLWORKSPACE pInitialWorkspace = nullptr);
- 
-       private:
 diff --git a/src/config/values/ConfigValues.cpp b/src/config/values/ConfigValues.cpp
 --- a/src/config/values/ConfigValues.cpp
 +++ b/src/config/values/ConfigValues.cpp
@@ -413,21 +334,6 @@ diff --git a/src/helpers/cm/ColorManagement.hpp b/src/helpers/cm/ColorManagement
                  default: return sdrRefLuminance >= 0 ? sdrRefLuminance : SDR_REF_LUMINANCE;
              }
          };
-diff --git a/src/managers/ProtocolManager.cpp b/src/managers/ProtocolManager.cpp
---- a/src/managers/ProtocolManager.cpp
-+++ b/src/managers/ProtocolManager.cpp
-@@ -151,7 +151,10 @@
-         PROTO::outputs.emplace(M->m_name, ref);
-         ref->m_self = ref;
- 
--        m_modeChangeListeners[M->m_name] = M->m_events.modeChanged.listen([this, M] { onMonitorModeChange(M); });
-+        m_modeChangeListeners[M->m_name] = M->m_events.modeChanged.listen([this, monitor = PHLMONITORREF{M}] {
-+            if (monitor)
-+                onMonitorModeChange(monitor.lock());
-+        });
-     });
- 
-     static auto P2 = Event::bus()->m_events.monitor.removed.listen([this](PHLMONITOR M) {
 diff --git a/src/managers/input/InputManager.cpp b/src/managers/input/InputManager.cpp
 --- a/src/managers/input/InputManager.cpp
 +++ b/src/managers/input/InputManager.cpp
@@ -473,7 +379,7 @@ diff --git a/src/managers/input/InputManager.cpp b/src/managers/input/InputManag
 diff --git a/src/managers/screenshare/ScreenshareFrame.cpp b/src/managers/screenshare/ScreenshareFrame.cpp
 --- a/src/managers/screenshare/ScreenshareFrame.cpp
 +++ b/src/managers/screenshare/ScreenshareFrame.cpp
-@@ -200,22 +200,27 @@
+@@ -200,23 +200,28 @@
      if ((m_session->m_type != SHARE_MONITOR && m_session->m_type != SHARE_REGION) || done())
          return;
  
@@ -496,23 +402,24 @@ diff --git a/src/managers/screenshare/ScreenshareFrame.cpp b/src/managers/screen
 +            LOG(Log::ERR, "Invalid source texture");
 +            return;
 +        }
-+
-+        if (!TEXTURE->m_imageDescription)
-+            LOG(Log::ERR, "CM: FIXME no source image description for screenshare");
  
 -    if (!ctx.m_data.currentFB->imageDescription())
 -        LOG(Log::ERR, "CM: FIXME no target image description for screenshare");
-+        if (!ctx.m_data.currentFB->imageDescription())
-+            LOG(Log::ERR, "CM: FIXME no target image description for screenshare");
++        if (!TEXTURE->m_imageDescription)
++            LOG(Log::ERR, "CM: FIXME no source image description for screenshare");
  
 -    if (TEXTURE->m_imageDescription && ctx.m_data.currentFB->imageDescription())
 -        LOG(Log::TRACE, "CM: screenshot renderMonitor {} -> {}", TEXTURE->m_imageDescription->value(), ctx.m_data.currentFB->imageDescription()->value());
++        if (!ctx.m_data.currentFB->imageDescription())
++            LOG(Log::ERR, "CM: FIXME no target image description for screenshare");
+ 
 +        if (TEXTURE->m_imageDescription && ctx.m_data.currentFB->imageDescription())
 +            LOG(Log::TRACE, "CM: screenshot renderMonitor {} -> {}", TEXTURE->m_imageDescription->value(), ctx.m_data.currentFB->imageDescription()->value());
 +    }
- 
++
      const bool IS_CM_AWARE = PROTO::colorManagement && PROTO::colorManagement->isClientCMAware(m_session->m_client);
      ctx.m_data.fbSize      = m_bufferSize;
+     g_pHyprRenderer->setProjectionType(ctx, Render::RPT_EXPORT);
 @@ -224,19 +229,25 @@
      ctx.m_data.noSimplify      = true;
      g_pHyprRenderer->setViewport(0, 0, m_bufferSize.x, m_bufferSize.y);
@@ -549,10 +456,21 @@ diff --git a/src/managers/screenshare/ScreenshareFrame.cpp b/src/managers/screen
      ctx.m_data.renderModif.enabled = OLD;
  
      // render black boxes for noscreenshare
-@@ -595,6 +606,18 @@
-     g_pHyprRenderer->endRender();
- }
+@@ -535,6 +546,7 @@
  
+     finishing = true;
+     g_pHyprRenderer->endRender();
++    g_pHyprRenderer->syncPendingBufferUses();
+ 
+     bool readSucceeded = true;
+     m_damage.forEachRect([&](const auto& rect) {
+@@ -593,6 +605,19 @@
+ 
+     finishing = true;
+     g_pHyprRenderer->endRender();
++    g_pHyprRenderer->syncPendingBufferUses();
++}
++
 +PHLWINDOW CScreenshareFrame::scanoutSource() const {
 +    // regions would need the window offset by the capture box, they stay on the mirror fb
 +    if (m_session.expired() || m_session->m_type != SHARE_MONITOR)
@@ -563,11 +481,9 @@ diff --git a/src/managers/screenshare/ScreenshareFrame.cpp b/src/managers/screen
 +        return nullptr;
 +
 +    return PMONITOR->m_lastScanout.lock();
-+}
-+
- Vector2D CScreenshareFrame::bufferSize() const {
-     return m_bufferSize;
  }
+ 
+ Vector2D CScreenshareFrame::bufferSize() const {
 diff --git a/src/managers/screenshare/ScreenshareManager.cpp b/src/managers/screenshare/ScreenshareManager.cpp
 --- a/src/managers/screenshare/ScreenshareManager.cpp
 +++ b/src/managers/screenshare/ScreenshareManager.cpp
@@ -638,15 +554,6 @@ diff --git a/src/managers/screenshare/ScreenshareManager.hpp b/src/managers/scre
 diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 --- a/src/output/Monitor.cpp
 +++ b/src/output/Monitor.cpp
-@@ -2054,7 +2054,7 @@
-         PROTO::presentation->tagQueued(m_self.lock(), 0, m_tearingState.activelyTearing, m_vrrActive);
- 
-         if (m_scanoutNeedsCursorUpdate) {
--            if (!m_state.test()) {
-+            if (!m_output->test()) {
-                 LOG(Log::TRACE, "attemptDirectScanout: failed basic test on cursor update");
-                 return false;
-             }
 @@ -2072,6 +2072,10 @@
          if (PSURFACE->m_fifo && !m_tearingState.activelyTearing && *PSAMEFIFO)
              PSURFACE->m_stateQueue.unlockFirst(LOCK_REASON_FIFO);
@@ -658,15 +565,6 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
          return true;
      }
  
-@@ -2113,7 +2117,7 @@
-     m_output->state->setPresentationMode(m_tearingState.activelyTearing ? Aquamarine::eOutputPresentationMode::AQ_OUTPUT_PRESENTATION_IMMEDIATE :
-                                                                           Aquamarine::eOutputPresentationMode::AQ_OUTPUT_PRESENTATION_VSYNC);
- 
--    if (NEEDS_TEST && !m_state.test()) {
-+    if (NEEDS_TEST && !m_output->test()) {
-         LOG(Log::TRACE, "attemptDirectScanout: failed basic test");
-         return false;
-     }
 @@ -2420,16 +2424,28 @@
  
  // the HDR description auto HDR would switch to, offered to the fullscreen surface so it can trigger the switch
@@ -692,12 +590,12 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 -        return {};
 +    return !window->m_ruleApplicator->noAutoHDR().valueOrDefault();
 +}
-+
+ 
+-    return getHDRImageDescription(*PAUTOHDR == 2 ? NCMType::CM_HDR_EDID : NCMType::CM_HDR);
 +// CM type auto HDR switches to, EDID primaries for hdredid and prefer_hdredid
 +NCMType::eCMType CMonitor::getAutoHDRType() {
 +    static const auto PAUTOHDR = CConfigValue<Config::INTEGER>("render:cm_auto_hdr");
- 
--    return getHDRImageDescription(*PAUTOHDR == 2 ? NCMType::CM_HDR_EDID : NCMType::CM_HDR);
++
 +    return *PAUTOHDR == 2 || *PAUTOHDR == 4 ? NCMType::CM_HDR_EDID : NCMType::CM_HDR;
  }
  
@@ -881,6 +779,114 @@ diff --git a/src/protocols/ColorManagement.cpp b/src/protocols/ColorManagement.c
          if ((m_valuesSet & PC_TF) && !(m_valuesSet & PC_LUMINANCES)) {
              m_settings.luminances = {
                  .min       = m_settings.getTFMinLuminance(),
+diff --git a/src/render/GLRenderer.cpp b/src/render/GLRenderer.cpp
+--- a/src/render/GLRenderer.cpp
++++ b/src/render/GLRenderer.cpp
+@@ -150,25 +150,39 @@
+     if (mode == RENDER_MODE_FULL_FAKE)
+         return result;
+ 
++    submitBufferUses(std::move(completedBuffers), mode == RENDER_MODE_NORMAL ? PMONITOR.lock() : PHLMONITOR{}, renderingDoneCallback);
++
++    return result;
++}
++
++void CHyprGLRenderer::syncPendingBufferUses() {
++    if (m_context.active() || m_pendingBufferUses.empty())
++        return;
++
++    initRender();
++    submitBufferUses(std::exchange(m_pendingBufferUses, {}), nullptr, {});
++}
++
++void CHyprGLRenderer::submitBufferUses(std::vector<SSurfaceBufferUse> uses, PHLMONITOR inFenceMonitor, const std::function<void()>& renderingDoneCallback) {
+     if (!explicitSyncSupported()) {
+         LOG(Log::TRACE, "renderer: Explicit sync unsupported, falling back to implicit in endRender");
+ 
+         submitImplicitSync();
+ 
+-        completedBuffers.clear(); // release all buffer refs and hope implicit sync works
++        uses.clear(); // release all buffer refs and hope implicit sync works
+         if (renderingDoneCallback)
+             renderingDoneCallback();
+ 
+-        return result;
++        return;
+     }
+ 
+     auto eglSync = createSyncFDManager();
+     if LIKELY (eglSync && eglSync->isValid()) {
+         auto       completionFD      = eglSync->fd().duplicate();
+-        const bool asyncReleaseReady = completionFD.isValid() && attachSurfaceBufferReleaseFences(completedBuffers, eglSync->fd());
+-        if (mode == RENDER_MODE_NORMAL) {
+-            PMONITOR->m_inFence = eglSync->takeFd();
+-            PMONITOR->m_output->state->setExplicitInFence(PMONITOR->m_inFence.get());
++        const bool asyncReleaseReady = completionFD.isValid() && attachSurfaceBufferReleaseFences(uses, eglSync->fd());
++        if (inFenceMonitor) {
++            inFenceMonitor->m_inFence = eglSync->takeFd();
++            inFenceMonitor->m_output->state->setExplicitInFence(inFenceMonitor->m_inFence.get());
+         }
+ 
+         // This may run inline. Finish all monitor bookkeeping before handing off.
+@@ -177,13 +191,13 @@
+             LOG(Log::ERR, "renderer: Failed to prepare release fences, waiting for GPU completion");
+             // A missing completion FD or release fence cannot protect explicit-sync clients.
+             glFinish();
+-            completedBuffers.clear();
++            uses.clear();
+             if (renderingDoneCallback)
+                 renderingDoneCallback();
+-            return result;
++            return;
+         }
+ 
+-        releaseSurfaceBuffersOnReadable(std::move(completionFD), std::move(completedBuffers), renderingDoneCallback);
++        releaseSurfaceBuffersOnReadable(std::move(completionFD), std::move(uses), renderingDoneCallback);
+     } else {
+         LOG(Log::ERR, "renderer: Explicit sync failed, waiting for GPU completion");
+ 
+@@ -190,18 +204,16 @@
+         // Without a fence, explicit-sync clients need GPU completion before release.
+         glFinish();
+ 
+-        if (mode == RENDER_MODE_NORMAL && PMONITOR) {
+-            PMONITOR->m_inFence.reset();
+-            PMONITOR->m_output->state->resetExplicitFences();
++        if (inFenceMonitor) {
++            inFenceMonitor->m_inFence.reset();
++            inFenceMonitor->m_output->state->resetExplicitFences();
+         }
+ 
+         eglSync.reset();
+-        completedBuffers.clear();
++        uses.clear();
+         if (renderingDoneCallback)
+             renderingDoneCallback();
+     }
+-
+-    return result;
+ }
+ 
+ void CHyprGLRenderer::submitImplicitSync() {
+diff --git a/src/render/GLRenderer.hpp b/src/render/GLRenderer.hpp
+--- a/src/render/GLRenderer.hpp
++++ b/src/render/GLRenderer.hpp
+@@ -19,6 +19,7 @@
+         SRenderResult           endRender(const std::function<void()>& renderingDoneCallback = {}) override;
+         void                    submitImplicitSync() override;
+         void                    abortRender() override;
++        void                    syncPendingBufferUses() override;
+         UP<ISyncFDManager>      createSyncFDManager() override;
+         SP<ITexture>            createStencilTexture(const int width, const int height) override;
+         SP<ITexture>            createTexture(bool opaque = false) override;
+@@ -56,6 +57,7 @@
+ 
+       private:
+         void                 preRender(PHLMONITOR pMonitor);
++        void                 submitBufferUses(std::vector<SSurfaceBufferUse> uses, PHLMONITOR inFenceMonitor, const std::function<void()>& renderingDoneCallback);
+         void                 renderOffToMain(CRenderContext& ctx, SP<IFramebuffer> off) override;
+         SP<IRenderbuffer>    getOrCreateRenderbufferInternal(SP<Aquamarine::IBuffer> buffer, uint32_t fmt) override;
+         bool                 beginRenderInternal(CRenderContext& ctx, PHLMONITOR pMonitor, CRegion& damage, bool simple = false) override;
 diff --git a/src/render/OpenGL.cpp b/src/render/OpenGL.cpp
 --- a/src/render/OpenGL.cpp
 +++ b/src/render/OpenGL.cpp
@@ -895,7 +901,18 @@ diff --git a/src/render/OpenGL.cpp b/src/render/OpenGL.cpp
 diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
 --- a/src/render/Renderer.cpp
 +++ b/src/render/Renderer.cpp
-@@ -2207,12 +2207,23 @@
+@@ -1982,6 +1982,10 @@
+     finishRender();
+ }
+ 
++void IHyprRenderer::syncPendingBufferUses() {
++    ;
++}
++
+ void IHyprRenderer::finishRender() {
+     if (m_context.m_currentRenderbuffer)
+         m_context.m_currentRenderbuffer->unbind();
+@@ -2207,12 +2211,23 @@
  
      const bool  needsTonemap = scaledMaxLuminance >= dstMaxLuminance * 1.01;
  
@@ -921,7 +938,7 @@ diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
          .dstRefLuminance = targetImageDescription->value().luminances.reference,
          .convertMatrix   = matrix.mat(),
  
-@@ -2624,7 +2635,7 @@
+@@ -2624,7 +2639,7 @@
      if (!*PAUTOHDR || DESC_IS_HDR == wantHDR || (DESC_IS_HDR && configuredHDR))
          return;
  
@@ -930,7 +947,7 @@ diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
      LOG(Log::INFO, "[CM] Auto HDR: changing monitor cm to {}", sc<uint8_t>(targetCM));
      pMonitor->applyCMType(targetCM, pMonitor->m_sdrEotf);
      pMonitor->m_previousFSWindow.reset(); // trigger CTM update
-@@ -2786,10 +2797,13 @@
+@@ -2786,10 +2801,13 @@
          pMonitor->m_output->state->setCTM(pMonitor->m_ctm);
      }
  
@@ -948,6 +965,17 @@ diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
      }
  
      pMonitor->m_previousFSWindow = FULLSCREEN_WINDOW;
+diff --git a/src/render/Renderer.hpp b/src/render/Renderer.hpp
+--- a/src/render/Renderer.hpp
++++ b/src/render/Renderer.hpp
+@@ -133,6 +133,7 @@
+         virtual SRenderResult               endRender(const std::function<void()>& renderingDoneCallback = {}) = 0;
+         virtual void                        submitImplicitSync()                                               = 0;
+         virtual void                        abortRender();
++        virtual void                        syncPendingBufferUses();
+         CRenderContext&                     context();
+ 
+         NColorManagement::PImageDescription workBufferImageDescription(CRenderContext& ctx);
 diff --git a/src/render/Shader.cpp b/src/render/Shader.cpp
 --- a/src/render/Shader.cpp
 +++ b/src/render/Shader.cpp

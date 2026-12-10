@@ -1,5 +1,5 @@
 diff --git a/src/managers/screenshare/ScreenshareFrame.cpp b/src/managers/screenshare/ScreenshareFrame.cpp
-index 8978bd7de21..29f6fa1ed5c 100644
+index 8978bd7de21..a0be80cc9e3 100644
 --- a/src/managers/screenshare/ScreenshareFrame.cpp
 +++ b/src/managers/screenshare/ScreenshareFrame.cpp
 @@ -200,22 +200,27 @@ void CScreenshareFrame::renderMonitor(Render::CRenderContext& ctx) {
@@ -78,10 +78,21 @@ index 8978bd7de21..29f6fa1ed5c 100644
      ctx.m_data.renderModif.enabled = OLD;
  
      // render black boxes for noscreenshare
-@@ -595,6 +606,18 @@ void CScreenshareFrame::storeTempFB() {
-     g_pHyprRenderer->endRender();
- }
+@@ -535,6 +546,7 @@ bool CScreenshareFrame::copyShm() {
  
+     finishing = true;
+     g_pHyprRenderer->endRender();
++    g_pHyprRenderer->syncPendingBufferUses();
+ 
+     bool readSucceeded = true;
+     m_damage.forEachRect([&](const auto& rect) {
+@@ -593,6 +605,19 @@ void CScreenshareFrame::storeTempFB() {
+ 
+     finishing = true;
+     g_pHyprRenderer->endRender();
++    g_pHyprRenderer->syncPendingBufferUses();
++}
++
 +PHLWINDOW CScreenshareFrame::scanoutSource() const {
 +    // regions would need the window offset by the capture box, they stay on the mirror fb
 +    if (m_session.expired() || m_session->m_type != SHARE_MONITOR)
@@ -92,11 +103,9 @@ index 8978bd7de21..29f6fa1ed5c 100644
 +        return nullptr;
 +
 +    return PMONITOR->m_lastScanout.lock();
-+}
-+
- Vector2D CScreenshareFrame::bufferSize() const {
-     return m_bufferSize;
  }
+ 
+ Vector2D CScreenshareFrame::bufferSize() const {
 diff --git a/src/managers/screenshare/ScreenshareManager.cpp b/src/managers/screenshare/ScreenshareManager.cpp
 index 8d91f5480a5..c5de3dc2642 100644
 --- a/src/managers/screenshare/ScreenshareManager.cpp
@@ -203,3 +212,139 @@ index 27bfbcca5eb..c921165a7e5 100644
          Screenshare::mgr()->onOutputCommit(m_monitor->m_self.lock(), m_pending->copyFBPrepared);
  
      if (!presented) {
+diff --git a/src/render/GLRenderer.cpp b/src/render/GLRenderer.cpp
+index 666a444d577..5e71ec241cd 100644
+--- a/src/render/GLRenderer.cpp
++++ b/src/render/GLRenderer.cpp
+@@ -150,25 +150,39 @@ SRenderResult CHyprGLRenderer::endRender(const std::function<void()>& renderingD
+     if (mode == RENDER_MODE_FULL_FAKE)
+         return result;
+ 
++    submitBufferUses(std::move(completedBuffers), mode == RENDER_MODE_NORMAL ? PMONITOR.lock() : PHLMONITOR{}, renderingDoneCallback);
++
++    return result;
++}
++
++void CHyprGLRenderer::syncPendingBufferUses() {
++    if (m_context.active() || m_pendingBufferUses.empty())
++        return;
++
++    initRender();
++    submitBufferUses(std::exchange(m_pendingBufferUses, {}), nullptr, {});
++}
++
++void CHyprGLRenderer::submitBufferUses(std::vector<SSurfaceBufferUse> uses, PHLMONITOR inFenceMonitor, const std::function<void()>& renderingDoneCallback) {
+     if (!explicitSyncSupported()) {
+         LOG(Log::TRACE, "renderer: Explicit sync unsupported, falling back to implicit in endRender");
+ 
+         submitImplicitSync();
+ 
+-        completedBuffers.clear(); // release all buffer refs and hope implicit sync works
++        uses.clear(); // release all buffer refs and hope implicit sync works
+         if (renderingDoneCallback)
+             renderingDoneCallback();
+ 
+-        return result;
++        return;
+     }
+ 
+     auto eglSync = createSyncFDManager();
+     if LIKELY (eglSync && eglSync->isValid()) {
+         auto       completionFD      = eglSync->fd().duplicate();
+-        const bool asyncReleaseReady = completionFD.isValid() && attachSurfaceBufferReleaseFences(completedBuffers, eglSync->fd());
+-        if (mode == RENDER_MODE_NORMAL) {
+-            PMONITOR->m_inFence = eglSync->takeFd();
+-            PMONITOR->m_output->state->setExplicitInFence(PMONITOR->m_inFence.get());
++        const bool asyncReleaseReady = completionFD.isValid() && attachSurfaceBufferReleaseFences(uses, eglSync->fd());
++        if (inFenceMonitor) {
++            inFenceMonitor->m_inFence = eglSync->takeFd();
++            inFenceMonitor->m_output->state->setExplicitInFence(inFenceMonitor->m_inFence.get());
+         }
+ 
+         // This may run inline. Finish all monitor bookkeeping before handing off.
+@@ -177,31 +191,29 @@ SRenderResult CHyprGLRenderer::endRender(const std::function<void()>& renderingD
+             LOG(Log::ERR, "renderer: Failed to prepare release fences, waiting for GPU completion");
+             // A missing completion FD or release fence cannot protect explicit-sync clients.
+             glFinish();
+-            completedBuffers.clear();
++            uses.clear();
+             if (renderingDoneCallback)
+                 renderingDoneCallback();
+-            return result;
++            return;
+         }
+ 
+-        releaseSurfaceBuffersOnReadable(std::move(completionFD), std::move(completedBuffers), renderingDoneCallback);
++        releaseSurfaceBuffersOnReadable(std::move(completionFD), std::move(uses), renderingDoneCallback);
+     } else {
+         LOG(Log::ERR, "renderer: Explicit sync failed, waiting for GPU completion");
+ 
+         // Without a fence, explicit-sync clients need GPU completion before release.
+         glFinish();
+ 
+-        if (mode == RENDER_MODE_NORMAL && PMONITOR) {
+-            PMONITOR->m_inFence.reset();
+-            PMONITOR->m_output->state->resetExplicitFences();
++        if (inFenceMonitor) {
++            inFenceMonitor->m_inFence.reset();
++            inFenceMonitor->m_output->state->resetExplicitFences();
+         }
+ 
+         eglSync.reset();
+-        completedBuffers.clear();
++        uses.clear();
+         if (renderingDoneCallback)
+             renderingDoneCallback();
+     }
+-
+-    return result;
+ }
+ 
+ void CHyprGLRenderer::submitImplicitSync() {
+diff --git a/src/render/GLRenderer.hpp b/src/render/GLRenderer.hpp
+index 18b78a25346..28090315c8e 100644
+--- a/src/render/GLRenderer.hpp
++++ b/src/render/GLRenderer.hpp
+@@ -19,6 +19,7 @@ namespace Render::GL {
+         SRenderResult           endRender(const std::function<void()>& renderingDoneCallback = {}) override;
+         void                    submitImplicitSync() override;
+         void                    abortRender() override;
++        void                    syncPendingBufferUses() override;
+         UP<ISyncFDManager>      createSyncFDManager() override;
+         SP<ITexture>            createStencilTexture(const int width, const int height) override;
+         SP<ITexture>            createTexture(bool opaque = false) override;
+@@ -56,6 +57,7 @@ namespace Render::GL {
+ 
+       private:
+         void                 preRender(PHLMONITOR pMonitor);
++        void                 submitBufferUses(std::vector<SSurfaceBufferUse> uses, PHLMONITOR inFenceMonitor, const std::function<void()>& renderingDoneCallback);
+         void                 renderOffToMain(CRenderContext& ctx, SP<IFramebuffer> off) override;
+         SP<IRenderbuffer>    getOrCreateRenderbufferInternal(SP<Aquamarine::IBuffer> buffer, uint32_t fmt) override;
+         bool                 beginRenderInternal(CRenderContext& ctx, PHLMONITOR pMonitor, CRegion& damage, bool simple = false) override;
+diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
+index 6dbfc11b970..586c563555c 100644
+--- a/src/render/Renderer.cpp
++++ b/src/render/Renderer.cpp
+@@ -1991,6 +1991,10 @@ void IHyprRenderer::abortRender() {
+     finishRender();
+ }
+ 
++void IHyprRenderer::syncPendingBufferUses() {
++    ;
++}
++
+ void IHyprRenderer::finishRender() {
+     if (m_context.m_currentRenderbuffer)
+         m_context.m_currentRenderbuffer->unbind();
+diff --git a/src/render/Renderer.hpp b/src/render/Renderer.hpp
+index 61b1d3b0bec..dffb61a3689 100644
+--- a/src/render/Renderer.hpp
++++ b/src/render/Renderer.hpp
+@@ -133,6 +133,7 @@ namespace Render {
+         virtual SRenderResult               endRender(const std::function<void()>& renderingDoneCallback = {}) = 0;
+         virtual void                        submitImplicitSync()                                               = 0;
+         virtual void                        abortRender();
++        virtual void                        syncPendingBufferUses();
+         CRenderContext&                     context();
+ 
+         NColorManagement::PImageDescription workBufferImageDescription(CRenderContext& ctx);
