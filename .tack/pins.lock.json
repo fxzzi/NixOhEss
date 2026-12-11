@@ -5,7 +5,7 @@
     "azzipkgs": "gitlab:fazzi/azzipkgs",
     "beer": "git+ssh://git@git.notashelf.dev:33/notashelf/beer",
     "chroma": "git+ssh://git@git.notashelf.dev:33/notashelf/chroma",
-    "clankerpatches": "https://github.com/fxzzi/open-gpu-kernel-modules/compare/vulkan...621.73.03-clankerpatches.patch",
+    "clankerpatches": "https://github.com/fxzzi/open-gpu-kernel-modules/compare/vulkan...621.73.04-clankerpatches.patch",
     "creamlinux": "github:fxzzi/creamlinux-installer",
     "disblock-origin": "git+https://codeberg.org/AllPurposeMat/Disblock-Origin",
     "hjem": "github:feel-co/hjem",
@@ -69,8 +69,8 @@
   },
   "clankerpatches": {
     "type": "fixed",
-    "url": "https://github.com/fxzzi/open-gpu-kernel-modules/compare/vulkan...621.73.03-clankerpatches.patch",
-    "sha256": "sha256-Hck1KRc9U16Kp8BUdfaIw95exlEjXTxDTZUmGGcIMxU=",
+    "url": "https://github.com/fxzzi/open-gpu-kernel-modules/compare/vulkan...621.73.04-clankerpatches.patch",
+    "sha256": "sha256-ZBHfWmlkpGooe+wpI/qY71+4WthBvIMxc1ovaAQwW+w=",
     "unpack": "file"
   },
   "creamlinux": {
