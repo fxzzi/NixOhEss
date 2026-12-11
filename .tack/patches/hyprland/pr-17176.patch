@@ -1,8 +1,8 @@
 diff --git a/src/ipc/s1/Commands.cpp b/src/ipc/s1/Commands.cpp
-index ff292c26b02..342b49963a5 100644
+index a0484f24445..b9114ef4e32 100644
 --- a/src/ipc/s1/Commands.cpp
 +++ b/src/ipc/s1/Commands.cpp
-@@ -157,12 +157,12 @@ std::string CCommandFormatter::getSolitaryBlockedReason(PHLMONITOR m, eHyprCtlOu
+@@ -177,12 +177,12 @@ std::string CCommandFormatter::getSolitaryBlockedReason(PHLMONITOR m, eHyprCtlOu
  
  const std::array<const char*, Monitor::CMonitor::DS_CHECKS_COUNT> DS_REASONS_JSON = {
      "\"UNKNOWN\"",   "\"USER\"",    "\"WINDOWED\"",  "\"CONTENT\"", "\"MIRROR\"", "\"RECORD\"", "\"SW\"",
@@ -18,7 +18,7 @@ index ff292c26b02..342b49963a5 100644
  
  std::string CCommandFormatter::getDSBlockedReason(PHLMONITOR m, eHyprCtlOutputFormat format) {
 diff --git a/src/managers/screenshare/ScreenshareFrame.cpp b/src/managers/screenshare/ScreenshareFrame.cpp
-index 8978bd7de21..a0be80cc9e3 100644
+index 2eefc396f63..4e8f0782df4 100644
 --- a/src/managers/screenshare/ScreenshareFrame.cpp
 +++ b/src/managers/screenshare/ScreenshareFrame.cpp
 @@ -200,22 +200,27 @@ void CScreenshareFrame::renderMonitor(Render::CRenderContext& ctx) {
@@ -195,10 +195,10 @@ index 674e8752249..b46684563b4 100644
          friend class CScreenshareManager;
          friend class CScreenshareSession;
 diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
-index bdf9ab70e45..ff4eaaefe28 100644
+index 2a561820a2e..024f2efa4b6 100644
 --- a/src/output/Monitor.cpp
 +++ b/src/output/Monitor.cpp
-@@ -1988,6 +1988,12 @@ uint16_t CMonitor::isDSBlocked(bool full) {
+@@ -1993,6 +1993,12 @@ uint16_t CMonitor::isDSBlocked(bool full) {
              return reasons;
      }
  
@@ -211,7 +211,7 @@ index bdf9ab70e45..ff4eaaefe28 100644
      const auto PSURFACE = PCANDIDATE->getSolitaryResource();
      if (!PSURFACE || !PSURFACE->m_current.texture || !PSURFACE->m_current.buffer) {
          reasons |= DS_BLOCK_SURFACE;
-@@ -2061,6 +2067,10 @@ bool CMonitor::attemptDirectScanout() {
+@@ -2066,6 +2072,10 @@ bool CMonitor::attemptDirectScanout() {
          if (PSURFACE->m_fifo && !m_tearingState.activelyTearing && *PSAMEFIFO)
              PSURFACE->m_stateQueue.unlockFirst(LOCK_REASON_FIFO);
  
@@ -223,10 +223,10 @@ index bdf9ab70e45..ff4eaaefe28 100644
      }
  
 diff --git a/src/output/Monitor.hpp b/src/output/Monitor.hpp
-index 7cb3e18134b..6a3db86d961 100644
+index e264c76b2a2..bf643ed3721 100644
 --- a/src/output/Monitor.hpp
 +++ b/src/output/Monitor.hpp
-@@ -203,21 +203,22 @@ namespace Monitor {
+@@ -211,21 +211,22 @@ namespace Monitor {
          enum eDSBlockReason : uint16_t {
              DS_OK = 0,
  
@@ -265,10 +265,10 @@ index 7cb3e18134b..6a3db86d961 100644
  
          // keep in sync with socket1 output
 diff --git a/src/output/OutputCommitCoordinator.cpp b/src/output/OutputCommitCoordinator.cpp
-index 27bfbcca5eb..c921165a7e5 100644
+index d4828cbd595..22d6c6b5850 100644
 --- a/src/output/OutputCommitCoordinator.cpp
 +++ b/src/output/OutputCommitCoordinator.cpp
-@@ -193,7 +193,7 @@ void COutputCommitCoordinator::submitted(SFrame& frame, bool async) {
+@@ -197,7 +197,7 @@ void COutputCommitCoordinator::submitted(SFrame& frame, bool async) {
      if (!async && frame.kind == FRAME_COMPOSED)
          m_monitor->m_directScanoutIsActive = false;
  
@@ -277,7 +277,7 @@ index 27bfbcca5eb..c921165a7e5 100644
          Screenshare::mgr()->onOutputCommit(m_monitor->m_self.lock(), frame.copyFBPrepared);
  }
  
-@@ -201,7 +201,7 @@ void COutputCommitCoordinator::onPresented(uint64_t id, bool presented) {
+@@ -205,7 +205,7 @@ void COutputCommitCoordinator::onPresented(uint64_t id, bool presented) {
      if (!ownsCommit(id))
          return;
  
@@ -396,10 +396,10 @@ index 18b78a25346..28090315c8e 100644
          SP<IRenderbuffer>    getOrCreateRenderbufferInternal(SP<Aquamarine::IBuffer> buffer, uint32_t fmt) override;
          bool                 beginRenderInternal(CRenderContext& ctx, PHLMONITOR pMonitor, CRegion& damage, bool simple = false) override;
 diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
-index 6dbfc11b970..586c563555c 100644
+index 34db05e079e..200a95e0abd 100644
 --- a/src/render/Renderer.cpp
 +++ b/src/render/Renderer.cpp
-@@ -1991,6 +1991,10 @@ void IHyprRenderer::abortRender() {
+@@ -1982,6 +1982,10 @@ void IHyprRenderer::abortRender() {
      finishRender();
  }
  

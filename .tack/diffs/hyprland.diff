@@ -323,7 +323,7 @@ diff --git a/src/helpers/cm/ColorManagement.hpp b/src/helpers/cm/ColorManagement
 diff --git a/src/ipc/s1/Commands.cpp b/src/ipc/s1/Commands.cpp
 --- a/src/ipc/s1/Commands.cpp
 +++ b/src/ipc/s1/Commands.cpp
-@@ -157,12 +157,12 @@
+@@ -177,12 +177,12 @@
  
  const std::array<const char*, Monitor::CMonitor::DS_CHECKS_COUNT> DS_REASONS_JSON = {
      "\"UNKNOWN\"",   "\"USER\"",    "\"WINDOWED\"",  "\"CONTENT\"", "\"MIRROR\"", "\"RECORD\"", "\"SW\"",
@@ -558,7 +558,7 @@ diff --git a/src/managers/screenshare/ScreenshareManager.hpp b/src/managers/scre
 diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 --- a/src/output/Monitor.cpp
 +++ b/src/output/Monitor.cpp
-@@ -1999,6 +1999,12 @@
+@@ -1993,6 +1993,12 @@
              return reasons;
      }
  
@@ -571,7 +571,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
      const auto PSURFACE = PCANDIDATE->getSolitaryResource();
      if (!PSURFACE || !PSURFACE->m_current.texture || !PSURFACE->m_current.buffer) {
          reasons |= DS_BLOCK_SURFACE;
-@@ -2072,6 +2078,10 @@
+@@ -2066,6 +2072,10 @@
          if (PSURFACE->m_fifo && !m_tearingState.activelyTearing && *PSAMEFIFO)
              PSURFACE->m_stateQueue.unlockFirst(LOCK_REASON_FIFO);
  
@@ -582,7 +582,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
          return true;
      }
  
-@@ -2535,12 +2545,17 @@
+@@ -2529,12 +2539,17 @@
  
      LOG(Log::TRACE, "CM: can no shder compares src={} to output={}", SRC_DESC_VALUE, m_imageDescription->value());
  
