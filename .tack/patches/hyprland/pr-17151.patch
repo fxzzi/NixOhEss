@@ -222,10 +222,10 @@ index 6b89d673303..9b977d7743e 100644
              }
          };
 diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
-index bdf9ab70e45..58df1e724b4 100644
+index 95855220fd6..fd989e44409 100644
 --- a/src/output/Monitor.cpp
 +++ b/src/output/Monitor.cpp
-@@ -2509,12 +2509,17 @@ bool CMonitor::canNoShaderCM(bool forDSmode) {
+@@ -2535,12 +2535,17 @@ bool CMonitor::canNoShaderCM(bool forDSmode) {
  
      LOG(Log::TRACE, "CM: can no shder compares src={} to output={}", SRC_DESC_VALUE, m_imageDescription->value());
  
@@ -260,7 +260,7 @@ index dabc3b1da65..44a7be10399 100644
              m_settings.luminances = {
                  .min       = m_settings.getTFMinLuminance(),
 diff --git a/src/render/OpenGL.cpp b/src/render/OpenGL.cpp
-index 2fe55d3709b..192ba58e3ff 100644
+index 288754e26aa..d51cc14c9e0 100644
 --- a/src/render/OpenGL.cpp
 +++ b/src/render/OpenGL.cpp
 @@ -1353,6 +1353,7 @@ void CHyprOpenGLImpl::passCMUniforms(WP<CShader> shader, const NColorManagement:
@@ -272,10 +272,10 @@ index 2fe55d3709b..192ba58e3ff 100644
      shader->setUniformFloat(SHADER_MAX_LUMINANCE, settings.maxLuminance);
      shader->setUniformFloat(SHADER_DST_MAX_LUMINANCE, settings.dstMaxLuminance);
 diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
-index 6dbfc11b970..1d3d243790f 100644
+index 34db05e079e..e1096310146 100644
 --- a/src/render/Renderer.cpp
 +++ b/src/render/Renderer.cpp
-@@ -2216,12 +2216,23 @@ SCMSettings IHyprRenderer::getCMSettings(CRenderContext& ctx, const NColorManage
+@@ -2207,12 +2207,23 @@ SCMSettings IHyprRenderer::getCMSettings(CRenderContext& ctx, const NColorManage
  
      const bool  needsTonemap = scaledMaxLuminance >= dstMaxLuminance * 1.01;
  
