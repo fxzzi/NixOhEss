@@ -191,12 +191,12 @@
     "type": "github",
     "owner": "4evy",
     "repo": "nixcord",
-    "rev": "6bb819d3c809e719181ee5fa58e3685be36355a7",
-    "narHash": "sha256-mbkF0aPTC56GaWVbcFVgVQ+MMX/8oHqAeg3cgzaxv0k=",
-    "lastModified": 1797017139,
+    "rev": "61f820d01b2ff12a8e4a8a68fa3b38cec39fc0a2",
+    "narHash": "sha256-2JXtSJ4kYnsToxjMmMQmAXjggCZBcDtoQKA/tU5rVbg=",
+    "lastModified": 1797031487,
     "archive": {
-      "hash": "sha256-dzkLxrngTJFvxEi5fszeV90wo7HbR/WLxTNxJAcOB+8=",
-      "outHash": "sha256-kT+nYVeFWj530H+KLcFGsXyemO+j/6WnBHyWK3Ut5+8="
+      "hash": "sha256-TjwexpT4qPfr1mtmTa1dOvymw0b7DWqREn2HLc1TY9I=",
+      "outHash": "sha256-zW6f59FG0VthCVsCOQKWZGexZjoQ9X0+9VtkFjtdwPk="
     },
     "public": true
   },
@@ -291,8 +291,8 @@
     "type": "gitlab",
     "owner": "fazzi",
     "repo": "walls",
-    "rev": "cca84c0bd7b72b80809b7203d0a12ad521c37172",
-    "narHash": "sha256-x+CENFWOGDqBvAEOgqh+iZ58+B1rH+CEjtasUZJC6Lc=",
-    "lastModified": 1795187147
+    "rev": "1d39fded5a1708b55839146ba9435bfd645bc6e1",
+    "narHash": "sha256-LUAHSEeZUT7TF72iWrrB31uic0yO0R7+cK5Z6M1N5OI=",
+    "lastModified": 1797034694
   }
 }
