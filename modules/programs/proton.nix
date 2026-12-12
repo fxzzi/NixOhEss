@@ -49,6 +49,8 @@ in
       # use native HDR colorspace so that steam overlay and mangohud
       # aren't oversaturated and blown out
       WINE_WAYLAND_HDR_NATIVE = 1;
+      # use new-style dialog for classic Open/Save dialogs
+      PROTON_USE_VISTA_FILE_DIALOG = 1;
     };
 
     # heroic and lutris both pick up protons from here too

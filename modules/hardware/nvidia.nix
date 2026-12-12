@@ -60,6 +60,8 @@ in
       # despite the name, it doesn't always use latest. it uses the "recommended" model for your GPU.
       # for example on my 3070 it will use preset K.
       DXVK_NVAPI_DRS_NGX_DLSS_SR_OVERRIDE_RENDER_PRESET_SELECTION = "render_preset_latest";
+
+      PROTON_VKD3D_DESCRIPTOR_HEAP = 1;
     };
 
     environment = {
