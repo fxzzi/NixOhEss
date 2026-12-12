@@ -40,6 +40,9 @@ hl.window_rule({
 	match = { class = ".*" },
 	-- thank god this can be disabled
 	no_xdg_drags = true,
+	-- tonemapping is usually done within games,
+	-- or by mpv etc automatically
+	tonemap = "off",
 })
 
 -- disable blur for slow apps

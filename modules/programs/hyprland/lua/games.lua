@@ -51,9 +51,6 @@ hl.window_rule({
 	idle_inhibit = "fullscreen",
 	-- allow tearing
 	immediate = true,
-	-- disable tonemapping. configure luminances and stuff
-	-- in game instead.
-	tonemap = "off",
 })
 
 -- confine cursor to the monitor when a game is in fullscreen.
