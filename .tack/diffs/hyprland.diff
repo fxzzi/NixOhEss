@@ -86,7 +86,7 @@ diff --git a/hyprtester/src/tests/main/layer.cpp b/hyprtester/src/tests/main/lay
 diff --git a/src/config/shared/actions/ConfigActions.cpp b/src/config/shared/actions/ConfigActions.cpp
 --- a/src/config/shared/actions/ConfigActions.cpp
 +++ b/src/config/shared/actions/ConfigActions.cpp
-@@ -1086,10 +1086,8 @@
+@@ -1094,10 +1094,8 @@
          Pointer::pointerController()->warpTo(middle);
      }
  
@@ -500,7 +500,7 @@ diff --git a/src/managers/screenshare/ScreenshareManager.cpp b/src/managers/scre
              return;
  
          if (frame->m_session->m_type == SHARE_WINDOW) {
-@@ -193,12 +193,18 @@
+@@ -194,12 +194,18 @@
      });
  }
  
@@ -911,7 +911,7 @@ diff --git a/src/render/OpenGL.cpp b/src/render/OpenGL.cpp
 diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
 --- a/src/render/Renderer.cpp
 +++ b/src/render/Renderer.cpp
-@@ -1982,6 +1982,10 @@
+@@ -1983,6 +1983,10 @@
      finishRender();
  }
  
@@ -922,7 +922,7 @@ diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
  void IHyprRenderer::finishRender() {
      if (m_context.m_currentRenderbuffer)
          m_context.m_currentRenderbuffer->unbind();
-@@ -2207,12 +2211,23 @@
+@@ -2208,12 +2212,23 @@
  
      const bool  needsTonemap = scaledMaxLuminance >= dstMaxLuminance * 1.01;
  

@@ -122,13 +122,13 @@
     "type": "github",
     "owner": "hyprwm",
     "repo": "Hyprland",
-    "rev": "9728a2f9a925dd06e74503be9fd74493eb39cafe",
-    "narHash": "sha256-IxCXW1gdMJKA6RfHUS5aHzsKx0jt8Kcc/Thq630Tqq4=",
-    "lastModified": 1797015417,
+    "rev": "8517a7a5e2599b3393789b194f68833d4ce6e333",
+    "narHash": "sha256-l+X7gkxU1WqyGvQl94STfIJpCTDcKF7cEdt6JWZsJIU=",
+    "lastModified": 1797074390,
     "patched": {
-      "path": "/nix/store/fgq5wv6z600bk1b5afhygf0hg3brd3id-source",
-      "narHash": "sha256-xa3yHJwhAejbFejwLX5qYKYGuHVAx5rADM9b8Dm6bz0=",
-      "lastModified": 1797015417,
+      "path": "/nix/store/7imq7bkvjmb795iiqswl49f483n1flch-source",
+      "narHash": "sha256-+ztDzoPhpeYiagSegL4NcXFRC3KW9K5aEXxgSSuqgf0=",
+      "lastModified": 1797074390,
       "patches": [
         {
           "source": "https://github.com/hyprwm/Hyprland/pull/17042",
@@ -159,7 +159,7 @@
           "head": "a312b36c2be28613980d0c0de810558a98e4ed63"
         }
       ],
-      "diff": "0e255dc796b217718de1b8e1ce0c702c0ec0d87cf9c7fd025f00697e7de08480"
+      "diff": "af0caea7b53a95bb7a311d2a7752e89abebe17f508001d3de134d8f26dfb6357"
     }
   },
   "niqspkgs": {
@@ -191,12 +191,12 @@
     "type": "github",
     "owner": "4evy",
     "repo": "nixcord",
-    "rev": "61f820d01b2ff12a8e4a8a68fa3b38cec39fc0a2",
-    "narHash": "sha256-2JXtSJ4kYnsToxjMmMQmAXjggCZBcDtoQKA/tU5rVbg=",
-    "lastModified": 1797031487,
+    "rev": "a77f73d2b529fa666e1511ca42f268695d97f45d",
+    "narHash": "sha256-xQw+/LwgLx/1xxAJA4qzyLrpNLsT5kUwlPmmyOcNkxE=",
+    "lastModified": 1797076500,
     "archive": {
-      "hash": "sha256-TjwexpT4qPfr1mtmTa1dOvymw0b7DWqREn2HLc1TY9I=",
-      "outHash": "sha256-zW6f59FG0VthCVsCOQKWZGexZjoQ9X0+9VtkFjtdwPk="
+      "hash": "sha256-Hnjuu3tIEifPIjn0ZW1q1LME6VXdV51gon3tptIT4RU=",
+      "outHash": "sha256-ptw36gT5GApJy4RM1yBcOlPnUfy241VnRfQLeEToZBI="
     },
     "public": true
   },
@@ -204,9 +204,9 @@
     "type": "github",
     "owner": "manic-systems",
     "repo": "nixos-core",
-    "rev": "046d5338bae9630f0a0122b186199b31452e96bf",
-    "narHash": "sha256-lCpC81+kYJAHnHtaKAmMhqV8DKYeXU4qRiDQPwXOZVM=",
-    "lastModified": 1796444701,
+    "rev": "af636334b10427b8829ee450901990faafc07b11",
+    "narHash": "sha256-VMCszva2Pq9gFK3cN27JQgV48V65sFFI6YDMLlG0Cf0=",
+    "lastModified": 1797049464,
     "public": true
   },
   "nixpkgs": {
