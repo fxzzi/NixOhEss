@@ -41,6 +41,9 @@ let
     # "media.hardware-video-decoding-vulkan.direct-export.enabled" = true;
     # "media.hardware-video-decoding-vulkan.force-enabled" = config.cfg.hardware.nvidia.enable;
 
+    # ff won't hwdec on NVIDIA without this
+    "media.hardware-video-decoding.force-enabled" = config.cfg.hardware.nvidia.enable;
+
     # Mouse behavior
     "middlemouse.paste" = false;
     "general.autoScroll" = true;
