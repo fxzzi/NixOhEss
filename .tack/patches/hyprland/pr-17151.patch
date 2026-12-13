@@ -222,10 +222,10 @@ index 6b89d673303..9b977d7743e 100644
              }
          };
 diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
-index 95855220fd6..fd989e44409 100644
+index 2a561820a2e..2945e59ae96 100644
 --- a/src/output/Monitor.cpp
 +++ b/src/output/Monitor.cpp
-@@ -2535,12 +2535,17 @@ bool CMonitor::canNoShaderCM(bool forDSmode) {
+@@ -2529,12 +2529,17 @@ bool CMonitor::canNoShaderCM(bool forDSmode) {
  
      LOG(Log::TRACE, "CM: can no shder compares src={} to output={}", SRC_DESC_VALUE, m_imageDescription->value());
  
@@ -260,7 +260,7 @@ index dabc3b1da65..44a7be10399 100644
              m_settings.luminances = {
                  .min       = m_settings.getTFMinLuminance(),
 diff --git a/src/render/OpenGL.cpp b/src/render/OpenGL.cpp
-index 288754e26aa..d51cc14c9e0 100644
+index fbb386a5f74..8673c57e00e 100644
 --- a/src/render/OpenGL.cpp
 +++ b/src/render/OpenGL.cpp
 @@ -1353,6 +1353,7 @@ void CHyprOpenGLImpl::passCMUniforms(WP<CShader> shader, const NColorManagement:
@@ -269,13 +269,13 @@ index 288754e26aa..d51cc14c9e0 100644
      shader->setUniformFloat2(SHADER_DST_TF_RANGE, settings.dstTFRange.min, settings.dstTFRange.max);
 +    shader->setUniformFloat(SHADER_BT1886_BLACK, settings.bt1886Black);
      shader->setUniformFloat(SHADER_DST_REF_LUMINANCE, settings.dstRefLuminance);
+     shader->setUniformFloat(SHADER_MIRROR_SDR_WHITE, sc<float>(std::max(1, sdrMaxLuminance)));
      shader->setUniformFloat(SHADER_MAX_LUMINANCE, settings.maxLuminance);
-     shader->setUniformFloat(SHADER_DST_MAX_LUMINANCE, settings.dstMaxLuminance);
 diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
-index 34db05e079e..e1096310146 100644
+index 07bd092ba53..2e4068c5341 100644
 --- a/src/render/Renderer.cpp
 +++ b/src/render/Renderer.cpp
-@@ -2207,12 +2207,23 @@ SCMSettings IHyprRenderer::getCMSettings(CRenderContext& ctx, const NColorManage
+@@ -2208,12 +2208,23 @@ SCMSettings IHyprRenderer::getCMSettings(CRenderContext& ctx, const NColorManage
  
      const bool  needsTonemap = scaledMaxLuminance >= dstMaxLuminance * 1.01;
  
@@ -302,7 +302,7 @@ index 34db05e079e..e1096310146 100644
          .convertMatrix   = matrix.mat(),
  
 diff --git a/src/render/Shader.cpp b/src/render/Shader.cpp
-index 7666c5a7feb..0a6f96a86ad 100644
+index 20a6ec5b268..f897bbc3a2c 100644
 --- a/src/render/Shader.cpp
 +++ b/src/render/Shader.cpp
 @@ -133,6 +133,7 @@ void CShader::getUniformLocations() {
@@ -314,7 +314,7 @@ index 7666c5a7feb..0a6f96a86ad 100644
      m_uniformLocations[SHADER_MAX_LUMINANCE]        = getUniform("maxLuminance");
      m_uniformLocations[SHADER_DST_MAX_LUMINANCE]    = getUniform("dstMaxLuminance");
 diff --git a/src/render/Shader.hpp b/src/render/Shader.hpp
-index 4affa282d87..1b2fcaa87d0 100644
+index 6b678512399..183aa983fdf 100644
 --- a/src/render/Shader.hpp
 +++ b/src/render/Shader.hpp
 @@ -12,6 +12,7 @@ enum eShaderUniform : uint8_t {
@@ -326,19 +326,19 @@ index 4affa282d87..1b2fcaa87d0 100644
      SHADER_MAX_LUMINANCE,
      SHADER_DST_MAX_LUMINANCE,
 diff --git a/src/render/shaders/glsl/cm_helpers.glsl b/src/render/shaders/glsl/cm_helpers.glsl
-index e43d73c759a..41caf5083a6 100644
+index e70673b6edb..4707cc16222 100644
 --- a/src/render/shaders/glsl/cm_helpers.glsl
 +++ b/src/render/shaders/glsl/cm_helpers.glsl
-@@ -8,6 +8,8 @@
- #include "defines.h"
- #include "constants.h"
+@@ -12,6 +12,8 @@
+ uniform float mirrorSdrWhite;
+ #endif
  
 +uniform float bt1886Black; // (LB / LW)^(1 / 2.4)
 +
  #if USE_SDR_MOD
  vec4 saturate(vec4 color, mat3 primaries, float saturation) {
      if (saturation == 1.0)
-@@ -50,7 +52,7 @@ vec3 tfInvHLG(vec3 color) {
+@@ -54,7 +56,7 @@ vec3 tfInvHLG(vec3 color) {
  
  // Many transfer functions (including sRGB) follow the same pattern: a linear
  // segment for small values and a power function for larger values. The
@@ -347,7 +347,7 @@ index e43d73c759a..41caf5083a6 100644
  // others can be derived by plugging in the right constants.
  vec3 tfInvLinPow(vec3 color, float gamma, float thres, float scale, float alpha) {
      bvec3 isLow = lessThanEqual(color.rgb, vec3(thres * scale));
-@@ -68,14 +70,21 @@ vec3 tfInvExtSRGB(vec3 color) {
+@@ -72,14 +74,21 @@ vec3 tfInvExtSRGB(vec3 color) {
      return sign(color) * tfInvSRGB(abs(color));
  }
  
@@ -372,7 +372,7 @@ index e43d73c759a..41caf5083a6 100644
  }
  
  vec3 tfInvST240(vec3 color) {
-@@ -111,14 +120,20 @@ vec3 tfExtSRGB(vec3 color) {
+@@ -115,14 +124,20 @@ vec3 tfExtSRGB(vec3 color) {
      return sign(color) * tfSRGB(abs(color));
  }
  

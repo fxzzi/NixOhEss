@@ -67,8 +67,6 @@ patches = [
   "https://github.com/hyprwm/Hyprland/pull/17106",
   # cm: BT.1886 fixes, use declared lums
   "https://github.com/hyprwm/Hyprland/pull/17151",
-  # screenshare: capture from direct scanout instead of blocking
-  "https://github.com/hyprwm/Hyprland/pull/17176",
 ]
 
 [inputs.niqspkgs]
