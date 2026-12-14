@@ -1,0 +1,73 @@
+diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
+index 84ce69b4b64..4fe000bae1a 100644
+--- a/src/output/Monitor.cpp
++++ b/src/output/Monitor.cpp
+@@ -2053,6 +2053,7 @@ bool CMonitor::attemptDirectScanout() {
+         PSURFACE->presentFeedback(Time::steadyNow(), m_self.lock());
+         PROTO::presentation->tagQueued(m_self.lock(), 0, m_tearingState.activelyTearing, m_vrrActive);
+ 
++        const bool CURSORUPDATED = m_scanoutNeedsCursorUpdate;
+         if (m_scanoutNeedsCursorUpdate) {
+             if (!m_output->test()) {
+                 LOG(Log::TRACE, "attemptDirectScanout: failed basic test on cursor update");
+@@ -2072,9 +2073,9 @@ bool CMonitor::attemptDirectScanout() {
+         if (PSURFACE->m_fifo && !m_tearingState.activelyTearing && *PSAMEFIFO)
+             PSURFACE->m_stateQueue.unlockFirst(LOCK_REASON_FIFO);
+ 
+-        // nothing gets committed here, so pending captures would otherwise wait for the next client buffer
++        // unchanged buffer, only serve captures if the cursor moved or it's their first frame
+         if (Screenshare::mgr())
+-            Screenshare::mgr()->onOutputCommit(m_self.lock(), false);
++            Screenshare::mgr()->onOutputCommit(m_self.lock(), false, CURSORUPDATED);
+ 
+         return true;
+     }
+diff --git a/src/screenshare/ScreenshareManager.cpp b/src/screenshare/ScreenshareManager.cpp
+index 8a5abb27f64..990ede81e95 100644
+--- a/src/screenshare/ScreenshareManager.cpp
++++ b/src/screenshare/ScreenshareManager.cpp
+@@ -24,18 +24,11 @@ CScreenshareManager::CScreenshareManager() {
+     ;
+ }
+ 
+-void CScreenshareManager::onOutputCommit(PHLMONITOR monitor, bool copyFBPrepared) {
++void CScreenshareManager::onOutputCommit(PHLMONITOR monitor, bool copyFBPrepared, bool newContent) {
+     std::erase_if(m_sessions, [&](const WP<CScreenshareSession>& session) { return session.expired(); });
+ 
+-    // if no pending frames, and no sessions are sharing, then unblock ds
+-    if (m_pendingFrames.empty()) {
+-        for (const auto& session : m_sessions) {
+-            if (!session->m_stopped && session->m_sharing)
+-                return;
+-        }
+-
+-        return; // nothing to share
+-    }
++    if (m_pendingFrames.empty())
++        return;
+ 
+     std::ranges::for_each(m_pendingFrames, [&](WP<CScreenshareFrame>& frame) {
+         if (frame.expired() || !frame->m_shared || frame->done())
+@@ -44,6 +37,9 @@ void CScreenshareManager::onOutputCommit(PHLMONITOR monitor, bool copyFBPrepared
+         if (frame->m_session->monitor() != monitor)
+             return;
+ 
++        if (!newContent && !frame->m_isFirst)
++            return;
++
+         if (!copyFBPrepared && (frame->m_session->m_type == SHARE_MONITOR || frame->m_session->m_type == SHARE_REGION) && !frame->scanoutSource())
+             return;
+ 
+diff --git a/src/screenshare/ScreenshareManager.hpp b/src/screenshare/ScreenshareManager.hpp
+index 2c63a154b7e..8a2d1bb8182 100644
+--- a/src/screenshare/ScreenshareManager.hpp
++++ b/src/screenshare/ScreenshareManager.hpp
+@@ -242,7 +242,7 @@ namespace Screenshare {
+ 
+         UP<CCursorshareSession> newCursorSession(wl_client* client, WP<CWLPointerResource> pointer);
+ 
+-        void                    onOutputCommit(PHLMONITOR monitor, bool copyFBPrepared = true);
++        void                    onOutputCommit(PHLMONITOR monitor, bool copyFBPrepared = true, bool newContent = true);
+         bool                    isOutputBeingSSd(PHLMONITOR monitor);
+         bool                    isOutputDSBlocked(PHLMONITOR monitor);
+         bool                    isOutputBeingCaptured(PHLMONITOR monitor);
