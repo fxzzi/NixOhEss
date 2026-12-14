@@ -1106,10 +1106,10 @@ index e63de2339fe..92857a053df 100644
  #define USE_BLUR        1
  #define USE_ICC         0
 diff --git a/src/render/shaders/glsl/tonemap.glsl b/src/render/shaders/glsl/tonemap.glsl
-index c6e1600dc25..1df5bf4afa7 100644
+index c6e1600dc25..c3a0e4783e1 100644
 --- a/src/render/shaders/glsl/tonemap.glsl
 +++ b/src/render/shaders/glsl/tonemap.glsl
-@@ -74,22 +74,23 @@ vec4 tonemap(vec4 color, mat3 dstXYZ, float maxLuminance, float dstMaxLuminance,
+@@ -74,22 +74,22 @@ vec4 tonemap(vec4 color, mat3 dstXYZ, float maxLuminance, float dstMaxLuminance,
      float luminance = pow((max(E - PQ_C1, 0.0)) / (PQ_C2 - PQ_C3 * E), PQ_INV_M1) * HDR_MAX_LUMINANCE;
  
      float newLuminance;
@@ -1121,7 +1121,6 @@ index c6e1600dc25..1df5bf4afa7 100644
 -    if (luminance > knee) {
 -        float alpha  = (maxLuminance - dstMaxLuminance) / ((maxLuminance - knee) * (dstMaxLuminance - knee));
 -        newLuminance = knee + (luminance - knee) / (1.0 + alpha * (luminance - knee));
-+    // chosen per call, the mirror copy can use a different curve than the main target
 +    if (tonemapMode == 3) {
 +        // suggested by LionHeartP
 +        newLuminance    = luminance;
@@ -1164,7 +1163,7 @@ index 13c34cd6905..4f827cf3836 100644
          std::array<std::array<double, 3>, 3> convertMatrix;
  
 diff --git a/src/screenshare/ScreenshareFrame.cpp b/src/screenshare/ScreenshareFrame.cpp
-index b401cd60ab3..308ee8b737e 100644
+index b401cd60ab3..7bc66a86408 100644
 --- a/src/screenshare/ScreenshareFrame.cpp
 +++ b/src/screenshare/ScreenshareFrame.cpp
 @@ -234,7 +234,6 @@ void CScreenshareFrame::renderMonitor(Render::CRenderContext& ctx) {
@@ -1210,7 +1209,7 @@ index b401cd60ab3..308ee8b737e 100644
      });
  
      auto&                     ctx = Render::renderer()->context();
-+    ctx.m_captureTonemap            = true;
++    ctx.m_captureTonemap          = true;
      switch (m_session->m_type) {
          case SHARE_REGION: // TODO: could this be better? this is how screencopy works
          case SHARE_MONITOR: renderMonitor(ctx); break;

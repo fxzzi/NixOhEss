@@ -1365,7 +1365,7 @@ diff --git a/src/render/shaders/glsl/defines.h b/src/render/shaders/glsl/defines
 diff --git a/src/render/shaders/glsl/tonemap.glsl b/src/render/shaders/glsl/tonemap.glsl
 --- a/src/render/shaders/glsl/tonemap.glsl
 +++ b/src/render/shaders/glsl/tonemap.glsl
-@@ -74,22 +74,23 @@
+@@ -74,22 +74,22 @@
      float luminance = pow((max(E - PQ_C1, 0.0)) / (PQ_C2 - PQ_C3 * E), PQ_INV_M1) * HDR_MAX_LUMINANCE;
  
      float newLuminance;
@@ -1377,7 +1377,6 @@ diff --git a/src/render/shaders/glsl/tonemap.glsl b/src/render/shaders/glsl/tone
 -    if (luminance > knee) {
 -        float alpha  = (maxLuminance - dstMaxLuminance) / ((maxLuminance - knee) * (dstMaxLuminance - knee));
 -        newLuminance = knee + (luminance - knee) / (1.0 + alpha * (luminance - knee));
-+    // chosen per call, the mirror copy can use a different curve than the main target
 +    if (tonemapMode == 3) {
 +        // suggested by LionHeartP
 +        newLuminance    = luminance;
@@ -1464,7 +1463,7 @@ diff --git a/src/screenshare/ScreenshareFrame.cpp b/src/screenshare/ScreenshareF
      });
  
      auto&                     ctx = Render::renderer()->context();
-+    ctx.m_captureTonemap            = true;
++    ctx.m_captureTonemap          = true;
      switch (m_session->m_type) {
          case SHARE_REGION: // TODO: could this be better? this is how screencopy works
          case SHARE_MONITOR: renderMonitor(ctx); break;

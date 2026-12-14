@@ -11,6 +11,7 @@ hl.layer_rule({ match = { namespace = "hyprpaper" }, animation = "fade" })
 -- used to freeze screen during selection screenshots
 hl.layer_rule({ match = { namespace = "selection" }, no_anim = true, order = -2 })
 hl.layer_rule({ match = { namespace = "still" }, no_anim = true, order = -1 })
+hl.layer_rule({ match = { namespace = "hyprpicker" }, no_anim = true })
 
 -- hyprland shows anr dialog when stremio is in another workspace, so render_unfocused 1
 hl.window_rule({ match = { class = ".*stremio.*" }, render_unfocused = true, content = "video" })
