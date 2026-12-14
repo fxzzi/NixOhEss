@@ -5,6 +5,8 @@ let
 in
 {
   "publicip.age".publicKeys = [ kappa ];
+  # monitor icc profile from Monitors Unboxed
+  "mub-M27Q_v1.icm.age".publicKeys = [ kappa ];
   "nix-access-tokens.age".publicKeys = [
     faaris
     kunzoz

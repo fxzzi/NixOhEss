@@ -140,8 +140,7 @@
               mode = "highres",
               supports_hdr = -1, -- hdr sucks on this monitor lol
               supports_wide_color = -1, -- only supports at lower 120Hz
-              cm = "edid",
-              sdr_eotf = "gamma22",
+              icc = "${config.age.secrets.m27q.path}",
               position = "auto-left",
               vrr = 1, -- this monitor doesn't flicker when using VRR at all
             })

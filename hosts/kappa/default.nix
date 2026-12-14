@@ -72,6 +72,12 @@
     CLAUDE_CONFIG_DIR = "$HOME/.config/claude";
   };
 
+  # icc files used in Hyprland
+  age.secrets.m27q = {
+    file = ../../secrets/mub-M27Q_v1.icm.age;
+    mode = "744";
+  };
+
   # kappa has a WOLED main monitor with subpixel layout RGWB,
   # and a secondary monitor of layout BGR. Therefore we shouldn't
   # use subpixel rendering.

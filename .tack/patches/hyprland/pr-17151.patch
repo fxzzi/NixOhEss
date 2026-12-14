@@ -1094,17 +1094,42 @@ index 6986028bf26..313514ff5e3 100644
  // See http://car.france3.mars.free.fr/HD/INA-%2026%20jan%2006/SMPTE%20normes%20et%20confs/s240m.pdf
  #define ST240_POW   (1.0 / 0.45)
 diff --git a/src/render/shaders/glsl/defines.h b/src/render/shaders/glsl/defines.h
-index e63de2339fe..92857a053df 100644
+index e63de2339fe..dad90cbc1d3 100644
 --- a/src/render/shaders/glsl/defines.h
 +++ b/src/render/shaders/glsl/defines.h
-@@ -8,7 +8,6 @@
- #define USE_ROUNDING    1
- #define USE_CM          1
- #define USE_TONEMAP     1
+@@ -2,18 +2,17 @@
+ // Values here are only for highlighting and static checking
+ // 1 assumes that a shader either supports this feature or doesn't use any code supporting it
+ // 0 assumes that shader uses some code supporting the feature but will never have this feature enabled
+-#define USE_RGBA        1
+-#define USE_DISCARD     1
+-#define USE_TINT        1
+-#define USE_ROUNDING    1
+-#define USE_CM          1
+-#define USE_TONEMAP     1
 -#define USE_ALT_TONEMAP 0
- #define USE_SDR_MOD     1
- #define USE_BLUR        1
- #define USE_ICC         0
+-#define USE_SDR_MOD     1
+-#define USE_BLUR        1
+-#define USE_ICC         0
+-#define USE_MIRROR      0
+-#define USE_BLUR_MATTE  0
+-#define USE_EXTERNAL    0
+-#define SOURCE_TF       9 // eTransferFunction, compiled in per variant. 9 is CM_TRANSFER_FUNCTION_SRGB
+-#define TARGET_TF       9
++#define USE_RGBA       1
++#define USE_DISCARD    1
++#define USE_TINT       1
++#define USE_ROUNDING   1
++#define USE_CM         1
++#define USE_TONEMAP    1
++#define USE_SDR_MOD    1
++#define USE_BLUR       1
++#define USE_ICC        0
++#define USE_MIRROR     0
++#define USE_BLUR_MATTE 0
++#define USE_EXTERNAL   0
++#define SOURCE_TF      9 // eTransferFunction, compiled in per variant. 9 is CM_TRANSFER_FUNCTION_SRGB
++#define TARGET_TF      9
 diff --git a/src/render/shaders/glsl/tonemap.glsl b/src/render/shaders/glsl/tonemap.glsl
 index c6e1600dc25..c3a0e4783e1 100644
 --- a/src/render/shaders/glsl/tonemap.glsl

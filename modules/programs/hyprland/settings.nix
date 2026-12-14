@@ -50,7 +50,7 @@ in
         # so just apply it on my laptop
         async_commit = config.cfg.core.isLaptop;
         # untagged SDR content is made for gamma 2.2 displays
-        cm_sdr_eotf = "gamma22";
+        cm_sdr_eotf = "gamma22force";
       };
       quirks.skip_non_kms_dmabuf_formats = config.cfg.hardware.nvidia.enable;
       animations.enabled = true;
