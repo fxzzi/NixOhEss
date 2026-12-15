@@ -92,22 +92,7 @@
     "ref": "HEAD",
     "rev": "cdec8814f0229acbe3a96630dae17be38515452e",
     "narHash": "sha256-eQ4NIBvAqW/dtbgaXsasZOXzExlZc+liAD1o8Uwwusk=",
-    "lastModified": 1796902858,
-    "patched": {
-      "path": "/nix/store/lk5vc1h0cxh8mvj8as7k9hp0x91fz2nk-source",
-      "narHash": "sha256-Z9YL2FxlU7XCZIzDTZ2EFwxAqynK0CeL38V7V4EjMMQ=",
-      "lastModified": 1796902858,
-      "patches": [
-        {
-          "source": "https://codeberg.org/AllPurposeMat/Disblock-Origin/pulls/163",
-          "url": "https://codeberg.org/AllPurposeMat/Disblock-Origin/pulls/163",
-          "file": "patches/disblock-origin/pr-163.patch",
-          "sha256": "26d6a83a2e441d3eb70d5ff6c0a921c9a9b2515e91e80498e678f9170445f2f2",
-          "head": "7749dd72c1ddad98061d0eb7674a7664c57d8c47"
-        }
-      ],
-      "diff": "f543002e97e66483b56ab9471fce10b8e57176369ac666f2255098025d0ae1db"
-    }
+    "lastModified": 1796902858
   },
   "hjem": {
     "type": "github",
@@ -126,8 +111,8 @@
     "narHash": "sha256-+xDOeE8rKlsRyo2qsi8PfKk6cQb3R4ULhPjFyLPGGJ0=",
     "lastModified": 1797324245,
     "patched": {
-      "path": "/nix/store/cv4dv8is56csyjab0p8lr6icilk1nyn1-source",
-      "narHash": "sha256-C/t/YJluazAKqqFCTXrVHdM+66T2G+viHsufOdS7zpM=",
+      "path": "/nix/store/pjd7xxf4ms736dyjh6mlmnna18i0c0az-source",
+      "narHash": "sha256-uukriUWlpujx5rIyEb3gKhwViG5E0a/5iPhD5oCuZBA=",
       "lastModified": 1797324245,
       "patches": [
         {
@@ -157,9 +142,16 @@
           "file": "patches/hyprland/pr-17252.patch",
           "sha256": "73683f7dba92054e2641ba87d47304415a28780cc3e5eeaaa990413c8d46e44f",
           "head": "864dae6b0695ec797bfb40ece164604c891947ae"
+        },
+        {
+          "source": "https://github.com/hyprwm/Hyprland/pull/17260",
+          "url": "https://github.com/hyprwm/Hyprland/pull/17260",
+          "file": "patches/hyprland/pr-17260.patch",
+          "sha256": "093e1e84fab18b02aa071cb95ff1b7adc4441eb5b0df95580004d6a988909ada",
+          "head": "9e9e086068b5408a9cc26a2574faa0d023fcc1e6"
         }
       ],
-      "diff": "818685cbdc0656bcd46e2502e3e5968a36a6ca766f065b0d6d5d6be122c45c2b"
+      "diff": "91c51ae2282319e1a476f9b7f074631ffb180c8c90c68e151fbd09288a995713"
     }
   },
   "niqspkgs": {
