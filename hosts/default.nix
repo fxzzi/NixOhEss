@@ -21,9 +21,7 @@ let
       specialArgs = {
         inherit self inputs hostName;
       };
-      modules =
-        self.lib.nixFilesInRecursive ../modules
-        ++ self.lib.nixFilesInRecursive ./${hostName};
+      modules = self.lib.nixFilesInRecursive ../modules ++ self.lib.nixFilesInRecursive ./${hostName};
     };
 in
 genAttrs hostNames mkSystem
