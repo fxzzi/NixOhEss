@@ -1,5 +1,5 @@
 diff --git a/src/pointer/PointerManager.cpp b/src/pointer/PointerManager.cpp
-index 04a58eb448a..9a261fc06c0 100644
+index f1b0b279659..758fc554cd2 100644
 --- a/src/pointer/PointerManager.cpp
 +++ b/src/pointer/PointerManager.cpp
 @@ -23,6 +23,7 @@
@@ -51,7 +51,7 @@ index 04a58eb448a..9a261fc06c0 100644
  
 -    if (maxSize == Vector2D{} || cursorSize.x <= 0 || cursorSize.y <= 0) {
 -        LOG(Log::TRACE, "hardware cursor has zero max size {}, current {}", maxSize, cursorSize);
-+    const auto  bufferSizeOpt = hwCursorBufferSize(maxSize, state->monitor->m_output->cursorPlaneSizeHints().sizes, cursorSize);
++    const auto bufferSizeOpt = hwCursorBufferSize(maxSize, state->monitor->m_output->cursorPlaneSizeHints().sizes, cursorSize);
 +    if (!bufferSizeOpt) {
 +        LOG(Log::TRACE, "hardware cursor doesn't fit the plane: max size {}, current {}", maxSize, cursorSize);
          return nullptr;
@@ -101,10 +101,10 @@ index 04a58eb448a..9a261fc06c0 100644
          cairo_destroy(CAIRO);
          cairo_surface_destroy(CAIROSURFACE);
 diff --git a/src/pointer/PointerManager.hpp b/src/pointer/PointerManager.hpp
-index 3c4be134d05..7fb92ff9a7b 100644
+index b92c8d4a5d3..598389bf2d3 100644
 --- a/src/pointer/PointerManager.hpp
 +++ b/src/pointer/PointerManager.hpp
-@@ -109,6 +109,8 @@ namespace Pointer {
+@@ -114,6 +114,8 @@ namespace Pointer {
              CHyprSignalListener           commitSurface;
          };
  
