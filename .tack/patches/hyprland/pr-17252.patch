@@ -1,5 +1,48 @@
+diff --git a/src/helpers/Format.cpp b/src/helpers/Format.cpp
+index 3d0afcc29ee..2621c247047 100644
+--- a/src/helpers/Format.cpp
++++ b/src/helpers/Format.cpp
+@@ -173,6 +173,26 @@ std::string NFormatUtils::drmFormatName(DRMFormat drm) {
+     return name;
+ }
+ 
++std::string NFormatUtils::drmFormatToString(DRMFormat drm) {
++    switch (drm) {
++        case DRM_FORMAT_XRGB8888: return "XRGB8888";
++        case DRM_FORMAT_XBGR8888: return "XBGR8888";
++        case DRM_FORMAT_ARGB8888: return "ARGB8888";
++        case DRM_FORMAT_ABGR8888: return "ABGR8888";
++        case DRM_FORMAT_XRGB2101010: return "XRGB2101010";
++        case DRM_FORMAT_XBGR2101010: return "XBGR2101010";
++        case DRM_FORMAT_ARGB2101010: return "ARGB2101010";
++        case DRM_FORMAT_ABGR2101010: return "ABGR2101010";
++        case DRM_FORMAT_XBGR16161616F: return "XBGR16161616F";
++        case DRM_FORMAT_ABGR16161616F: return "ABGR16161616F";
++        case DRM_FORMAT_INVALID: return "Invalid";
++        default: break;
++    }
++
++    // libdrm only knows fourcc codes
++    return drmFormatName(drm);
++}
++
+ std::string NFormatUtils::drmModifierName(uint64_t mod) {
+     auto n = drmGetFormatModifierName(mod);
+ 
+diff --git a/src/helpers/Format.hpp b/src/helpers/Format.hpp
+index f0adc335bb9..2843769c232 100644
+--- a/src/helpers/Format.hpp
++++ b/src/helpers/Format.hpp
+@@ -19,6 +19,7 @@ namespace NFormatUtils {
+     bool        isFormatOpaque(DRMFormat drmFormat);
+     bool        isShmBufferLayoutValid(DRMFormat drmFormat, const Vector2D& size, int32_t stride, int32_t offset, size_t poolSize);
+     std::string drmFormatName(DRMFormat drm);
++    std::string drmFormatToString(DRMFormat drm);
+     std::string drmModifierName(uint64_t mod);
+     DRMFormat   alphaFormat(DRMFormat prevFormat);
+ };
 diff --git a/src/ipc/s1/Commands.cpp b/src/ipc/s1/Commands.cpp
-index 33d0653ea85..6593811d766 100644
+index 33d0653ea85..52ab25af5ce 100644
 --- a/src/ipc/s1/Commands.cpp
 +++ b/src/ipc/s1/Commands.cpp
 @@ -53,6 +53,7 @@ using namespace Hyprutils::String;
@@ -10,30 +53,65 @@ index 33d0653ea85..6593811d766 100644
  #include "../../helpers/MiscFunctions.hpp"
  #include "../../keybinds/Manager.hpp"
  #include "../../helpers/SystemInfo.hpp"
-@@ -106,10 +107,17 @@ static std::string formatToString(uint32_t drmFormat) {
-         case DRM_FORMAT_XBGR2101010: return "XBGR2101010";
-         case DRM_FORMAT_XRGB8888: return "XRGB8888";
-         case DRM_FORMAT_XBGR8888: return "XBGR8888";
-+        case DRM_FORMAT_ARGB8888: return "ARGB8888";
-+        case DRM_FORMAT_ABGR8888: return "ABGR8888";
-+        case DRM_FORMAT_ARGB2101010: return "ARGB2101010";
-+        case DRM_FORMAT_ABGR2101010: return "ABGR2101010";
-+        case DRM_FORMAT_XBGR16161616F: return "XBGR16161616F";
-+        case DRM_FORMAT_ABGR16161616F: return "ABGR16161616F";
-+        case DRM_FORMAT_INVALID: return "Invalid";
-         default: break;
-     }
- 
--    return "Invalid";
-+    return NFormatUtils::drmFormatName(drmFormat);
+@@ -100,18 +101,6 @@ static void trimTrailingComma(std::string& str) {
+         str.pop_back();
  }
  
+-static std::string formatToString(uint32_t drmFormat) {
+-    switch (drmFormat) {
+-        case DRM_FORMAT_XRGB2101010: return "XRGB2101010";
+-        case DRM_FORMAT_XBGR2101010: return "XBGR2101010";
+-        case DRM_FORMAT_XRGB8888: return "XRGB8888";
+-        case DRM_FORMAT_XBGR8888: return "XBGR8888";
+-        default: break;
+-    }
+-
+-    return "Invalid";
+-}
+-
  static std::string availableModesForOutput(PHLMONITOR pMonitor, eHyprCtlOutputFormat format) {
+     std::string result;
+ 
+@@ -337,7 +326,7 @@ std::string CCommandFormatter::getMonitorData(PHLMONITOR m, eHyprCtlOutputFormat
+             rc<uint64_t>(m->m_lastScanout.get()),
+             getDSBlockedReason(m, format),
+             tf(!m->m_enabled),
+-            formatToString(m->m_output->state->state().drmFormat),
++            NFormatUtils::drmFormatToString(m->m_output->state->state().drmFormat),
+             m->m_mirrorOf ? std::format("{}", m->m_mirrorOf->m_id) : "none",
+             availableModesForOutput(m, format), (NCMType::toString(m->m_cmType)), (m->m_sdrBrightness), (m->m_sdrSaturation), (m->m_sdrMinLuminance), (m->m_sdrMaxLuminance),
+             tf(!m->shouldUseSoftwareCursors()),
+@@ -387,7 +376,7 @@ std::string CCommandFormatter::getMonitorData(PHLMONITOR m, eHyprCtlOutputFormat
+             rc<uint64_t>(m->m_lastScanout.get()),
+             getDSBlockedReason(m, format),
+             !m->m_enabled,
+-            formatToString(m->m_output->state->state().drmFormat),
++            NFormatUtils::drmFormatToString(m->m_output->state->state().drmFormat),
+             m->m_mirrorOf ? std::format("{}", m->m_mirrorOf->m_id) : "none",
+             availableModesForOutput(m, format), (NCMType::toString(m->m_cmType)), (m->m_sdrBrightness), (m->m_sdrSaturation), (m->m_sdrMinLuminance), (m->m_sdrMaxLuminance),
+             (!m->shouldUseSoftwareCursors()),
 diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
-index 7a3329b4c39..37ea9593602 100644
+index 7a3329b4c39..a2fed761c4f 100644
 --- a/src/output/Monitor.cpp
 +++ b/src/output/Monitor.cpp
-@@ -2050,6 +2050,7 @@ bool CMonitor::attemptDirectScanout() {
+@@ -80,16 +80,6 @@ using namespace Desktop::View;
+ using namespace Render::GL;
+ using namespace Monitor;
+ 
+-constexpr const char* drmFormatToString(uint32_t drmFormat) {
+-    switch (drmFormat) {
+-        case DRM_FORMAT_XRGB2101010: return "DRM_FORMAT_XRGB2101010";
+-        case DRM_FORMAT_XBGR2101010: return "DRM_FORMAT_XBGR2101010";
+-        case DRM_FORMAT_XRGB8888: return "DRM_FORMAT_XRGB8888";
+-        case DRM_FORMAT_XBGR8888: return "DRM_FORMAT_XBGR8888";
+-        default: return "Invalid";
+-    }
+-}
+-
+ CMonitor::CMonitor(SP<Aquamarine::IOutput> output_) : m_name(output_->name), m_state(this), m_output(output_), m_imageDescription(getDefaultImageDescription()) {
+     Animation::mgr()->createAnimation(0.f, m_specialFade, Config::animationTree()->getAnimationPropertyConfig("specialWorkspaceIn"), AVARDAMAGE_NONE);
+     m_specialFade->setUpdateCallback([this](auto) { Render::renderer()->damageMonitor(m_self.lock()); });
+@@ -2050,6 +2040,7 @@ bool CMonitor::attemptDirectScanout() {
          PSURFACE->presentFeedback(Time::steadyNow(), m_self.lock());
          PROTO::presentation->tagQueued(m_self.lock(), 0, m_tearingState.activelyTearing, m_vrrActive);
  
@@ -41,7 +119,7 @@ index 7a3329b4c39..37ea9593602 100644
          if (m_scanoutNeedsCursorUpdate) {
              if (!m_output->test()) {
                  LOG(Log::TRACE, "attemptDirectScanout: failed basic test on cursor update");
-@@ -2069,9 +2070,9 @@ bool CMonitor::attemptDirectScanout() {
+@@ -2069,9 +2060,9 @@ bool CMonitor::attemptDirectScanout() {
          if (PSURFACE->m_fifo && !m_tearingState.activelyTearing && *PSAMEFIFO)
              PSURFACE->m_stateQueue.unlockFirst(LOCK_REASON_FIFO);
  
@@ -53,7 +131,17 @@ index 7a3329b4c39..37ea9593602 100644
  
          return true;
      }
-@@ -2488,7 +2489,8 @@ NColorManagement::PImageDescription CMonitor::getHDRImageDescription(NCMType::eC
+@@ -2079,7 +2070,8 @@ bool CMonitor::attemptDirectScanout() {
+     const auto params = PSURFACE->m_current.buffer->dmabuf();
+ 
+     LOG(Log::TRACE, "attemptDirectScanout: surface {:x} passed, will attempt, buffer {} fmt: {} -> {} (mod {})", rc<uintptr_t>(PSURFACE.get()),
+-        rc<uintptr_t>(PSURFACE->m_current.buffer.m_buffer.get()), m_drmFormat, params.format, params.modifier);
++        rc<uintptr_t>(PSURFACE->m_current.buffer.m_buffer.get()), NFormatUtils::drmFormatToString(m_drmFormat), NFormatUtils::drmFormatToString(params.format),
++        NFormatUtils::drmModifierName(params.modifier));
+ 
+     // FIXME: make sure the buffer actually follows the available scanout dmabuf formats
+     // and comes from the appropriate device. This may implode on multi-gpu!!
+@@ -2488,7 +2480,8 @@ NColorManagement::PImageDescription CMonitor::getHDRImageDescription(NCMType::eC
  uint32_t CMonitor::getPreferredReadFormat() {
      static const auto PFORCE8BIT = CConfigValue<Config::BOOL>("misc:screencopy_force_8b");
  
@@ -63,6 +151,15 @@ index 7a3329b4c39..37ea9593602 100644
  
      if (*PFORCE8BIT)
          if (monFmt == DRM_FORMAT_BGRA1010102 || monFmt == DRM_FORMAT_ARGB2101010 || monFmt == DRM_FORMAT_XRGB2101010 || monFmt == DRM_FORMAT_BGRX1010102 ||
+@@ -2805,7 +2798,7 @@ bool CMonitor::trySetFormat(std::span<const uint32_t> formats) {
+         m_prevDrmFormat = m_drmFormat;
+         m_drmFormat     = fmt;
+ 
+-        const auto fmtName = drmFormatToString(fmt);
++        const auto fmtName = NFormatUtils::drmFormatToString(fmt);
+         if (!m_state.test()) {
+             LOG(Log::ERR, "output {} failed basic test on format {}", m_name, fmtName);
+         } else {
 diff --git a/src/screenshare/ScreenshareManager.cpp b/src/screenshare/ScreenshareManager.cpp
 index b305a0f591f..862151a95a5 100644
 --- a/src/screenshare/ScreenshareManager.cpp

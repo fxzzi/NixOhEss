@@ -112,6 +112,47 @@ diff --git a/src/config/values/ConfigValues.cpp b/src/config/values/ConfigValues
  
          /*
  		 * input_capture:
+diff --git a/src/helpers/Format.cpp b/src/helpers/Format.cpp
+--- a/src/helpers/Format.cpp
++++ b/src/helpers/Format.cpp
+@@ -173,6 +173,26 @@
+     return name;
+ }
+ 
++std::string NFormatUtils::drmFormatToString(DRMFormat drm) {
++    switch (drm) {
++        case DRM_FORMAT_XRGB8888: return "XRGB8888";
++        case DRM_FORMAT_XBGR8888: return "XBGR8888";
++        case DRM_FORMAT_ARGB8888: return "ARGB8888";
++        case DRM_FORMAT_ABGR8888: return "ABGR8888";
++        case DRM_FORMAT_XRGB2101010: return "XRGB2101010";
++        case DRM_FORMAT_XBGR2101010: return "XBGR2101010";
++        case DRM_FORMAT_ARGB2101010: return "ARGB2101010";
++        case DRM_FORMAT_ABGR2101010: return "ABGR2101010";
++        case DRM_FORMAT_XBGR16161616F: return "XBGR16161616F";
++        case DRM_FORMAT_ABGR16161616F: return "ABGR16161616F";
++        case DRM_FORMAT_INVALID: return "Invalid";
++        default: break;
++    }
++
++    // libdrm only knows fourcc codes
++    return drmFormatName(drm);
++}
++
+ std::string NFormatUtils::drmModifierName(uint64_t mod) {
+     auto n = drmGetFormatModifierName(mod);
+ 
+diff --git a/src/helpers/Format.hpp b/src/helpers/Format.hpp
+--- a/src/helpers/Format.hpp
++++ b/src/helpers/Format.hpp
+@@ -19,6 +19,7 @@
+     bool        isFormatOpaque(DRMFormat drmFormat);
+     bool        isShmBufferLayoutValid(DRMFormat drmFormat, const Vector2D& size, int32_t stride, int32_t offset, size_t poolSize);
+     std::string drmFormatName(DRMFormat drm);
++    std::string drmFormatToString(DRMFormat drm);
+     std::string drmModifierName(uint64_t mod);
+     DRMFormat   alphaFormat(DRMFormat prevFormat);
+ };
 diff --git a/src/helpers/cm/ColorManagement.cpp b/src/helpers/cm/ColorManagement.cpp
 --- a/src/helpers/cm/ColorManagement.cpp
 +++ b/src/helpers/cm/ColorManagement.cpp
@@ -473,29 +514,64 @@ diff --git a/src/ipc/s1/Commands.cpp b/src/ipc/s1/Commands.cpp
  #include "../../helpers/MiscFunctions.hpp"
  #include "../../keybinds/Manager.hpp"
  #include "../../helpers/SystemInfo.hpp"
-@@ -106,10 +107,17 @@
-         case DRM_FORMAT_XBGR2101010: return "XBGR2101010";
-         case DRM_FORMAT_XRGB8888: return "XRGB8888";
-         case DRM_FORMAT_XBGR8888: return "XBGR8888";
-+        case DRM_FORMAT_ARGB8888: return "ARGB8888";
-+        case DRM_FORMAT_ABGR8888: return "ABGR8888";
-+        case DRM_FORMAT_ARGB2101010: return "ARGB2101010";
-+        case DRM_FORMAT_ABGR2101010: return "ABGR2101010";
-+        case DRM_FORMAT_XBGR16161616F: return "XBGR16161616F";
-+        case DRM_FORMAT_ABGR16161616F: return "ABGR16161616F";
-+        case DRM_FORMAT_INVALID: return "Invalid";
-         default: break;
-     }
- 
--    return "Invalid";
-+    return NFormatUtils::drmFormatName(drmFormat);
+@@ -100,18 +101,6 @@
+         str.pop_back();
  }
  
+-static std::string formatToString(uint32_t drmFormat) {
+-    switch (drmFormat) {
+-        case DRM_FORMAT_XRGB2101010: return "XRGB2101010";
+-        case DRM_FORMAT_XBGR2101010: return "XBGR2101010";
+-        case DRM_FORMAT_XRGB8888: return "XRGB8888";
+-        case DRM_FORMAT_XBGR8888: return "XBGR8888";
+-        default: break;
+-    }
+-
+-    return "Invalid";
+-}
+-
  static std::string availableModesForOutput(PHLMONITOR pMonitor, eHyprCtlOutputFormat format) {
+     std::string result;
+ 
+@@ -337,7 +326,7 @@
+             rc<uint64_t>(m->m_lastScanout.get()),
+             getDSBlockedReason(m, format),
+             tf(!m->m_enabled),
+-            formatToString(m->m_output->state->state().drmFormat),
++            NFormatUtils::drmFormatToString(m->m_output->state->state().drmFormat),
+             m->m_mirrorOf ? std::format("{}", m->m_mirrorOf->m_id) : "none",
+             availableModesForOutput(m, format), (NCMType::toString(m->m_cmType)), (m->m_sdrBrightness), (m->m_sdrSaturation), (m->m_sdrMinLuminance), (m->m_sdrMaxLuminance),
+             tf(!m->shouldUseSoftwareCursors()),
+@@ -387,7 +376,7 @@
+             rc<uint64_t>(m->m_lastScanout.get()),
+             getDSBlockedReason(m, format),
+             !m->m_enabled,
+-            formatToString(m->m_output->state->state().drmFormat),
++            NFormatUtils::drmFormatToString(m->m_output->state->state().drmFormat),
+             m->m_mirrorOf ? std::format("{}", m->m_mirrorOf->m_id) : "none",
+             availableModesForOutput(m, format), (NCMType::toString(m->m_cmType)), (m->m_sdrBrightness), (m->m_sdrSaturation), (m->m_sdrMinLuminance), (m->m_sdrMaxLuminance),
+             (!m->shouldUseSoftwareCursors()),
 diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 --- a/src/output/Monitor.cpp
 +++ b/src/output/Monitor.cpp
-@@ -2050,6 +2050,7 @@
+@@ -80,16 +80,6 @@
+ using namespace Render::GL;
+ using namespace Monitor;
+ 
+-constexpr const char* drmFormatToString(uint32_t drmFormat) {
+-    switch (drmFormat) {
+-        case DRM_FORMAT_XRGB2101010: return "DRM_FORMAT_XRGB2101010";
+-        case DRM_FORMAT_XBGR2101010: return "DRM_FORMAT_XBGR2101010";
+-        case DRM_FORMAT_XRGB8888: return "DRM_FORMAT_XRGB8888";
+-        case DRM_FORMAT_XBGR8888: return "DRM_FORMAT_XBGR8888";
+-        default: return "Invalid";
+-    }
+-}
+-
+ CMonitor::CMonitor(SP<Aquamarine::IOutput> output_) : m_name(output_->name), m_state(this), m_output(output_), m_imageDescription(getDefaultImageDescription()) {
+     Animation::mgr()->createAnimation(0.f, m_specialFade, Config::animationTree()->getAnimationPropertyConfig("specialWorkspaceIn"), AVARDAMAGE_NONE);
+     m_specialFade->setUpdateCallback([this](auto) { Render::renderer()->damageMonitor(m_self.lock()); });
+@@ -2050,6 +2040,7 @@
          PSURFACE->presentFeedback(Time::steadyNow(), m_self.lock());
          PROTO::presentation->tagQueued(m_self.lock(), 0, m_tearingState.activelyTearing, m_vrrActive);
  
@@ -503,7 +579,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
          if (m_scanoutNeedsCursorUpdate) {
              if (!m_output->test()) {
                  LOG(Log::TRACE, "attemptDirectScanout: failed basic test on cursor update");
-@@ -2069,9 +2070,9 @@
+@@ -2069,9 +2060,9 @@
          if (PSURFACE->m_fifo && !m_tearingState.activelyTearing && *PSAMEFIFO)
              PSURFACE->m_stateQueue.unlockFirst(LOCK_REASON_FIFO);
  
@@ -515,7 +591,17 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  
          return true;
      }
-@@ -2416,7 +2417,7 @@
+@@ -2079,7 +2070,8 @@
+     const auto params = PSURFACE->m_current.buffer->dmabuf();
+ 
+     LOG(Log::TRACE, "attemptDirectScanout: surface {:x} passed, will attempt, buffer {} fmt: {} -> {} (mod {})", rc<uintptr_t>(PSURFACE.get()),
+-        rc<uintptr_t>(PSURFACE->m_current.buffer.m_buffer.get()), m_drmFormat, params.format, params.modifier);
++        rc<uintptr_t>(PSURFACE->m_current.buffer.m_buffer.get()), NFormatUtils::drmFormatToString(m_drmFormat), NFormatUtils::drmFormatToString(params.format),
++        NFormatUtils::drmModifierName(params.modifier));
+ 
+     // FIXME: make sure the buffer actually follows the available scanout dmabuf formats
+     // and comes from the appropriate device. This may implode on multi-gpu!!
+@@ -2416,7 +2408,7 @@
          return {};
  
      const auto SURF = ROOT_SURF->findWithCM();
@@ -524,7 +610,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  }
  
  // the HDR description auto HDR would switch to, offered to the fullscreen surface so it can trigger the switch
-@@ -2488,7 +2489,8 @@
+@@ -2488,7 +2480,8 @@
  uint32_t CMonitor::getPreferredReadFormat() {
      static const auto PFORCE8BIT = CConfigValue<Config::BOOL>("misc:screencopy_force_8b");
  
@@ -534,7 +620,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  
      if (*PFORCE8BIT)
          if (monFmt == DRM_FORMAT_BGRA1010102 || monFmt == DRM_FORMAT_ARGB2101010 || monFmt == DRM_FORMAT_XRGB2101010 || monFmt == DRM_FORMAT_BGRX1010102 ||
-@@ -2536,12 +2538,18 @@
+@@ -2536,12 +2529,18 @@
  
      LOG(Log::TRACE, "CM: can no shder compares src={} to output={}", SRC_DESC_VALUE, m_imageDescription->value());
  
@@ -555,6 +641,15 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
          && (!inHDR() || SRC_DESC_VALUE.luminances == DST_DESC->value().luminances)
          // not used by shaders atm
          // && SRC_DESC_VALUE.masteringLuminances == m_imageDescription->value().masteringLuminances && SRC_DESC_VALUE.maxCLL == m_imageDescription->value().maxCLL && SRC_DESC_VALUE.maxFALL == m_imageDescription->value().maxFALL
+@@ -2805,7 +2804,7 @@
+         m_prevDrmFormat = m_drmFormat;
+         m_drmFormat     = fmt;
+ 
+-        const auto fmtName = drmFormatToString(fmt);
++        const auto fmtName = NFormatUtils::drmFormatToString(fmt);
+         if (!m_state.test()) {
+             LOG(Log::ERR, "output {} failed basic test on format {}", m_name, fmtName);
+         } else {
 diff --git a/src/output/Monitor.hpp b/src/output/Monitor.hpp
 --- a/src/output/Monitor.hpp
 +++ b/src/output/Monitor.hpp

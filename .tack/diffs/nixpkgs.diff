@@ -1,7 +1,7 @@
 diff --git a/nixos/modules/module-list.nix b/nixos/modules/module-list.nix
 --- a/nixos/modules/module-list.nix
 +++ b/nixos/modules/module-list.nix
-@@ -1377,6 +1377,7 @@
+@@ -1378,6 +1378,7 @@
    ./services/networking/nbd.nix
    ./services/networking/ncdns.nix
    ./services/networking/ncps.nix
@@ -709,24 +709,3 @@ new file mode 100644
 +    mainProgram = "ncro";
 +  };
 +})
-diff --git a/pkgs/development/libraries/nvidia-vaapi-driver/default.nix b/pkgs/development/libraries/nvidia-vaapi-driver/default.nix
---- a/pkgs/development/libraries/nvidia-vaapi-driver/default.nix
-+++ b/pkgs/development/libraries/nvidia-vaapi-driver/default.nix
-@@ -15,7 +15,7 @@
- 
- stdenv.mkDerivation (finalAttrs: {
-   pname = "nvidia-vaapi-driver";
--  version = "0.0.18";
-+  version = "0.0.19";
- 
-   strictDeps = true;
-   __structuredAttrs = true;
-@@ -24,7 +24,7 @@
-     owner = "elFarto";
-     repo = "nvidia-vaapi-driver";
-     tag = "v${finalAttrs.version}";
--    hash = "sha256-cEEPRKoWtNXk8LsDbkhNjnIY7UD1rfYbv2Q6ThG0YLg=";
-+    hash = "sha256-UBrQMVqATt/T/gNuPcZN/Z6ftFHIV/WmlQ8Ug43TAo0=";
-   };
- 
-   patches = [
