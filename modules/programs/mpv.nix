@@ -25,6 +25,8 @@ in
             globalSection = {
               save-position-on-quit = "yes";
               target-colorspace-hint-mode = "source";
+              # dim subs in hdr
+              image-subs-hdr-peak = 5000;
               hwdec = "auto";
               video-sync = "display-resample";
               volume-max = 150;

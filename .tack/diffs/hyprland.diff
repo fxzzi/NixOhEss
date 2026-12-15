@@ -462,6 +462,36 @@ diff --git a/src/input/InputManager.cpp b/src/input/InputManager.cpp
      m_emptyFocusCursorSet = false;
  
      auto surface = SURF;
+diff --git a/src/ipc/s1/Commands.cpp b/src/ipc/s1/Commands.cpp
+--- a/src/ipc/s1/Commands.cpp
++++ b/src/ipc/s1/Commands.cpp
+@@ -53,6 +53,7 @@
+ #include "../../hotkeys/Manager.hpp"
+ #include "../../debug/log/RollingLogFollow.hpp"
+ #include "../../config/ConfigManager.hpp"
++#include "../../helpers/Format.hpp"
+ #include "../../helpers/MiscFunctions.hpp"
+ #include "../../keybinds/Manager.hpp"
+ #include "../../helpers/SystemInfo.hpp"
+@@ -106,10 +107,17 @@
+         case DRM_FORMAT_XBGR2101010: return "XBGR2101010";
+         case DRM_FORMAT_XRGB8888: return "XRGB8888";
+         case DRM_FORMAT_XBGR8888: return "XBGR8888";
++        case DRM_FORMAT_ARGB8888: return "ARGB8888";
++        case DRM_FORMAT_ABGR8888: return "ABGR8888";
++        case DRM_FORMAT_ARGB2101010: return "ARGB2101010";
++        case DRM_FORMAT_ABGR2101010: return "ABGR2101010";
++        case DRM_FORMAT_XBGR16161616F: return "XBGR16161616F";
++        case DRM_FORMAT_ABGR16161616F: return "ABGR16161616F";
++        case DRM_FORMAT_INVALID: return "Invalid";
+         default: break;
+     }
+ 
+-    return "Invalid";
++    return NFormatUtils::drmFormatName(drmFormat);
+ }
+ 
+ static std::string availableModesForOutput(PHLMONITOR pMonitor, eHyprCtlOutputFormat format) {
 diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 --- a/src/output/Monitor.cpp
 +++ b/src/output/Monitor.cpp
@@ -494,11 +524,20 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  }
  
  // the HDR description auto HDR would switch to, offered to the fullscreen surface so it can trigger the switch
-@@ -2536,12 +2537,19 @@
+@@ -2488,7 +2489,8 @@
+ uint32_t CMonitor::getPreferredReadFormat() {
+     static const auto PFORCE8BIT = CConfigValue<Config::BOOL>("misc:screencopy_force_8b");
+ 
+-    auto              monFmt = m_output->state->state().drmFormat;
++    // captures are rendered, not copied from the scanned out client buffer, so read in the monitor's own format
++    auto monFmt = m_directScanoutIsActive && m_prevDrmFormat != DRM_FORMAT_INVALID ? m_prevDrmFormat : m_output->state->state().drmFormat;
+ 
+     if (*PFORCE8BIT)
+         if (monFmt == DRM_FORMAT_BGRA1010102 || monFmt == DRM_FORMAT_ARGB2101010 || monFmt == DRM_FORMAT_XRGB2101010 || monFmt == DRM_FORMAT_BGRX1010102 ||
+@@ -2536,12 +2538,18 @@
  
      LOG(Log::TRACE, "CM: can no shder compares src={} to output={}", SRC_DESC_VALUE, m_imageDescription->value());
  
-+    // SDR black and reference white are mapped to the output
 +    const auto& DST_VALUE  = DST_DESC->value();
 +    const bool  IS_SDR     = SRC_DESC_VALUE.transferFunction == CM_TRANSFER_FUNCTION_SRGB || SRC_DESC_VALUE.transferFunction == CM_TRANSFER_FUNCTION_GAMMA22;
 +    const bool  SAME_RANGE = IS_SDR ? luminanceNear(mapBlackAndRefWhite(SRC_DESC_VALUE.getTFMinLuminance(), SRC_DESC_VALUE.getTFMaxLuminance(), SRC_DESC_VALUE.getTFRefLuminance(),
@@ -878,12 +917,11 @@ diff --git a/src/protocols/types/SurfaceState.hpp b/src/protocols/types/SurfaceS
          } bits;
      } updated;
  
-@@ -111,6 +112,9 @@
+@@ -111,6 +112,8 @@
      // color representation protocol surface state
      NColorManagement::SColorRepresentation colorRepresentation;
  
-+    // color management protocol surface state, 0 when no image description is set
-+    uint64_t imageDescriptionId = 0;
++    uint64_t                               imageDescriptionId = 0;
 +
      // drm syncobj protocol surface state
      CDRMSyncPointState             acquire;
@@ -1038,25 +1076,24 @@ diff --git a/src/render/OpenGL.cpp b/src/render/OpenGL.cpp
          if (settings.needsSDRmod)
              features |= SH_FEAT_SDR_MOD;
      }
-@@ -2494,12 +2499,16 @@
-     const auto        DESCRIPTION = TEX->m_imageDescription;
-     const CScopeGuard restoreDescription([&] { TEX->m_imageDescription = DESCRIPTION; });
+@@ -2491,14 +2496,9 @@
+     auto              fb    = ctx.m_data.pMonitor->resources()->mirrorFB();
+     auto              guard = Render::renderer()->bindTempFB(ctx, fb);
  
+-    const auto        DESCRIPTION = TEX->m_imageDescription;
+-    const CScopeGuard restoreDescription([&] { TEX->m_imageDescription = DESCRIPTION; });
+-
 -    // SDR white isn't at the reference luminance in HDR work buffers. Map it to the copy's white and let anything brighter clip.
-+    // SDR white isn't at the reference luminance in HDR work buffers. Map it to the copy's white and tonemap anything brighter.
-     if (!ctx.m_data.pMonitor->resources()->m_mirrorTex && ctx.m_data.pMonitor->m_imageDescription->value().transferFunction == CM_TRANSFER_FUNCTION_ST2084_PQ) {
-         const auto SDR_WHITE    = sc<uint32_t>(std::max(1, ctx.m_data.pMonitor->m_sdrMaxLuminance));
+-    if (!ctx.m_data.pMonitor->resources()->m_mirrorTex && ctx.m_data.pMonitor->m_imageDescription->value().transferFunction == CM_TRANSFER_FUNCTION_ST2084_PQ) {
+-        const auto SDR_WHITE    = sc<uint32_t>(std::max(1, ctx.m_data.pMonitor->m_sdrMaxLuminance));
 -        TEX->m_imageDescription = DESCRIPTION->with({.min = DESCRIPTION->value().luminances.min, .max = SDR_WHITE, .reference = SDR_WHITE});
-+        TEX->m_imageDescription = DESCRIPTION->with({.min = DESCRIPTION->value().luminances.min, .max = DESCRIPTION->value().luminances.max, .reference = SDR_WHITE});
-     }
- 
+-    }
 +    const bool        OLD_CAPTURE_TONEMAP = ctx.m_captureTonemap;
 +    const CScopeGuard restoreCaptureTonemap([&] { ctx.m_captureTonemap = OLD_CAPTURE_TONEMAP; });
 +    ctx.m_captureTonemap = true;
-+
+ 
      LOG(Log::TRACE, "CM: saveBufferForMirror {} -> {}", TEX->m_imageDescription->value(), ctx.m_data.currentFB->imageDescription()->value());
  
-     blend(false);
 diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
 --- a/src/render/Renderer.cpp
 +++ b/src/render/Renderer.cpp
@@ -1071,16 +1108,25 @@ diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
  
      if (shouldUseSurface && ctx.m_data.surface.valid() &&
          (imageDescription->value().transferFunction == CM_TRANSFER_FUNCTION_GAMMA22 || imageDescription->value().transferFunction == CM_TRANSFER_FUNCTION_SRGB)) {
-@@ -2210,21 +2210,32 @@
+@@ -2210,21 +2210,41 @@
      // in HDR, we need to map the sources reference white onto the target by scaling srcTFRange
      const bool SRC_IS_HDR = srcTF == NColorManagement::CM_TRANSFER_FUNCTION_ST2084_PQ || srcTF == NColorManagement::CM_TRANSFER_FUNCTION_HLG ||
          srcTF == NColorManagement::CM_TRANSFER_FUNCTION_EXT_LINEAR;
 -    // extended sRGB keeps its 80-nit encoding range, but carries a declared reference white like other HDR TFs
 -    const bool  SRC_HAS_DECLARED_REF = SRC_IS_HDR || srcTF == NColorManagement::CM_TRANSFER_FUNCTION_EXT_SRGB;
 -    const float SRC_REF            = SRC_HAS_DECLARED_REF ? sc<float>(std::max(1U, imageDescription->value().luminances.reference)) : imageDescription->value().getTFRefLuminance();
-+    const float SRC_REF            = SRC_IS_HDR ? sc<float>(std::max(1U, imageDescription->value().luminances.reference)) : imageDescription->value().getTFRefLuminance();
-     const float REF_SCALE          = needsSDRmod ? 1.F : sc<float>(targetImageDescription->value().luminances.reference) / SRC_REF;
+-    const float REF_SCALE          = needsSDRmod ? 1.F : sc<float>(targetImageDescription->value().luminances.reference) / SRC_REF;
 -    const float SRC_MAX            = SRC_IS_HDR ? maxLuminance : (srcTF == NColorManagement::CM_TRANSFER_FUNCTION_EXT_SRGB ? std::max(srcTFMax, maxLuminance) : srcTFMax);
++    const float SRC_REF = SRC_IS_HDR ? sc<float>(std::max(1U, imageDescription->value().luminances.reference)) : imageDescription->value().getTFRefLuminance();
++
++    // HDR -> SDR captures of an HDR output: map the output's SDR black and white to the capture's, like the mirror copy
++    const auto& MON_DESC   = ctx.m_data.pMonitor->m_imageDescription->value();
++    const auto  DST_TF     = targetImageDescription->value().transferFunction;
++    const bool  ANCHOR_SDR = ctx.m_captureTonemap && SRC_IS_HDR && MON_DESC.transferFunction == NColorManagement::CM_TRANSFER_FUNCTION_ST2084_PQ &&
++        (DST_TF == NColorManagement::CM_TRANSFER_FUNCTION_SRGB || DST_TF == NColorManagement::CM_TRANSFER_FUNCTION_GAMMA22);
++    const float SDR_WHITE          = sc<float>(std::max(1, sdrMaxLuminance));
++    const float DST_REF            = sc<float>(targetImageDescription->value().luminances.reference);
++    const float REF_SCALE          = needsSDRmod ? 1.F : ANCHOR_SDR ? sc<float>(std::max(1U, MON_DESC.luminances.reference)) / SRC_REF * DST_REF / SDR_WHITE : DST_REF / SRC_REF;
 +    const float SRC_MAX            = SRC_IS_HDR ? maxLuminance : srcTFMax;
      const float scaledMaxLuminance = SRC_MAX * REF_SCALE;
  
@@ -1102,15 +1148,17 @@ diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
          .sourceTF        = srcTF,
          .targetTF        = targetImageDescription->value().transferFunction,
 -        .srcTFRange      = {.min = srcTFMin * REF_SCALE, .max = srcTFMax * REF_SCALE},
+-        .dstTFRange      = {.min = targetImageDescription->value().getTFMinLuminance(needsSDRmod ? sdrMinLuminance : -1),
 +        .mirrorTF        = MIRROR_TEX && MIRROR_TEX->m_imageDescription ? MIRROR_TEX->m_imageDescription->value().transferFunction : NColorManagement::CM_TRANSFER_FUNCTION_SRGB,
 +        .srcTFRange      = {.min = SRC_MIN, .max = SRC_MAX_NITS},
-         .dstTFRange      = {.min = targetImageDescription->value().getTFMinLuminance(needsSDRmod ? sdrMinLuminance : -1),
++        .dstTFRange      = {.min = ANCHOR_SDR ? std::max(0.F, sdrMinLuminance) * DST_REF / SDR_WHITE :
++                                                targetImageDescription->value().getTFMinLuminance(needsSDRmod ? sdrMinLuminance : -1),
                              .max = targetImageDescription->value().getTFMaxLuminance(needsSDRmod ? sdrMaxLuminance : -1)},
 +        .bt1886Black     = IS_BT1886 ? std::pow(srcTFMin / srcTFMax, 1.F / 2.4F) : 0.F,
          .dstRefLuminance = targetImageDescription->value().luminances.reference,
          .convertMatrix   = matrix.mat(),
  
-@@ -2744,14 +2755,18 @@
+@@ -2744,14 +2764,18 @@
      if (*PCT)
          pMonitor->m_output->state->setContentType(NContentType::toDRM(FULLSCREEN_WINDOW ? FULLSCREEN_WINDOW->getContentType() : CONTENT_TYPE_NONE));
  
@@ -1132,7 +1180,7 @@ diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
                  LOG(Log::INFO, "[CM] Updating fullscreen CTM");
                  pMonitor->m_noShaderCTM = true;
                  pMonitor->m_ctmUpdated  = false;
-@@ -2808,6 +2823,7 @@
+@@ -2808,6 +2832,7 @@
      }
  
      pMonitor->m_previousFSWindow = FULLSCREEN_WINDOW;
@@ -1223,7 +1271,7 @@ diff --git a/src/render/shaders/glsl/cm_helpers.glsl b/src/render/shaders/glsl/c
 +uniform float mirrorSdrBlack;
  #endif
  
-+uniform float bt1886Black; // (LB / LW)^(1 / 2.4)
++uniform float bt1886Black;
 +
  #if USE_SDR_MOD
  vec4 saturate(vec4 color, mat3 primaries, float saturation) {
@@ -1319,7 +1367,7 @@ diff --git a/src/render/shaders/glsl/cm_helpers.glsl b/src/render/shaders/glsl/c
      else {
  #if USE_TONEMAP
 -        // HDR -> SDR: map the output's SDR white to our SDR white and clip the rest, like saveBufferForMirror
-+        // HDR -> SDR: map the output's SDR black and white to ours and tonemap the rest, like saveBufferForMirror
++        // HDR -> SDR: map the output's SDR black and white to ours and tonemap the rest, like getCMSettings does for other captures
          mirrorColor.rgb *= SDR_MAX_LUMINANCE / mirrorSdrWhite;
 -        mirrorColor = tonemap(mirrorColor, dstxyz, maxLuminance * SDR_MAX_LUMINANCE / mirrorSdrWhite, SDR_MAX_LUMINANCE, SDR_MAX_LUMINANCE, 2);
 -        mirrorColor = fromLinearNit(mirrorColor, CM_TRANSFER_FUNCTION_SRGB, vec2(srcTFRange.x * SDR_MAX_LUMINANCE / mirrorSdrWhite, SDR_MAX_LUMINANCE));
@@ -1539,6 +1587,24 @@ diff --git a/src/screenshare/ScreenshareManager.hpp b/src/screenshare/Screenshar
          bool                    isOutputBeingSSd(PHLMONITOR monitor);
          bool                    isOutputDSBlocked(PHLMONITOR monitor);
          bool                    isOutputBeingCaptured(PHLMONITOR monitor);
+diff --git a/src/screenshare/ScreenshareSession.cpp b/src/screenshare/ScreenshareSession.cpp
+--- a/src/screenshare/ScreenshareSession.cpp
++++ b/src/screenshare/ScreenshareSession.cpp
+@@ -155,9 +155,12 @@
+     }
+ 
+     // TODO: maybe support more that just monitor format in the future?
++    const auto READ_FORMAT  = PMONITOR->getPreferredReadFormat();
++    const auto ALPHA_FORMAT = NFormatUtils::alphaFormat(READ_FORMAT);
+     m_formats.clear();
+-    m_formats.push_back(NFormatUtils::alphaFormat(PMONITOR->getPreferredReadFormat()));
+-    m_formats.push_back(PMONITOR->getPreferredReadFormat()); // some clients don't like alpha formats
++    if (ALPHA_FORMAT != DRM_FORMAT_INVALID)
++        m_formats.push_back(ALPHA_FORMAT);
++    m_formats.push_back(READ_FORMAT); // some clients don't like alpha formats
+ 
+     // TODO: hack, we can't bit flip so we'll format flip heh, GL_BGRA_EXT won't work here
+     for (auto& format : m_formats) {
 diff --git a/tests/pointer/CursorBufferSize.cpp b/tests/pointer/CursorBufferSize.cpp
 new file mode 100644
 --- /dev/null

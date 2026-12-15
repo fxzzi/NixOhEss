@@ -322,10 +322,10 @@ index 6b89d673303..0ea18a8cbc1 100644
          .transferFunction = NColorManagement::CM_TRANSFER_FUNCTION_GAMMA22,
          .primariesNameSet = true,
 diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
-index 84ce69b4b64..19373420d5a 100644
+index 7a3329b4c39..3ffaec28869 100644
 --- a/src/output/Monitor.cpp
 +++ b/src/output/Monitor.cpp
-@@ -2419,7 +2419,7 @@ std::optional<NColorManagement::PImageDescription> CMonitor::getFSImageDescripti
+@@ -2416,7 +2416,7 @@ std::optional<NColorManagement::PImageDescription> CMonitor::getFSImageDescripti
          return {};
  
      const auto SURF = ROOT_SURF->findWithCM();
@@ -334,11 +334,10 @@ index 84ce69b4b64..19373420d5a 100644
  }
  
  // the HDR description auto HDR would switch to, offered to the fullscreen surface so it can trigger the switch
-@@ -2539,12 +2539,19 @@ bool CMonitor::canNoShaderCM(bool forDSmode) {
+@@ -2536,12 +2536,18 @@ bool CMonitor::canNoShaderCM(bool forDSmode) {
  
      LOG(Log::TRACE, "CM: can no shder compares src={} to output={}", SRC_DESC_VALUE, m_imageDescription->value());
  
-+    // SDR black and reference white are mapped to the output
 +    const auto& DST_VALUE  = DST_DESC->value();
 +    const bool  IS_SDR     = SRC_DESC_VALUE.transferFunction == CM_TRANSFER_FUNCTION_SRGB || SRC_DESC_VALUE.transferFunction == CM_TRANSFER_FUNCTION_GAMMA22;
 +    const bool  SAME_RANGE = IS_SDR ? luminanceNear(mapBlackAndRefWhite(SRC_DESC_VALUE.getTFMinLuminance(), SRC_DESC_VALUE.getTFMaxLuminance(), SRC_DESC_VALUE.getTFRefLuminance(),
@@ -600,7 +599,7 @@ index 7532900ba3d..eb140b685d0 100644
          acquire = ref.acquire;
  
 diff --git a/src/protocols/types/SurfaceState.hpp b/src/protocols/types/SurfaceState.hpp
-index 3847bfefd0c..f1b77261eff 100644
+index 3847bfefd0c..4af8ea91a70 100644
 --- a/src/protocols/types/SurfaceState.hpp
 +++ b/src/protocols/types/SurfaceState.hpp
 @@ -72,6 +72,7 @@ struct SSurfaceState {
@@ -611,12 +610,11 @@ index 3847bfefd0c..f1b77261eff 100644
          } bits;
      } updated;
  
-@@ -111,6 +112,9 @@ struct SSurfaceState {
+@@ -111,6 +112,8 @@ struct SSurfaceState {
      // color representation protocol surface state
      NColorManagement::SColorRepresentation colorRepresentation;
  
-+    // color management protocol surface state, 0 when no image description is set
-+    uint64_t imageDescriptionId = 0;
++    uint64_t                               imageDescriptionId = 0;
 +
      // drm syncobj protocol surface state
      CDRMSyncPointState             acquire;
@@ -648,10 +646,10 @@ index 0913f8fc35d..fa4356f9f82 100644
  
          struct {
 diff --git a/src/render/OpenGL.cpp b/src/render/OpenGL.cpp
-index 3f282f74bac..76a1e4efd26 100644
+index a6c6dfea17a..b479db7c6e9 100644
 --- a/src/render/OpenGL.cpp
 +++ b/src/render/OpenGL.cpp
-@@ -1350,8 +1350,11 @@ void CHyprOpenGLImpl::passCMUniforms(WP<CShader> shader, const NColorManagement:
+@@ -1353,8 +1353,11 @@ void CHyprOpenGLImpl::passCMUniforms(WP<CShader> shader, const NColorManagement:
                                       const SCMSettings& settings) {
      shader->setUniformFloat2(SHADER_SRC_TF_RANGE, settings.srcTFRange.min, settings.srcTFRange.max);
      shader->setUniformFloat2(SHADER_DST_TF_RANGE, settings.dstTFRange.min, settings.dstTFRange.max);
@@ -663,7 +661,7 @@ index 3f282f74bac..76a1e4efd26 100644
      shader->setUniformFloat(SHADER_MAX_LUMINANCE, settings.maxLuminance);
      shader->setUniformFloat(SHADER_DST_MAX_LUMINANCE, settings.dstMaxLuminance);
      shader->setUniformInt(SHADER_TONEMAP_MODE, settings.tonemapMode);
-@@ -1359,8 +1362,9 @@ void CHyprOpenGLImpl::passCMUniforms(WP<CShader> shader, const NColorManagement:
+@@ -1362,8 +1365,9 @@ void CHyprOpenGLImpl::passCMUniforms(WP<CShader> shader, const NColorManagement:
      shader->setUniformFloat(SHADER_SDR_BRIGHTNESS, settings.sdrBrightnessMultiplier);
  
      if (!targetImageDescription->value().icc.present) {
@@ -675,7 +673,7 @@ index 3f282f74bac..76a1e4efd26 100644
              const auto& mat = settings.convertMatrix;
              // clang-format off
              const std::array<GLfloat, 9> glConvertMatrix = {
-@@ -1369,9 +1373,9 @@ void CHyprOpenGLImpl::passCMUniforms(WP<CShader> shader, const NColorManagement:
+@@ -1372,9 +1376,9 @@ void CHyprOpenGLImpl::passCMUniforms(WP<CShader> shader, const NColorManagement:
                  mat[0][2], mat[1][2], mat[2][2], //
              };
              // clang-format on
@@ -687,7 +685,7 @@ index 3f282f74bac..76a1e4efd26 100644
  
          const auto mat = settings.dstPrimaries2XYZ;
          // clang-format off
-@@ -1515,7 +1519,7 @@ WP<CShader> CHyprOpenGLImpl::renderToFBInternal(CRenderContext& ctx, SP<ITexture
+@@ -1518,7 +1522,7 @@ WP<CShader> CHyprOpenGLImpl::renderToFBInternal(CRenderContext& ctx, SP<ITexture
  
          // if valid CM surface, use that as a source
          if (surface.valid() && surface->m_colorManagement.valid())
@@ -696,7 +694,7 @@ index 3f282f74bac..76a1e4efd26 100644
  
          if (data.cmBackToSRGB)
              return tex->m_imageDescription ? tex->m_imageDescription : WORK_BUFFER_IMAGE_DESCRIPTION;
-@@ -1564,11 +1568,25 @@ WP<CShader> CHyprOpenGLImpl::renderToFBInternal(CRenderContext& ctx, SP<ITexture
+@@ -1567,11 +1571,25 @@ WP<CShader> CHyprOpenGLImpl::renderToFBInternal(CRenderContext& ctx, SP<ITexture
          shaderFeatures |= SH_FEAT_DISCARD;
  
      const bool EXPLICIT_SCENE = ctx.sceneResources() && ctx.sceneResources()->bufferDescription().has_value();
@@ -723,7 +721,7 @@ index 3f282f74bac..76a1e4efd26 100644
      if (ctx.m_data.pMonitor->needsACopyFB())
          LOG(Log::TRACE, "CM: render to FB skip={} {} -> {}", skipCM, SOURCE_IMAGE_DESCRIPTION->value(), TARGET_IMAGE_DESCRIPTION->value());
  
-@@ -1580,26 +1598,16 @@ WP<CShader> CHyprOpenGLImpl::renderToFBInternal(CRenderContext& ctx, SP<ITexture
+@@ -1583,26 +1601,16 @@ WP<CShader> CHyprOpenGLImpl::renderToFBInternal(CRenderContext& ctx, SP<ITexture
          shaderFeatures |= SH_FEAT_ROUNDING;
  
      if (!skipCM) {
@@ -751,7 +749,7 @@ index 3f282f74bac..76a1e4efd26 100644
  
              if (!data.finalMonitorCM && settings.needsSDRmod)
                  shaderFeatures |= SH_FEAT_SDR_MOD;
-@@ -1612,7 +1620,7 @@ WP<CShader> CHyprOpenGLImpl::renderToFBInternal(CRenderContext& ctx, SP<ITexture
+@@ -1615,7 +1623,7 @@ WP<CShader> CHyprOpenGLImpl::renderToFBInternal(CRenderContext& ctx, SP<ITexture
          passCMUniforms(shader, SOURCE_IMAGE_DESCRIPTION, TARGET_IMAGE_DESCRIPTION, true, ctx.m_data.pMonitor->m_sdrMinLuminance, ctx.m_data.pMonitor->m_sdrMaxLuminance, settings);
  
          // negative mode tells the shader to skip the main tonemap and only tonemap the mirror
@@ -760,7 +758,7 @@ index 3f282f74bac..76a1e4efd26 100644
              shader->setUniformInt(SHADER_TONEMAP_MODE, -MIRROR_TONEMAP_MODE);
      } else {
          if (!shader)
-@@ -2085,11 +2093,8 @@ static SShaderVariant getDecoVariant(CRenderContext& ctx) {
+@@ -2088,11 +2096,8 @@ static SShaderVariant getDecoVariant(CRenderContext& ctx) {
      if (IS_ICC)
          features |= SH_FEAT_ICC;
      else {
@@ -773,27 +771,26 @@ index 3f282f74bac..76a1e4efd26 100644
          if (settings.needsSDRmod)
              features |= SH_FEAT_SDR_MOD;
      }
-@@ -2491,12 +2496,16 @@ bool CHyprOpenGLImpl::saveBufferForMirror(CRenderContext& ctx, const CBox& box)
-     const auto        DESCRIPTION = TEX->m_imageDescription;
-     const CScopeGuard restoreDescription([&] { TEX->m_imageDescription = DESCRIPTION; });
+@@ -2491,14 +2496,9 @@ bool CHyprOpenGLImpl::saveBufferForMirror(CRenderContext& ctx, const CBox& box)
+     auto              fb    = ctx.m_data.pMonitor->resources()->mirrorFB();
+     auto              guard = Render::renderer()->bindTempFB(ctx, fb);
  
+-    const auto        DESCRIPTION = TEX->m_imageDescription;
+-    const CScopeGuard restoreDescription([&] { TEX->m_imageDescription = DESCRIPTION; });
+-
 -    // SDR white isn't at the reference luminance in HDR work buffers. Map it to the copy's white and let anything brighter clip.
-+    // SDR white isn't at the reference luminance in HDR work buffers. Map it to the copy's white and tonemap anything brighter.
-     if (!ctx.m_data.pMonitor->resources()->m_mirrorTex && ctx.m_data.pMonitor->m_imageDescription->value().transferFunction == CM_TRANSFER_FUNCTION_ST2084_PQ) {
-         const auto SDR_WHITE    = sc<uint32_t>(std::max(1, ctx.m_data.pMonitor->m_sdrMaxLuminance));
+-    if (!ctx.m_data.pMonitor->resources()->m_mirrorTex && ctx.m_data.pMonitor->m_imageDescription->value().transferFunction == CM_TRANSFER_FUNCTION_ST2084_PQ) {
+-        const auto SDR_WHITE    = sc<uint32_t>(std::max(1, ctx.m_data.pMonitor->m_sdrMaxLuminance));
 -        TEX->m_imageDescription = DESCRIPTION->with({.min = DESCRIPTION->value().luminances.min, .max = SDR_WHITE, .reference = SDR_WHITE});
-+        TEX->m_imageDescription = DESCRIPTION->with({.min = DESCRIPTION->value().luminances.min, .max = DESCRIPTION->value().luminances.max, .reference = SDR_WHITE});
-     }
- 
+-    }
 +    const bool        OLD_CAPTURE_TONEMAP = ctx.m_captureTonemap;
 +    const CScopeGuard restoreCaptureTonemap([&] { ctx.m_captureTonemap = OLD_CAPTURE_TONEMAP; });
 +    ctx.m_captureTonemap = true;
-+
+ 
      LOG(Log::TRACE, "CM: saveBufferForMirror {} -> {}", TEX->m_imageDescription->value(), ctx.m_data.currentFB->imageDescription()->value());
  
-     blend(false);
 diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
-index 0c51d570cd5..0e7627d2d0d 100644
+index aed4bbb6f69..b4f10851bb4 100644
 --- a/src/render/Renderer.cpp
 +++ b/src/render/Renderer.cpp
 @@ -2173,8 +2173,8 @@ SCMSettings IHyprRenderer::getCMSettings(CRenderContext& ctx, const NColorManage
@@ -807,16 +804,25 @@ index 0c51d570cd5..0e7627d2d0d 100644
  
      if (shouldUseSurface && ctx.m_data.surface.valid() &&
          (imageDescription->value().transferFunction == CM_TRANSFER_FUNCTION_GAMMA22 || imageDescription->value().transferFunction == CM_TRANSFER_FUNCTION_SRGB)) {
-@@ -2210,21 +2210,32 @@ SCMSettings IHyprRenderer::getCMSettings(CRenderContext& ctx, const NColorManage
+@@ -2210,21 +2210,41 @@ SCMSettings IHyprRenderer::getCMSettings(CRenderContext& ctx, const NColorManage
      // in HDR, we need to map the sources reference white onto the target by scaling srcTFRange
      const bool SRC_IS_HDR = srcTF == NColorManagement::CM_TRANSFER_FUNCTION_ST2084_PQ || srcTF == NColorManagement::CM_TRANSFER_FUNCTION_HLG ||
          srcTF == NColorManagement::CM_TRANSFER_FUNCTION_EXT_LINEAR;
 -    // extended sRGB keeps its 80-nit encoding range, but carries a declared reference white like other HDR TFs
 -    const bool  SRC_HAS_DECLARED_REF = SRC_IS_HDR || srcTF == NColorManagement::CM_TRANSFER_FUNCTION_EXT_SRGB;
 -    const float SRC_REF            = SRC_HAS_DECLARED_REF ? sc<float>(std::max(1U, imageDescription->value().luminances.reference)) : imageDescription->value().getTFRefLuminance();
-+    const float SRC_REF            = SRC_IS_HDR ? sc<float>(std::max(1U, imageDescription->value().luminances.reference)) : imageDescription->value().getTFRefLuminance();
-     const float REF_SCALE          = needsSDRmod ? 1.F : sc<float>(targetImageDescription->value().luminances.reference) / SRC_REF;
+-    const float REF_SCALE          = needsSDRmod ? 1.F : sc<float>(targetImageDescription->value().luminances.reference) / SRC_REF;
 -    const float SRC_MAX            = SRC_IS_HDR ? maxLuminance : (srcTF == NColorManagement::CM_TRANSFER_FUNCTION_EXT_SRGB ? std::max(srcTFMax, maxLuminance) : srcTFMax);
++    const float SRC_REF = SRC_IS_HDR ? sc<float>(std::max(1U, imageDescription->value().luminances.reference)) : imageDescription->value().getTFRefLuminance();
++
++    // HDR -> SDR captures of an HDR output: map the output's SDR black and white to the capture's, like the mirror copy
++    const auto& MON_DESC   = ctx.m_data.pMonitor->m_imageDescription->value();
++    const auto  DST_TF     = targetImageDescription->value().transferFunction;
++    const bool  ANCHOR_SDR = ctx.m_captureTonemap && SRC_IS_HDR && MON_DESC.transferFunction == NColorManagement::CM_TRANSFER_FUNCTION_ST2084_PQ &&
++        (DST_TF == NColorManagement::CM_TRANSFER_FUNCTION_SRGB || DST_TF == NColorManagement::CM_TRANSFER_FUNCTION_GAMMA22);
++    const float SDR_WHITE          = sc<float>(std::max(1, sdrMaxLuminance));
++    const float DST_REF            = sc<float>(targetImageDescription->value().luminances.reference);
++    const float REF_SCALE          = needsSDRmod ? 1.F : ANCHOR_SDR ? sc<float>(std::max(1U, MON_DESC.luminances.reference)) / SRC_REF * DST_REF / SDR_WHITE : DST_REF / SRC_REF;
 +    const float SRC_MAX            = SRC_IS_HDR ? maxLuminance : srcTFMax;
      const float scaledMaxLuminance = SRC_MAX * REF_SCALE;
  
@@ -838,15 +844,17 @@ index 0c51d570cd5..0e7627d2d0d 100644
          .sourceTF        = srcTF,
          .targetTF        = targetImageDescription->value().transferFunction,
 -        .srcTFRange      = {.min = srcTFMin * REF_SCALE, .max = srcTFMax * REF_SCALE},
+-        .dstTFRange      = {.min = targetImageDescription->value().getTFMinLuminance(needsSDRmod ? sdrMinLuminance : -1),
 +        .mirrorTF        = MIRROR_TEX && MIRROR_TEX->m_imageDescription ? MIRROR_TEX->m_imageDescription->value().transferFunction : NColorManagement::CM_TRANSFER_FUNCTION_SRGB,
 +        .srcTFRange      = {.min = SRC_MIN, .max = SRC_MAX_NITS},
-         .dstTFRange      = {.min = targetImageDescription->value().getTFMinLuminance(needsSDRmod ? sdrMinLuminance : -1),
++        .dstTFRange      = {.min = ANCHOR_SDR ? std::max(0.F, sdrMinLuminance) * DST_REF / SDR_WHITE :
++                                                targetImageDescription->value().getTFMinLuminance(needsSDRmod ? sdrMinLuminance : -1),
                              .max = targetImageDescription->value().getTFMaxLuminance(needsSDRmod ? sdrMaxLuminance : -1)},
 +        .bt1886Black     = IS_BT1886 ? std::pow(srcTFMin / srcTFMax, 1.F / 2.4F) : 0.F,
          .dstRefLuminance = targetImageDescription->value().luminances.reference,
          .convertMatrix   = matrix.mat(),
  
-@@ -2744,14 +2755,18 @@ void IHyprRenderer::handleFullscreenSettings(PHLMONITOR pMonitor) {
+@@ -2744,14 +2764,18 @@ void IHyprRenderer::handleFullscreenSettings(PHLMONITOR pMonitor) {
      if (*PCT)
          pMonitor->m_output->state->setContentType(NContentType::toDRM(FULLSCREEN_WINDOW ? FULLSCREEN_WINDOW->getContentType() : CONTENT_TYPE_NONE));
  
@@ -868,7 +876,7 @@ index 0c51d570cd5..0e7627d2d0d 100644
                  LOG(Log::INFO, "[CM] Updating fullscreen CTM");
                  pMonitor->m_noShaderCTM = true;
                  pMonitor->m_ctmUpdated  = false;
-@@ -2808,6 +2823,7 @@ void IHyprRenderer::handleFullscreenSettings(PHLMONITOR pMonitor) {
+@@ -2808,6 +2832,7 @@ void IHyprRenderer::handleFullscreenSettings(PHLMONITOR pMonitor) {
      }
  
      pMonitor->m_previousFSWindow = FULLSCREEN_WINDOW;
@@ -948,7 +956,7 @@ index d916b61edff..1c674afb817 100644
          SH_FEAT_EXTERNAL          = (1 << 15), // samplerExternalOES texture sampling; condition: TEXTURE_EXTERNAL
  
 diff --git a/src/render/shaders/glsl/cm_helpers.glsl b/src/render/shaders/glsl/cm_helpers.glsl
-index e70673b6edb..ea1d3996740 100644
+index e70673b6edb..c812b4c135a 100644
 --- a/src/render/shaders/glsl/cm_helpers.glsl
 +++ b/src/render/shaders/glsl/cm_helpers.glsl
 @@ -8,10 +8,17 @@
@@ -964,7 +972,7 @@ index e70673b6edb..ea1d3996740 100644
 +uniform float mirrorSdrBlack;
  #endif
  
-+uniform float bt1886Black; // (LB / LW)^(1 / 2.4)
++uniform float bt1886Black;
 +
  #if USE_SDR_MOD
  vec4 saturate(vec4 color, mat3 primaries, float saturation) {
@@ -1060,7 +1068,7 @@ index e70673b6edb..ea1d3996740 100644
      else {
  #if USE_TONEMAP
 -        // HDR -> SDR: map the output's SDR white to our SDR white and clip the rest, like saveBufferForMirror
-+        // HDR -> SDR: map the output's SDR black and white to ours and tonemap the rest, like saveBufferForMirror
++        // HDR -> SDR: map the output's SDR black and white to ours and tonemap the rest, like getCMSettings does for other captures
          mirrorColor.rgb *= SDR_MAX_LUMINANCE / mirrorSdrWhite;
 -        mirrorColor = tonemap(mirrorColor, dstxyz, maxLuminance * SDR_MAX_LUMINANCE / mirrorSdrWhite, SDR_MAX_LUMINANCE, SDR_MAX_LUMINANCE, 2);
 -        mirrorColor = fromLinearNit(mirrorColor, CM_TRANSFER_FUNCTION_SRGB, vec2(srcTFRange.x * SDR_MAX_LUMINANCE / mirrorSdrWhite, SDR_MAX_LUMINANCE));
