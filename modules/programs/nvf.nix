@@ -19,7 +19,7 @@ in
       MANPAGER = "nvim -n --cmd 'set laststatus=0 nonumber noruler noshowcmd' +Man!";
     };
     xdg.mime.defaultApplications = {
-      "text/*" = "nvim.desktop";
+      "text/*" = "org.neovim.nvim.desktop";
     };
     programs.nvf = {
       enable = true;
