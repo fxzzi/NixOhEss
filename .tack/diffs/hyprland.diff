@@ -465,7 +465,7 @@ diff --git a/src/input/InputManager.cpp b/src/input/InputManager.cpp
 diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 --- a/src/output/Monitor.cpp
 +++ b/src/output/Monitor.cpp
-@@ -2053,6 +2053,7 @@
+@@ -2050,6 +2050,7 @@
          PSURFACE->presentFeedback(Time::steadyNow(), m_self.lock());
          PROTO::presentation->tagQueued(m_self.lock(), 0, m_tearingState.activelyTearing, m_vrrActive);
  
@@ -473,7 +473,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
          if (m_scanoutNeedsCursorUpdate) {
              if (!m_output->test()) {
                  LOG(Log::TRACE, "attemptDirectScanout: failed basic test on cursor update");
-@@ -2072,9 +2073,9 @@
+@@ -2069,9 +2070,9 @@
          if (PSURFACE->m_fifo && !m_tearingState.activelyTearing && *PSAMEFIFO)
              PSURFACE->m_stateQueue.unlockFirst(LOCK_REASON_FIFO);
  
@@ -485,7 +485,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  
          return true;
      }
-@@ -2419,7 +2420,7 @@
+@@ -2416,7 +2417,7 @@
          return {};
  
      const auto SURF = ROOT_SURF->findWithCM();
@@ -494,7 +494,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  }
  
  // the HDR description auto HDR would switch to, offered to the fullscreen surface so it can trigger the switch
-@@ -2539,12 +2540,19 @@
+@@ -2536,12 +2537,19 @@
  
      LOG(Log::TRACE, "CM: can no shder compares src={} to output={}", SRC_DESC_VALUE, m_imageDescription->value());
  
@@ -631,7 +631,7 @@ diff --git a/src/pointer/PointerManager.cpp b/src/pointer/PointerManager.cpp
 diff --git a/src/pointer/PointerManager.hpp b/src/pointer/PointerManager.hpp
 --- a/src/pointer/PointerManager.hpp
 +++ b/src/pointer/PointerManager.hpp
-@@ -109,6 +109,8 @@
+@@ -114,6 +114,8 @@
              CHyprSignalListener           commitSurface;
          };
  
@@ -915,7 +915,7 @@ diff --git a/src/render/Context.hpp b/src/render/Context.hpp
 diff --git a/src/render/OpenGL.cpp b/src/render/OpenGL.cpp
 --- a/src/render/OpenGL.cpp
 +++ b/src/render/OpenGL.cpp
-@@ -1350,8 +1350,11 @@
+@@ -1353,8 +1353,11 @@
                                       const SCMSettings& settings) {
      shader->setUniformFloat2(SHADER_SRC_TF_RANGE, settings.srcTFRange.min, settings.srcTFRange.max);
      shader->setUniformFloat2(SHADER_DST_TF_RANGE, settings.dstTFRange.min, settings.dstTFRange.max);
@@ -927,7 +927,7 @@ diff --git a/src/render/OpenGL.cpp b/src/render/OpenGL.cpp
      shader->setUniformFloat(SHADER_MAX_LUMINANCE, settings.maxLuminance);
      shader->setUniformFloat(SHADER_DST_MAX_LUMINANCE, settings.dstMaxLuminance);
      shader->setUniformInt(SHADER_TONEMAP_MODE, settings.tonemapMode);
-@@ -1359,8 +1362,9 @@
+@@ -1362,8 +1365,9 @@
      shader->setUniformFloat(SHADER_SDR_BRIGHTNESS, settings.sdrBrightnessMultiplier);
  
      if (!targetImageDescription->value().icc.present) {
@@ -939,7 +939,7 @@ diff --git a/src/render/OpenGL.cpp b/src/render/OpenGL.cpp
              const auto& mat = settings.convertMatrix;
              // clang-format off
              const std::array<GLfloat, 9> glConvertMatrix = {
-@@ -1369,9 +1373,9 @@
+@@ -1372,9 +1376,9 @@
                  mat[0][2], mat[1][2], mat[2][2], //
              };
              // clang-format on
@@ -951,7 +951,7 @@ diff --git a/src/render/OpenGL.cpp b/src/render/OpenGL.cpp
  
          const auto mat = settings.dstPrimaries2XYZ;
          // clang-format off
-@@ -1515,7 +1519,7 @@
+@@ -1518,7 +1522,7 @@
  
          // if valid CM surface, use that as a source
          if (surface.valid() && surface->m_colorManagement.valid())
@@ -960,7 +960,7 @@ diff --git a/src/render/OpenGL.cpp b/src/render/OpenGL.cpp
  
          if (data.cmBackToSRGB)
              return tex->m_imageDescription ? tex->m_imageDescription : WORK_BUFFER_IMAGE_DESCRIPTION;
-@@ -1564,11 +1568,25 @@
+@@ -1567,11 +1571,25 @@
          shaderFeatures |= SH_FEAT_DISCARD;
  
      const bool EXPLICIT_SCENE = ctx.sceneResources() && ctx.sceneResources()->bufferDescription().has_value();
@@ -987,7 +987,7 @@ diff --git a/src/render/OpenGL.cpp b/src/render/OpenGL.cpp
      if (ctx.m_data.pMonitor->needsACopyFB())
          LOG(Log::TRACE, "CM: render to FB skip={} {} -> {}", skipCM, SOURCE_IMAGE_DESCRIPTION->value(), TARGET_IMAGE_DESCRIPTION->value());
  
-@@ -1580,15 +1598,8 @@
+@@ -1583,15 +1601,8 @@
          shaderFeatures |= SH_FEAT_ROUNDING;
  
      if (!skipCM) {
@@ -1003,7 +1003,7 @@ diff --git a/src/render/OpenGL.cpp b/src/render/OpenGL.cpp
          // tonemap = off only applies to the main target, the mirror always needs the tonemap shader to clip
          const int MIRROR_TONEMAP_MODE = settings.tonemapMode == 0 ? 1 : settings.tonemapMode;
  
-@@ -1595,11 +1606,8 @@
+@@ -1598,11 +1609,8 @@
          if (TARGET_IMAGE_DESCRIPTION->value().icc.present)
              shaderFeatures |= SH_FEAT_ICC;
          else {
@@ -1016,7 +1016,7 @@ diff --git a/src/render/OpenGL.cpp b/src/render/OpenGL.cpp
  
              if (!data.finalMonitorCM && settings.needsSDRmod)
                  shaderFeatures |= SH_FEAT_SDR_MOD;
-@@ -1612,7 +1620,7 @@
+@@ -1615,7 +1623,7 @@
          passCMUniforms(shader, SOURCE_IMAGE_DESCRIPTION, TARGET_IMAGE_DESCRIPTION, true, ctx.m_data.pMonitor->m_sdrMinLuminance, ctx.m_data.pMonitor->m_sdrMaxLuminance, settings);
  
          // negative mode tells the shader to skip the main tonemap and only tonemap the mirror
@@ -1025,7 +1025,7 @@ diff --git a/src/render/OpenGL.cpp b/src/render/OpenGL.cpp
              shader->setUniformInt(SHADER_TONEMAP_MODE, -MIRROR_TONEMAP_MODE);
      } else {
          if (!shader)
-@@ -2085,11 +2093,8 @@
+@@ -2088,11 +2096,8 @@
      if (IS_ICC)
          features |= SH_FEAT_ICC;
      else {
@@ -1038,7 +1038,7 @@ diff --git a/src/render/OpenGL.cpp b/src/render/OpenGL.cpp
          if (settings.needsSDRmod)
              features |= SH_FEAT_SDR_MOD;
      }
-@@ -2491,12 +2496,16 @@
+@@ -2494,12 +2499,16 @@
      const auto        DESCRIPTION = TEX->m_imageDescription;
      const CScopeGuard restoreDescription([&] { TEX->m_imageDescription = DESCRIPTION; });
  
@@ -1495,7 +1495,7 @@ diff --git a/src/screenshare/ScreenshareFrame.cpp b/src/screenshare/ScreenshareF
 diff --git a/src/screenshare/ScreenshareManager.cpp b/src/screenshare/ScreenshareManager.cpp
 --- a/src/screenshare/ScreenshareManager.cpp
 +++ b/src/screenshare/ScreenshareManager.cpp
-@@ -24,18 +24,11 @@
+@@ -20,18 +20,11 @@
      ;
  }
  
@@ -1517,7 +1517,7 @@ diff --git a/src/screenshare/ScreenshareManager.cpp b/src/screenshare/Screenshar
  
      std::ranges::for_each(m_pendingFrames, [&](WP<CScreenshareFrame>& frame) {
          if (frame.expired() || !frame->m_shared || frame->done())
-@@ -44,6 +37,9 @@
+@@ -40,6 +33,9 @@
          if (frame->m_session->monitor() != monitor)
              return;
  
@@ -1530,7 +1530,7 @@ diff --git a/src/screenshare/ScreenshareManager.cpp b/src/screenshare/Screenshar
 diff --git a/src/screenshare/ScreenshareManager.hpp b/src/screenshare/ScreenshareManager.hpp
 --- a/src/screenshare/ScreenshareManager.hpp
 +++ b/src/screenshare/ScreenshareManager.hpp
-@@ -242,7 +242,7 @@
+@@ -253,7 +253,7 @@
  
          UP<CCursorshareSession> newCursorSession(wl_client* client, WP<CWLPointerResource> pointer);
  
