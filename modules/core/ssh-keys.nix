@@ -14,11 +14,11 @@ let
   ];
 in
 mkIf (username == "faaris") {
-  age.secrets = listToAttrs (
+  hush.secrets = listToAttrs (
     map (key: {
       name = "ssh-${key}";
       value = {
-        file = ../../secrets/ssh/${key}.age;
+        file = "${../../secrets/ssh/${key}.age}";
         path = "${directory}/.ssh/${key}";
         # ssh refuses private keys readable by anyone else
         owner = username;

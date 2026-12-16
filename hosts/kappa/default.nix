@@ -41,6 +41,7 @@
       pkgs.azzipkgs.flac2opus
     ];
   };
+
   hardware.display = {
     edid = {
       enable = true;
@@ -73,8 +74,8 @@
   };
 
   # icc files used in Hyprland
-  age.secrets.m27q = {
-    file = ../../secrets/mub-M27Q_v1.icm.age;
+  hush.secrets.m27q = {
+    file = "${../../secrets/mub-M27Q_v1.icm.age}";
     mode = "744";
   };
 

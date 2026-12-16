@@ -28,6 +28,8 @@
         }
       );
 
+      hush.manifest = builtins.toJSON (import ./secrets/manifest.nix);
+
       formatter = forAllSystems (system: (pkgsFor system).callPackage ./fmt.nix { });
     };
 }

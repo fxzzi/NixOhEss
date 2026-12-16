@@ -7,7 +7,7 @@ let
 in
 {
   config = {
-    age.secrets.publicip.file = ../../secrets/publicip.age;
+    hush.secrets.publicip.file = "${../../secrets/publicip.age}";
     networking.firewall = {
       allowedTCPPorts = [ port ];
       allowedUDPPorts = [ port ];
@@ -51,8 +51,9 @@ in
         writeQueueSize = 2048;
       };
     };
-    # pass the public ip to mediamtx via env var
-    # secret should be in the form MTX_WEBRTCADDITIONALHOSTS=publicip1,publicip2,...
-    systemd.services.mediamtx.serviceConfig.EnvironmentFile = "${config.age.secrets.publicip.path}";
+    hush.templates."mediamtx.env".content = ''
+      MTX_WEBRTCADDITIONALHOSTS=${config.hush.secrets.publicip}
+    '';
+    systemd.services.mediamtx.serviceConfig.EnvironmentFile = config.hush.templates."mediamtx.env".path;
   };
 }
