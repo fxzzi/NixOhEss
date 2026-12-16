@@ -86,7 +86,7 @@ diff --git a/hyprtester/src/tests/main/layer.cpp b/hyprtester/src/tests/main/lay
 diff --git a/src/config/shared/actions/ConfigActions.cpp b/src/config/shared/actions/ConfigActions.cpp
 --- a/src/config/shared/actions/ConfigActions.cpp
 +++ b/src/config/shared/actions/ConfigActions.cpp
-@@ -1126,10 +1126,8 @@
+@@ -1128,10 +1128,8 @@
          Pointer::pointerController()->warpTo(middle);
      }
  
@@ -503,16 +503,6 @@ diff --git a/src/input/InputManager.cpp b/src/input/InputManager.cpp
      m_emptyFocusCursorSet = false;
  
      auto surface = SURF;
-@@ -935,7 +940,8 @@
- 
-                 if (*PSWALLOWFOCUSCLICK && Desktop::focusState()->window() == w)
-                     m_swallowedFocusButtons.emplace_back(e.button, mouse);
--            }
-+            } else if (!w && Desktop::focusState()->window() && Desktop::focusState()->window()->m_monitor != State::monitorState()->query().vec(mouseCoords).run())
-+                Desktop::focusState()->rawWindowFocus(nullptr, Desktop::FOCUS_REASON_CLICK);
- 
-             // if clicked on a floating window make it top
-             if (!Seat::mgr()->m_state.pointerFocus)
 diff --git a/src/ipc/s1/Commands.cpp b/src/ipc/s1/Commands.cpp
 --- a/src/ipc/s1/Commands.cpp
 +++ b/src/ipc/s1/Commands.cpp

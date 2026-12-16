@@ -24,7 +24,6 @@ in
           value = {
             globalSection = {
               save-position-on-quit = "yes";
-              target-colorspace-hint-mode = "source";
               # dim subs in hdr
               image-subs-hdr-peak = 5000;
               hwdec = "auto";
@@ -42,6 +41,13 @@ in
             };
 
             sections = {
+              # target mode follows hyprland's SDR description and never triggers
+              # auto HDR, so pass HDR through and let hyprland tonemap
+              hdr = {
+                profile-cond = ''get("video-params/gamma") == "pq" or get("video-params/gamma") == "hlg"'';
+                profile-restore = "copy";
+                target-colorspace-hint-mode = "source";
+              };
               downmix-multichannel = {
                 profile-cond = ''get("audio-params/channel-count", 0) > 2'';
                 profile-restore = "copy";

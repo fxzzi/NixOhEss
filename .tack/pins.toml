@@ -25,6 +25,8 @@ patches = [
   "https://github.com/NixOS/nixpkgs/pull/602591",
   # proton-ge-bin: GE-Proton11-17 -> GE-Proton11-19
   "https://github.com/NixOS/nixpkgs/pull/603098",
+  # proton-cachyos-bin: 11.0-20261015 -> 11.0-20261204
+  "https://github.com/NixOS/nixpkgs/pull/603433",
 ]
 [inputs.systems]
 url = "github:nix-systems/x86_64-linux"
@@ -71,8 +73,6 @@ patches = [
   "https://github.com/hyprwm/Hyprland/pull/17151",
   # screenshare: ds capture fixes
   "https://github.com/hyprwm/Hyprland/pull/17252",
-  # input: clear focus when clicking an empty monitor
-  "https://github.com/hyprwm/Hyprland/pull/17260",
 ]
 
 [inputs.niqspkgs]

@@ -2,6 +2,7 @@
   config,
   lib,
   inputs,
+  pkgs,
   ...
 }:
 let
@@ -37,6 +38,11 @@ in
             # the ClankerPatches™
             # <https://github.com/gulafaran/open-gpu-kernel-modules/tree/patches>
             inputs.clankerpatches
+            # nvkms: add an option to use the lowest LFC multiplier
+            (pkgs.fetchpatch {
+              url = "https://github.com/gulafaran/open-gpu-kernel-modules/pull/8.patch";
+              hash = "sha256-Bod3w6HJvKE1euc2r/7WXFiptcXtjwIQPYre93uc6h4";
+            })
           ];
         };
         moduleParams = {
@@ -49,7 +55,12 @@ in
           };
           # by default, when VRR is active, memclk will be maxed out. This isn't great for
           # power consumption on idle. disable that behaviour and let memclk downclock.
-          nvidia-modeset.disable_vrr_memclk_switch = 1;
+          nvidia-modeset = {
+            disable_vrr_memclk_switch = 1;
+            # use lowest multiplier for VRR
+            # stay at 1x until the frame rate fals below the VRR minimum
+            vrr_lfc_lowest_multiplier = 1;
+          };
         };
       };
     };
