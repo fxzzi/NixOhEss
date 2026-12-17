@@ -5,7 +5,12 @@
   ...
 }:
 let
-  inherit (lib) mkEnableOption mkIf generators;
+  inherit (lib)
+    mkEnableOption
+    mkIf
+    generators
+    concatStringsSep
+    ;
 in
 {
   options.cfg.programs.mpv.enable = mkEnableOption "mpv";
@@ -27,8 +32,9 @@ in
               # dim subs in hdr
               image-subs-hdr-peak = 5000;
               hwdec = "auto";
-              video-sync = "display-resample";
+              video-sync = "audio";
               volume-max = 150;
+
               keep-open = "always";
               reset-on-next-file = "pause";
               fs = "yes";
@@ -51,7 +57,14 @@ in
               downmix-multichannel = {
                 profile-cond = ''get("audio-params/channel-count", 0) > 2'';
                 profile-restore = "copy";
-                af = ''pan="stereo|FL=0.707*FC+0.3*FL+0.1*SL+0.1*LFE|FR=0.707*FC+0.3*FR+0.1*SR+0.1*LFE"'';
+                # apply the mastering DRC embedded in (E-)AC-3
+                ad-lavc-ac3drc = 1;
+                # `<` renormalises gains to avoid clipping; channels missing from the layout are ignored
+                af = concatStringsSep "," [
+                  "lavfi=[pan=stereo|FL<0.6*FC+0.35*FL+0.35*SL+0.35*BL+0.1*LFE|FR<0.6*FC+0.35*FR+0.35*SR+0.35*BR+0.1*LFE]"
+                  "lavfi=[acompressor=threshold=-24dB:ratio=3:attack=10:release=250:makeup=4dB]"
+                  "lavfi=[alimiter=limit=0.95:level=disabled]"
+                ];
               };
             };
           };

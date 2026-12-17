@@ -41,7 +41,7 @@ in
             # nvkms: add an option to use the lowest LFC multiplier
             (pkgs.fetchpatch {
               url = "https://github.com/gulafaran/open-gpu-kernel-modules/pull/8.patch";
-              hash = "sha256-Bod3w6HJvKE1euc2r/7WXFiptcXtjwIQPYre93uc6h4";
+              hash = "sha256-h7W3Ug5thLG7HtUfwEFqafrfbLQjv4hTtjDatZHlII8=";
             })
           ];
         };
