@@ -38,11 +38,6 @@ in
             # the ClankerPatches™
             # <https://github.com/gulafaran/open-gpu-kernel-modules/tree/patches>
             inputs.clankerpatches
-            # nvkms: add an option to use the lowest LFC multiplier
-            (pkgs.fetchpatch {
-              url = "https://github.com/gulafaran/open-gpu-kernel-modules/pull/8.patch";
-              hash = "sha256-h7W3Ug5thLG7HtUfwEFqafrfbLQjv4hTtjDatZHlII8=";
-            })
           ];
         };
         moduleParams = {
@@ -58,7 +53,7 @@ in
           nvidia-modeset = {
             disable_vrr_memclk_switch = 1;
             # use lowest multiplier for VRR
-            # stay at 1x until the frame rate fals below the VRR minimum
+            # stay at 1x until the frame rate falls below the VRR minimum
             vrr_lfc_lowest_multiplier = 1;
           };
         };

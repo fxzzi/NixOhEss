@@ -112,47 +112,6 @@ diff --git a/src/config/values/ConfigValues.cpp b/src/config/values/ConfigValues
  
          /*
  		 * input_capture:
-diff --git a/src/helpers/Format.cpp b/src/helpers/Format.cpp
---- a/src/helpers/Format.cpp
-+++ b/src/helpers/Format.cpp
-@@ -173,6 +173,26 @@
-     return name;
- }
- 
-+std::string NFormatUtils::drmFormatToString(DRMFormat drm) {
-+    switch (drm) {
-+        case DRM_FORMAT_XRGB8888: return "XRGB8888";
-+        case DRM_FORMAT_XBGR8888: return "XBGR8888";
-+        case DRM_FORMAT_ARGB8888: return "ARGB8888";
-+        case DRM_FORMAT_ABGR8888: return "ABGR8888";
-+        case DRM_FORMAT_XRGB2101010: return "XRGB2101010";
-+        case DRM_FORMAT_XBGR2101010: return "XBGR2101010";
-+        case DRM_FORMAT_ARGB2101010: return "ARGB2101010";
-+        case DRM_FORMAT_ABGR2101010: return "ABGR2101010";
-+        case DRM_FORMAT_XBGR16161616F: return "XBGR16161616F";
-+        case DRM_FORMAT_ABGR16161616F: return "ABGR16161616F";
-+        case DRM_FORMAT_INVALID: return "Invalid";
-+        default: break;
-+    }
-+
-+    // libdrm only knows fourcc codes
-+    return drmFormatName(drm);
-+}
-+
- std::string NFormatUtils::drmModifierName(uint64_t mod) {
-     auto n = drmGetFormatModifierName(mod);
- 
-diff --git a/src/helpers/Format.hpp b/src/helpers/Format.hpp
---- a/src/helpers/Format.hpp
-+++ b/src/helpers/Format.hpp
-@@ -19,6 +19,7 @@
-     bool        isFormatOpaque(DRMFormat drmFormat);
-     bool        isShmBufferLayoutValid(DRMFormat drmFormat, const Vector2D& size, int32_t stride, int32_t offset, size_t poolSize);
-     std::string drmFormatName(DRMFormat drm);
-+    std::string drmFormatToString(DRMFormat drm);
-     std::string drmModifierName(uint64_t mod);
-     DRMFormat   alphaFormat(DRMFormat prevFormat);
- };
 diff --git a/src/helpers/cm/ColorManagement.cpp b/src/helpers/cm/ColorManagement.cpp
 --- a/src/helpers/cm/ColorManagement.cpp
 +++ b/src/helpers/cm/ColorManagement.cpp
@@ -503,105 +462,10 @@ diff --git a/src/input/InputManager.cpp b/src/input/InputManager.cpp
      m_emptyFocusCursorSet = false;
  
      auto surface = SURF;
-diff --git a/src/ipc/s1/Commands.cpp b/src/ipc/s1/Commands.cpp
---- a/src/ipc/s1/Commands.cpp
-+++ b/src/ipc/s1/Commands.cpp
-@@ -53,6 +53,7 @@
- #include "../../hotkeys/Manager.hpp"
- #include "../../debug/log/RollingLogFollow.hpp"
- #include "../../config/ConfigManager.hpp"
-+#include "../../helpers/Format.hpp"
- #include "../../helpers/MiscFunctions.hpp"
- #include "../../keybinds/Manager.hpp"
- #include "../../helpers/SystemInfo.hpp"
-@@ -100,18 +101,6 @@
-         str.pop_back();
- }
- 
--static std::string formatToString(uint32_t drmFormat) {
--    switch (drmFormat) {
--        case DRM_FORMAT_XRGB2101010: return "XRGB2101010";
--        case DRM_FORMAT_XBGR2101010: return "XBGR2101010";
--        case DRM_FORMAT_XRGB8888: return "XRGB8888";
--        case DRM_FORMAT_XBGR8888: return "XBGR8888";
--        default: break;
--    }
--
--    return "Invalid";
--}
--
- static std::string availableModesForOutput(PHLMONITOR pMonitor, eHyprCtlOutputFormat format) {
-     std::string result;
- 
-@@ -337,7 +326,7 @@
-             rc<uint64_t>(m->m_lastScanout.get()),
-             getDSBlockedReason(m, format),
-             tf(!m->m_enabled),
--            formatToString(m->m_output->state->state().drmFormat),
-+            NFormatUtils::drmFormatToString(m->m_output->state->state().drmFormat),
-             m->m_mirrorOf ? std::format("{}", m->m_mirrorOf->m_id) : "none",
-             availableModesForOutput(m, format), (NCMType::toString(m->m_cmType)), (m->m_sdrBrightness), (m->m_sdrSaturation), (m->m_sdrMinLuminance), (m->m_sdrMaxLuminance),
-             tf(!m->shouldUseSoftwareCursors()),
-@@ -387,7 +376,7 @@
-             rc<uint64_t>(m->m_lastScanout.get()),
-             getDSBlockedReason(m, format),
-             !m->m_enabled,
--            formatToString(m->m_output->state->state().drmFormat),
-+            NFormatUtils::drmFormatToString(m->m_output->state->state().drmFormat),
-             m->m_mirrorOf ? std::format("{}", m->m_mirrorOf->m_id) : "none",
-             availableModesForOutput(m, format), (NCMType::toString(m->m_cmType)), (m->m_sdrBrightness), (m->m_sdrSaturation), (m->m_sdrMinLuminance), (m->m_sdrMaxLuminance),
-             (!m->shouldUseSoftwareCursors()),
 diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 --- a/src/output/Monitor.cpp
 +++ b/src/output/Monitor.cpp
-@@ -80,16 +80,6 @@
- using namespace Render::GL;
- using namespace Monitor;
- 
--constexpr const char* drmFormatToString(uint32_t drmFormat) {
--    switch (drmFormat) {
--        case DRM_FORMAT_XRGB2101010: return "DRM_FORMAT_XRGB2101010";
--        case DRM_FORMAT_XBGR2101010: return "DRM_FORMAT_XBGR2101010";
--        case DRM_FORMAT_XRGB8888: return "DRM_FORMAT_XRGB8888";
--        case DRM_FORMAT_XBGR8888: return "DRM_FORMAT_XBGR8888";
--        default: return "Invalid";
--    }
--}
--
- CMonitor::CMonitor(SP<Aquamarine::IOutput> output_) : m_name(output_->name), m_state(this), m_output(output_), m_imageDescription(getDefaultImageDescription()) {
-     Animation::mgr()->createAnimation(0.f, m_specialFade, Config::animationTree()->getAnimationPropertyConfig("specialWorkspaceIn"), AVARDAMAGE_NONE);
-     m_specialFade->setUpdateCallback([this](auto) { Render::renderer()->damageMonitor(m_self.lock()); });
-@@ -2050,6 +2040,7 @@
-         PSURFACE->presentFeedback(Time::steadyNow(), m_self.lock());
-         PROTO::presentation->tagQueued(m_self.lock(), 0, m_tearingState.activelyTearing, m_vrrActive);
- 
-+        const bool CURSORUPDATED = m_scanoutNeedsCursorUpdate;
-         if (m_scanoutNeedsCursorUpdate) {
-             if (!m_output->test()) {
-                 LOG(Log::TRACE, "attemptDirectScanout: failed basic test on cursor update");
-@@ -2069,9 +2060,9 @@
-         if (PSURFACE->m_fifo && !m_tearingState.activelyTearing && *PSAMEFIFO)
-             PSURFACE->m_stateQueue.unlockFirst(LOCK_REASON_FIFO);
- 
--        // nothing gets committed here, so pending captures would otherwise wait for the next client buffer
-+        // unchanged buffer, only serve captures if the cursor moved or it's their first frame
-         if (Screenshare::mgr())
--            Screenshare::mgr()->onOutputCommit(m_self.lock(), false);
-+            Screenshare::mgr()->onOutputCommit(m_self.lock(), false, CURSORUPDATED);
- 
-         return true;
-     }
-@@ -2079,7 +2070,8 @@
-     const auto params = PSURFACE->m_current.buffer->dmabuf();
- 
-     LOG(Log::TRACE, "attemptDirectScanout: surface {:x} passed, will attempt, buffer {} fmt: {} -> {} (mod {})", rc<uintptr_t>(PSURFACE.get()),
--        rc<uintptr_t>(PSURFACE->m_current.buffer.m_buffer.get()), m_drmFormat, params.format, params.modifier);
-+        rc<uintptr_t>(PSURFACE->m_current.buffer.m_buffer.get()), NFormatUtils::drmFormatToString(m_drmFormat), NFormatUtils::drmFormatToString(params.format),
-+        NFormatUtils::drmModifierName(params.modifier));
- 
-     // FIXME: make sure the buffer actually follows the available scanout dmabuf formats
-     // and comes from the appropriate device. This may implode on multi-gpu!!
-@@ -2416,7 +2408,7 @@
+@@ -2408,7 +2408,7 @@
          return {};
  
      const auto SURF = ROOT_SURF->findWithCM();
@@ -610,17 +474,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  }
  
  // the HDR description auto HDR would switch to, offered to the fullscreen surface so it can trigger the switch
-@@ -2488,7 +2480,8 @@
- uint32_t CMonitor::getPreferredReadFormat() {
-     static const auto PFORCE8BIT = CConfigValue<Config::BOOL>("misc:screencopy_force_8b");
- 
--    auto              monFmt = m_output->state->state().drmFormat;
-+    // captures are rendered, not copied from the scanned out client buffer, so read in the monitor's own format
-+    auto monFmt = m_directScanoutIsActive && m_prevDrmFormat != DRM_FORMAT_INVALID ? m_prevDrmFormat : m_output->state->state().drmFormat;
- 
-     if (*PFORCE8BIT)
-         if (monFmt == DRM_FORMAT_BGRA1010102 || monFmt == DRM_FORMAT_ARGB2101010 || monFmt == DRM_FORMAT_XRGB2101010 || monFmt == DRM_FORMAT_BGRX1010102 ||
-@@ -2536,12 +2529,18 @@
+@@ -2529,12 +2529,18 @@
  
      LOG(Log::TRACE, "CM: can no shder compares src={} to output={}", SRC_DESC_VALUE, m_imageDescription->value());
  
@@ -641,15 +495,6 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
          && (!inHDR() || SRC_DESC_VALUE.luminances == DST_DESC->value().luminances)
          // not used by shaders atm
          // && SRC_DESC_VALUE.masteringLuminances == m_imageDescription->value().masteringLuminances && SRC_DESC_VALUE.maxCLL == m_imageDescription->value().maxCLL && SRC_DESC_VALUE.maxFALL == m_imageDescription->value().maxFALL
-@@ -2805,7 +2804,7 @@
-         m_prevDrmFormat = m_drmFormat;
-         m_drmFormat     = fmt;
- 
--        const auto fmtName = drmFormatToString(fmt);
-+        const auto fmtName = NFormatUtils::drmFormatToString(fmt);
-         if (!m_state.test()) {
-             LOG(Log::ERR, "output {} failed basic test on format {}", m_name, fmtName);
-         } else {
 diff --git a/src/output/Monitor.hpp b/src/output/Monitor.hpp
 --- a/src/output/Monitor.hpp
 +++ b/src/output/Monitor.hpp
@@ -1635,71 +1480,6 @@ diff --git a/src/screenshare/ScreenshareFrame.cpp b/src/screenshare/ScreenshareF
      switch (m_session->m_type) {
          case SHARE_REGION: // TODO: could this be better? this is how screencopy works
          case SHARE_MONITOR: renderMonitor(ctx); break;
-diff --git a/src/screenshare/ScreenshareManager.cpp b/src/screenshare/ScreenshareManager.cpp
---- a/src/screenshare/ScreenshareManager.cpp
-+++ b/src/screenshare/ScreenshareManager.cpp
-@@ -20,18 +20,11 @@
-     ;
- }
- 
--void CScreenshareManager::onOutputCommit(PHLMONITOR monitor, bool copyFBPrepared) {
-+void CScreenshareManager::onOutputCommit(PHLMONITOR monitor, bool copyFBPrepared, bool newContent) {
-     std::erase_if(m_sessions, [&](const WP<CScreenshareSession>& session) { return session.expired(); });
- 
--    // if no pending frames, and no sessions are sharing, then unblock ds
--    if (m_pendingFrames.empty()) {
--        for (const auto& session : m_sessions) {
--            if (!session->m_stopped && session->m_sharing)
--                return;
--        }
--
--        return; // nothing to share
--    }
-+    if (m_pendingFrames.empty())
-+        return;
- 
-     std::ranges::for_each(m_pendingFrames, [&](WP<CScreenshareFrame>& frame) {
-         if (frame.expired() || !frame->m_shared || frame->done())
-@@ -40,6 +33,9 @@
-         if (frame->m_session->monitor() != monitor)
-             return;
- 
-+        if (!newContent && !frame->m_isFirst)
-+            return;
-+
-         if (!copyFBPrepared && (frame->m_session->m_type == SHARE_MONITOR || frame->m_session->m_type == SHARE_REGION) && !frame->scanoutSource())
-             return;
- 
-diff --git a/src/screenshare/ScreenshareManager.hpp b/src/screenshare/ScreenshareManager.hpp
---- a/src/screenshare/ScreenshareManager.hpp
-+++ b/src/screenshare/ScreenshareManager.hpp
-@@ -253,7 +253,7 @@
- 
-         UP<CCursorshareSession> newCursorSession(wl_client* client, WP<CWLPointerResource> pointer);
- 
--        void                    onOutputCommit(PHLMONITOR monitor, bool copyFBPrepared = true);
-+        void                    onOutputCommit(PHLMONITOR monitor, bool copyFBPrepared = true, bool newContent = true);
-         bool                    isOutputBeingSSd(PHLMONITOR monitor);
-         bool                    isOutputDSBlocked(PHLMONITOR monitor);
-         bool                    isOutputBeingCaptured(PHLMONITOR monitor);
-diff --git a/src/screenshare/ScreenshareSession.cpp b/src/screenshare/ScreenshareSession.cpp
---- a/src/screenshare/ScreenshareSession.cpp
-+++ b/src/screenshare/ScreenshareSession.cpp
-@@ -155,9 +155,12 @@
-     }
- 
-     // TODO: maybe support more that just monitor format in the future?
-+    const auto READ_FORMAT  = PMONITOR->getPreferredReadFormat();
-+    const auto ALPHA_FORMAT = NFormatUtils::alphaFormat(READ_FORMAT);
-     m_formats.clear();
--    m_formats.push_back(NFormatUtils::alphaFormat(PMONITOR->getPreferredReadFormat()));
--    m_formats.push_back(PMONITOR->getPreferredReadFormat()); // some clients don't like alpha formats
-+    if (ALPHA_FORMAT != DRM_FORMAT_INVALID)
-+        m_formats.push_back(ALPHA_FORMAT);
-+    m_formats.push_back(READ_FORMAT); // some clients don't like alpha formats
- 
-     // TODO: hack, we can't bit flip so we'll format flip heh, GL_BGRA_EXT won't work here
-     for (auto& format : m_formats) {
 diff --git a/tests/pointer/CursorBufferSize.cpp b/tests/pointer/CursorBufferSize.cpp
 new file mode 100644
 --- /dev/null
