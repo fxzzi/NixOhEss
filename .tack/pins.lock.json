@@ -1,6 +1,7 @@
 {
   "$declared": {
     "KvLibadwaita": "github:GabePoel/KvLibadwaita",
+    "alsa-ucm-conf": "github:alsa-project/alsa-ucm-conf",
     "azzipkgs": "gitlab:fazzi/azzipkgs",
     "beer": "git+ssh://git@git.notashelf.dev:33/notashelf/beer",
     "chroma": "git+ssh://git@git.notashelf.dev:33/notashelf/chroma",
@@ -33,6 +34,19 @@
       "hash": "sha256-7JBi7n4oO9mJRkwjFaSI9x75Opa2nV5xuHlCOaesJ5A=",
       "outHash": "sha256-/amx+nVqYsVOgCWwKWXBu6ILeKbJdjgb4ri4XyMPtec="
     }
+  },
+  "alsa-ucm-conf": {
+    "type": "github",
+    "owner": "alsa-project",
+    "repo": "alsa-ucm-conf",
+    "rev": "4bda6ade06ba9d276dab14d22c651bb4e8904372",
+    "narHash": "sha256-j4heh60oSxKCokBT8ZL/o2qklUkjrIjVHwvO49CSfqo=",
+    "lastModified": 1797531912,
+    "archive": {
+      "hash": "sha256-Uf8F6c3M2KHGVS23rWtMSDvuee2Z+LMyJKBivmD4tGg=",
+      "outHash": "sha256-Nv3D6I4IAyB37VjHLvnv6q3cY8/oblDBIbc6PWjqvHE="
+    },
+    "public": true
   },
   "azzipkgs": {
     "type": "gitlab",

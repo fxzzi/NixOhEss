@@ -95,3 +95,7 @@ unpack = "file"
 [inputs.disblock-origin]
 url  = "git+https://codeberg.org/AllPurposeMat/Disblock-Origin"
 type = "fetch"
+
+[inputs.alsa-ucm-conf]
+url = "github:alsa-project/alsa-ucm-conf"
+type = "fetch"
