@@ -5,7 +5,7 @@
     "azzipkgs": "gitlab:fazzi/azzipkgs",
     "beer": "git+ssh://git@git.notashelf.dev:33/notashelf/beer",
     "chroma": "git+ssh://git@git.notashelf.dev:33/notashelf/chroma",
-    "clankerpatches": "https://github.com/fxzzi/open-gpu-kernel-modules/compare/vulkan...621.73.04-clankerpatches.patch",
+    "clankerpatches": "https://github.com/fxzzi/open-gpu-kernel-modules/compare/vulkan...621.73.07-clankerpatches.patch",
     "creamlinux": "github:fxzzi/creamlinux-installer",
     "disblock-origin": "git+https://codeberg.org/AllPurposeMat/Disblock-Origin",
     "hjem": "github:feel-co/hjem",
@@ -74,8 +74,8 @@
   },
   "clankerpatches": {
     "type": "fixed",
-    "url": "https://github.com/fxzzi/open-gpu-kernel-modules/compare/vulkan...621.73.04-clankerpatches.patch",
-    "sha256": "sha256-/ZRELGixJVq2YSoMr73k7qLscflqRrcJitYNIMwrQWc=",
+    "url": "https://github.com/fxzzi/open-gpu-kernel-modules/compare/vulkan...621.73.07-clankerpatches.patch",
+    "sha256": "sha256-IZPFhjzlSOCp+oDvRcb18qadguy95X6LjIFqo6Z9mVU=",
     "unpack": "file"
   },
   "creamlinux": {
@@ -120,13 +120,13 @@
     "type": "github",
     "owner": "hyprwm",
     "repo": "Hyprland",
-    "rev": "8b1afa010f2d5070001958508ad69811267ebac0",
-    "narHash": "sha256-VQsNVfbsH0Wfep2bbgxQpZOkmJwFXRWh1/qbKA1kZLE=",
-    "lastModified": 1797603528,
+    "rev": "d709fb08229598b992fdaf579a249ea408ea47df",
+    "narHash": "sha256-CBQRoMe/Ib3OLNocX3iablK7OusMPs7fISvEu/Dy6zM=",
+    "lastModified": 1797616390,
     "patched": {
-      "path": "/nix/store/z15rcs7i4qrqb37grkyksvz8kzx5hsa9-source",
-      "narHash": "sha256-aI+AEXCBYF0uiD2C6e4oUV9d0ioaDOvoYC+Ww4hiy1M=",
-      "lastModified": 1797603528,
+      "path": "/nix/store/bmafs65i7nan472nw75gg01f4hrj5m4r-source",
+      "narHash": "sha256-ZiMyyE3Gt2C237nJbz/oKzXf4rYgWf7d7wCCi5y8nRs=",
+      "lastModified": 1797616390,
       "patches": [
         {
           "source": "https://github.com/hyprwm/Hyprland/pull/17042",
@@ -175,12 +175,12 @@
     "type": "github",
     "owner": "4evy",
     "repo": "nixcord",
-    "rev": "dcbf09b277fb19d775417f35388b8e1a1ea45d4a",
-    "narHash": "sha256-i8SWvP4ISee0SO46qDwC3Um/xFyeodPgh1MXgHtM2CE=",
-    "lastModified": 1797613800,
+    "rev": "8374013deed12965a754d1f516f990b5d028a4ee",
+    "narHash": "sha256-wzX+2OkAmlYKU4j4RyjXq9q3S0qm1Ourh060Y6j10/Q=",
+    "lastModified": 1797628684,
     "archive": {
-      "hash": "sha256-LdRva1FLeqjsG4pRwp/Xf3N9wHb6YTahqGTMw0PyJ/A=",
-      "outHash": "sha256-uem1srPvgmscDkozbVBXZGgQ9iwEuqRr/D/OLdaydF0="
+      "hash": "sha256-A0/hPqbSvARU9gl4Q9sKYhrvcHOFPwZZKj3lJrXSu3k=",
+      "outHash": "sha256-/ciyfJK4WNDmtHhbJ5TrQTCW2sWEaaBi6+9ZIueRSIg="
     },
     "public": true
   },

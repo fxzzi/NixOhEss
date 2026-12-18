@@ -86,7 +86,7 @@ type = "fetch"
 
 [inputs.clankerpatches]
 # url    = "https://github.com/gulafaran/open-gpu-kernel-modules/compare/main...patches.diff"
-url    = "https://github.com/fxzzi/open-gpu-kernel-modules/compare/vulkan...621.73.04-clankerpatches.patch"
+url    = "https://github.com/fxzzi/open-gpu-kernel-modules/compare/vulkan...621.73.07-clankerpatches.patch"
 type   = "fixed"
 unpack = "file"
 
@@ -95,5 +95,5 @@ url  = "git+https://codeberg.org/AllPurposeMat/Disblock-Origin"
 type = "fetch"
 
 [inputs.alsa-ucm-conf]
-url = "github:alsa-project/alsa-ucm-conf"
+url  = "github:alsa-project/alsa-ucm-conf"
 type = "fetch"
