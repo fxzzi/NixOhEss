@@ -65,8 +65,6 @@ patches = [
   "https://github.com/hyprwm/Hyprland/pull/17042",
   # input: pointer focus from bg layer fixes
   "https://github.com/hyprwm/Hyprland/pull/17106",
-  # cm: assortment of cm fixes
-  "https://github.com/hyprwm/Hyprland/pull/17151",
 ]
 
 [inputs.niqspkgs]
