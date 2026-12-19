@@ -6,7 +6,7 @@
     "beer": "git+ssh://git@git.notashelf.dev:33/notashelf/beer",
     "chroma": "git+ssh://git@git.notashelf.dev:33/notashelf/chroma",
     "clankerpatches": "https://github.com/fxzzi/open-gpu-kernel-modules/compare/vulkan...621.73.07-clankerpatches.patch",
-    "creamlinux": "github:fxzzi/creamlinux-installer",
+    "creamlinux": "github:fxzzi/creamlinux-installer/old-main",
     "disblock-origin": "git+https://codeberg.org/AllPurposeMat/Disblock-Origin",
     "hjem": "github:feel-co/hjem",
     "hush": "git+ssh://git@git.notashelf.dev:33/notashelf/hush",
@@ -85,10 +85,6 @@
     "rev": "cce5249ea07b65b200abeb9b1237619d5f1a8153",
     "narHash": "sha256-llRUOQl0fBDH49z+zFSolQtWKKR+iCqDNImSsxFBIco=",
     "lastModified": 1795721081,
-    "archive": {
-      "hash": "sha256-x2hQ7DkWtYs6iZqjQOPl0YsDCqG0usLd9gtRdlEZlmU=",
-      "outHash": "sha256-J21NkVA89cN4ImkZZETvJ9gJwUsmQ6XFpHTDjquQAgU="
-    },
     "public": true
   },
   "disblock-origin": {
@@ -120,13 +116,13 @@
     "type": "github",
     "owner": "hyprwm",
     "repo": "Hyprland",
-    "rev": "d709fb08229598b992fdaf579a249ea408ea47df",
-    "narHash": "sha256-CBQRoMe/Ib3OLNocX3iablK7OusMPs7fISvEu/Dy6zM=",
-    "lastModified": 1797616390,
+    "rev": "e4783b188d2108892337a4c858d3430001c06e73",
+    "narHash": "sha256-FiI4mQjHQtdrmDgjf5IEzBP8Dh9+5RdaqlvADNQjcrs=",
+    "lastModified": 1797683236,
     "patched": {
-      "path": "/nix/store/bmafs65i7nan472nw75gg01f4hrj5m4r-source",
-      "narHash": "sha256-ZiMyyE3Gt2C237nJbz/oKzXf4rYgWf7d7wCCi5y8nRs=",
-      "lastModified": 1797616390,
+      "path": "/nix/store/fxk12d8qg57cvdq2nbjyprqkspfnj1xw-source",
+      "narHash": "sha256-kGuHTuChwZF6YpLDC7oZMdDobq5GtfE6951Sp9zw8BI=",
+      "lastModified": 1797683236,
       "patches": [
         {
           "source": "https://github.com/hyprwm/Hyprland/pull/17042",
@@ -139,11 +135,11 @@
           "source": "https://github.com/hyprwm/Hyprland/pull/17106",
           "url": "https://github.com/hyprwm/Hyprland/pull/17106",
           "file": "patches/hyprland/pr-17106.patch",
-          "sha256": "bc2413b20c89bbda110dd696ced25af392f36f38b1a0ffbf196711f90c38d34e",
-          "head": "56fdf4abac850ec9505912e66f0b12a81211d78d"
+          "sha256": "d2b565e2428c84f8f6f3843152501801b1636808eb71eeeffa04d7e3e5fad178",
+          "head": "bb9bc61d72044dc3a39f3b56076a37989224ca05"
         }
       ],
-      "diff": "4bd358e12851b70b72c4c99338fbb03edea6a578e366e6598e3495a327ab558f"
+      "diff": "ea115fc298e37f962a707e5cb7e17b3ad16ab236ea549d65b80a24ea94e60d18"
     }
   },
   "niqspkgs": {
@@ -175,12 +171,12 @@
     "type": "github",
     "owner": "4evy",
     "repo": "nixcord",
-    "rev": "8374013deed12965a754d1f516f990b5d028a4ee",
-    "narHash": "sha256-wzX+2OkAmlYKU4j4RyjXq9q3S0qm1Ourh060Y6j10/Q=",
-    "lastModified": 1797628684,
+    "rev": "03d1c8b2c6b3f2676ac0752744372b6a979a16b3",
+    "narHash": "sha256-TfF4l+Xq2QT734fiYTMIPjncjmOxGrsU6usjQCyMls8=",
+    "lastModified": 1797668382,
     "archive": {
-      "hash": "sha256-A0/hPqbSvARU9gl4Q9sKYhrvcHOFPwZZKj3lJrXSu3k=",
-      "outHash": "sha256-/ciyfJK4WNDmtHhbJ5TrQTCW2sWEaaBi6+9ZIueRSIg="
+      "hash": "sha256-QGxg00waB3R0SJ+z4MnGySC1ih/f9S+1gGUehVEesGQ=",
+      "outHash": "sha256-CRCPgh3KkRMnlu5ha6XxlGXFF9OkG+AaqMyleLMMZJg="
     },
     "public": true
   },
@@ -188,9 +184,9 @@
     "type": "github",
     "owner": "manic-systems",
     "repo": "nixos-core",
-    "rev": "af636334b10427b8829ee450901990faafc07b11",
-    "narHash": "sha256-VMCszva2Pq9gFK3cN27JQgV48V65sFFI6YDMLlG0Cf0=",
-    "lastModified": 1797049464,
+    "rev": "39094835860332893ee529b84b9e128aec5cae91",
+    "narHash": "sha256-tOHehBcRADpYrsPnTYvXP2P0vNgNcKlPsv6oatq4pJE=",
+    "lastModified": 1797654461,
     "public": true
   },
   "nixpkgs": {

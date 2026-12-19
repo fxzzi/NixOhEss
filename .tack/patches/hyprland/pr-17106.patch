@@ -85,10 +85,10 @@ index 467ab62786d..3497fd923ab 100644
      static constexpr const char* WINDOW_CLASS    = "layer_confined_window";
      static constexpr const char* LAYER_NAMESPACE = "exclusive-confined-layer";
 diff --git a/src/config/shared/actions/ConfigActions.cpp b/src/config/shared/actions/ConfigActions.cpp
-index db2fa341d44..c3f5629647f 100644
+index 1533a386647..2450a97251c 100644
 --- a/src/config/shared/actions/ConfigActions.cpp
 +++ b/src/config/shared/actions/ConfigActions.cpp
-@@ -1124,10 +1124,8 @@ ActionResult Actions::changeWorkspace(PHLWORKSPACE ws, bool noFocus) {
+@@ -1116,10 +1116,8 @@ ActionResult Actions::changeWorkspace(PHLWORKSPACE ws, bool noFocus) {
          Pointer::pointerController()->warpTo(middle);
      }
  
@@ -102,14 +102,14 @@ index db2fa341d44..c3f5629647f 100644
      const static auto PWARPONWORKSPACECHANGE = CConfigValue<Config::INTEGER>("cursor:warp_on_change_workspace");
      const static auto PWARPONMONITORCHANGE   = CConfigValue<Config::INTEGER>("cursor:warp_on_monitor_change");
 diff --git a/src/input/InputManager.cpp b/src/input/InputManager.cpp
-index 4ed98ae5c8b..a5423de9c24 100644
+index f42e4868432..f35d15ed149 100644
 --- a/src/input/InputManager.cpp
 +++ b/src/input/InputManager.cpp
-@@ -208,16 +208,6 @@ void CInputManager::sendMotionEventsToFocused() {
+@@ -230,16 +230,6 @@ void CInputManager::sendMotionEventsToFocused() {
      if (!Desktop::focusState()->surface() || isConstrained())
          return;
  
--    const auto POINTERSURF = Seat::mgr()->m_state.pointerFocus.lock();
+-    const auto POINTERSURF = Seat::mgr()->state().pointerFocus.lock();
 -    if (POINTERSURF) {
 -        const auto POINTERHLSURF = Desktop::View::CWLSurface::fromResource(POINTERSURF);
 -
@@ -122,23 +122,29 @@ index 4ed98ae5c8b..a5423de9c24 100644
      const auto SURF = Desktop::focusState()->surface();
  
      if (!SURF)
-@@ -238,6 +228,21 @@ void CInputManager::sendMotionEventsToFocused() {
+@@ -260,6 +250,27 @@ void CInputManager::sendMotionEventsToFocused() {
      if (!BOX)
          return;
  
-+    if (const auto POINTERHLSURF = Desktop::View::CWLSurface::fromResource(Seat::mgr()->m_state.pointerFocus.lock()); POINTERHLSURF) {
++    if (const auto POINTERHLSURF = Desktop::View::CWLSurface::fromResource(Seat::mgr()->state().pointerFocus.lock()); POINTERHLSURF) {
 +        const auto POINTERVIEW = POINTERHLSURF->view();
 +        const auto POINTERLS   = Desktop::View::CLayerSurface::fromView(POINTERVIEW);
-+        const auto PWINDOW     = Desktop::View::CWindow::fromView(VIEW);
-+        // use the goal box, a window that was just mapped or moved may still be animating
-+        const auto TARGETBOX = PWINDOW ? PWINDOW->geometricBox(Desktop::View::IGeometric::GEOMETRIC_GOAL) : *BOX;
++
++        bool covered = false;
++        if (POINTERLS && POINTERLS->m_layer <= ZWLR_LAYER_SHELL_V1_LAYER_BOTTOM) {
++            const auto PWINDOW = Desktop::View::CWindow::fromView(VIEW);
++            // use the goal box, a window that was just mapped or moved may still be animating
++            const auto TARGETBOX = PWINDOW ? PWINDOW->geometricBox(Desktop::View::IGeometric::GEOMETRIC_GOAL) : *BOX;
++            covered              = TARGETBOX.containsPoint(getMouseCoordsInternal());
++        }
 +
 +        // Keep pointer focus on desktop components such as bars or popups that are
 +        // currently under the cursor. Keyboard focus changes should not steal it.
-+        // Background and bottom layers don't count if the focused surface now covers the cursor.
-+        const bool COVERED = POINTERLS && POINTERLS->m_layer <= ZWLR_LAYER_SHELL_V1_LAYER_BOTTOM && TARGETBOX.containsPoint(getMouseCoordsInternal());
-+        if ((!POINTERVIEW || POINTERVIEW->type() != Desktop::View::VIEW_TYPE_WINDOW) && !COVERED)
++        if ((!POINTERVIEW || POINTERVIEW->type() != Desktop::View::VIEW_TYPE_WINDOW) && !covered)
 +            return;
++
++        if (covered)
++            m_lastFocusOnLS = false;
 +    }
 +
      m_emptyFocusCursorSet = false;
