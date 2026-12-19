@@ -9,8 +9,6 @@ let
     "gitlab"
     "codeberg"
     "rafgit"
-    "aur"
-    "archlinux-gitlab"
   ];
 in
 mkIf (username == "faaris") {

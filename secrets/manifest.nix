@@ -42,8 +42,6 @@ in
         "gitlab"
         "codeberg"
         "rafgit"
-        "aur"
-        "archlinux-gitlab"
       ]
   );
 }
