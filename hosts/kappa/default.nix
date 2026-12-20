@@ -42,6 +42,9 @@
     ];
   };
 
+  programs.gpu-screen-recorder.enable = true;
+  programs.gpu-screen-recorder.gtk.enable = true;
+
   hardware.display = {
     edid = {
       enable = true;

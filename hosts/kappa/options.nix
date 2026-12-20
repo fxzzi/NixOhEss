@@ -126,8 +126,6 @@
               -- set the profile in my monitor OSD to srgb. This clamps the colours
               -- to srgb perfectly without Hyprland needing to step in.
               cm = "srgb",
-              -- the OSD srgb mode tracks gamma 2.2, not the piecewise srgb curve
-              sdr_eotf = "gamma22",
               -- Ujin recommended this so it's what i'm using
               sdr_min_luminance = 0.005,
               -- in essence, set the brightness of SDR windows.

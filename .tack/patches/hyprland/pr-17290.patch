@@ -1,0 +1,170 @@
+diff --git a/src/config/lua/bindings/LuaBindingsConfigRules.cpp b/src/config/lua/bindings/LuaBindingsConfigRules.cpp
+index b505a9cfbe4..b4e6d1e30e4 100644
+--- a/src/config/lua/bindings/LuaBindingsConfigRules.cpp
++++ b/src/config/lua/bindings/LuaBindingsConfigRules.cpp
+@@ -109,7 +109,7 @@ namespace {
+          }},
+         {"cm", []() -> ILuaConfigValue* { return new CLuaConfigString("srgb"); },
+          [](ILuaConfigValue* v, CMonitorRuleParser& p) { return p.parseCM(*sc<const Config::STRING*>(v->data())); }},
+-        {"sdr_eotf", []() -> ILuaConfigValue* { return new CLuaConfigString("default"); },
++        {"sdr_eotf", []() -> ILuaConfigValue* { return new CLuaConfigString("auto"); },
+          [](ILuaConfigValue* v, CMonitorRuleParser& p) {
+              p.rule().m_sdrEotf = NTransferFunction::fromString(*sc<const Config::STRING*>(v->data()));
+              return true;
+diff --git a/src/config/shared/monitor/MonitorRule.hpp b/src/config/shared/monitor/MonitorRule.hpp
+index b5ebb4823c4..30c807fbddc 100644
+--- a/src/config/shared/monitor/MonitorRule.hpp
++++ b/src/config/shared/monitor/MonitorRule.hpp
+@@ -49,7 +49,7 @@ namespace Config {
+         std::string                  m_mirrorOf      = "";
+         bool                         m_enable10bit   = false;
+         NCMType::eCMType             m_cmType        = NCMType::CM_SRGB;
+-        NTransferFunction::eTF       m_sdrEotf       = NTransferFunction::TF_DEFAULT;
++        NTransferFunction::eTF       m_sdrEotf       = NTransferFunction::TF_AUTO;
+         float                        m_sdrSaturation = 1.F; // SDR -> HDR
+         float                        m_sdrBrightness = 1.F; // SDR -> HDR
+         Desktop::CReservedArea       m_reservedArea;
+diff --git a/src/config/values/ConfigValues.cpp b/src/config/values/ConfigValues.cpp
+index aa73bef7b30..19e5cb541d4 100644
+--- a/src/config/values/ConfigValues.cpp
++++ b/src/config/values/ConfigValues.cpp
+@@ -692,7 +692,7 @@ std::vector<SP<IValue>> Values::getConfigValues() {
+         MS<Bool>("render:new_render_scheduling", "enable new render scheduling, which should improve FPS on underpowered devices.", false),
+         MS<Bool>("render:async_commit", "Submit eligible output commits asynchronously.", false),
+         MS<Int>("render:non_shader_cm", "Enable CM without shader.", 3, {.min = 0, .max = 3, .map = OptionMap{{"disable", 0}, {"always", 1}, {"ondemand", 2}, {"ignore", 3}}}),
+-        MS<String>("render:cm_sdr_eotf", "Default transfer function for displaying SDR apps.", "default"),
++        MS<String>("render:cm_sdr_eotf", "Default transfer function for displaying SDR apps.", "gamma22"),
+         MS<Bool>("render:commit_timing_enabled", "Enable commit timing proto. Requires restart", true),
+         MS<Bool>("render:icc_vcgt_enabled", "Enable sending VCGT ramps to KMS with ICC profiles", true),
+         MS<Bool>("render:use_shader_blur_blend", "Use experimental blurred bg blending", false),
+diff --git a/src/helpers/TransferFunction.cpp b/src/helpers/TransferFunction.cpp
+index 4ab972d659e..0094ca04e5b 100644
+--- a/src/helpers/TransferFunction.cpp
++++ b/src/helpers/TransferFunction.cpp
+@@ -13,7 +13,7 @@ static std::unordered_map<std::string, eTF> const table = {{"default", TF_DEFAUL
+ eTF                                               NTransferFunction::fromString(const std::string tfName) {
+     auto it = table.find(tfName);
+     if (it == table.end())
+-        return TF_DEFAULT;
++        return TF_GAMMA22;
+     return it->second;
+ }
+ 
+@@ -25,13 +25,16 @@ std::string NTransferFunction::toString(eTF tf) {
+     return "";
+ }
+ 
+-eTF NTransferFunction::fromConfig(bool useICC) {
+-    if (useICC)
+-        return TF_SRGB;
++// auto is only for monitor rules, to follow this option
++static eTF fromGlobalString(const std::string& tfName) {
++    const auto TF = fromString(tfName);
++    return TF == TF_AUTO ? TF_GAMMA22 : TF;
++}
+ 
++eTF NTransferFunction::fromConfig() {
+     static auto PSDREOTF = CConfigValue<Config::STRING>("render:cm_sdr_eotf");
+-    static auto sdrEOTF  = NTransferFunction::fromString(*PSDREOTF);
+-    static auto P        = Event::bus()->m_events.config.reloaded.listen([]() { sdrEOTF = NTransferFunction::fromString(*PSDREOTF); });
++    static auto sdrEOTF  = fromGlobalString(*PSDREOTF);
++    static auto P        = Event::bus()->m_events.config.reloaded.listen([]() { sdrEOTF = fromGlobalString(*PSDREOTF); });
+ 
+     return sdrEOTF;
+ }
+diff --git a/src/helpers/TransferFunction.hpp b/src/helpers/TransferFunction.hpp
+index ae5751589c3..cbf35f37668 100644
+--- a/src/helpers/TransferFunction.hpp
++++ b/src/helpers/TransferFunction.hpp
+@@ -15,5 +15,5 @@ namespace NTransferFunction {
+     eTF         fromString(const std::string tfName);
+     std::string toString(eTF tf);
+ 
+-    eTF         fromConfig(bool useICC = false);
++    eTF         fromConfig();
+ }
+diff --git a/src/helpers/cm/ColorManagement.cpp b/src/helpers/cm/ColorManagement.cpp
+index bd5b3ff412a..a8bf5f1b7f9 100644
+--- a/src/helpers/cm/ColorManagement.cpp
++++ b/src/helpers/cm/ColorManagement.cpp
+@@ -546,7 +546,6 @@ bool NColorManagement::isNoOpConversion(PImageDescription srcDesc, PImageDescrip
+ PImageDescription NColorManagement::getDefaultImageDescription() {
+     const auto TF = fromConfig();
+     switch (TF) {
+-        case TF_AUTO:
+         case TF_GAMMA22:
+         case TF_FORCED_GAMMA22: return DEFAULT_GAMMA22_IMAGE_DESCRIPTION;
+         case TF_DEFAULT:
+diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
+index e7323a0ab2b..50494a0d12c 100644
+--- a/src/output/Monitor.cpp
++++ b/src/output/Monitor.cpp
+@@ -475,11 +475,7 @@ static NColorManagement::eTransferFunction chooseTF(NTransferFunction::eTF tf) {
+         case NTransferFunction::TF_DEFAULT:
+         case NTransferFunction::TF_SRGB: return NColorManagement::CM_TRANSFER_FUNCTION_SRGB;
+ 
+-        case NTransferFunction::TF_AUTO: // use global setting
+-            switch (sdrEOTF) {
+-                case NTransferFunction::TF_AUTO: return NColorManagement::CM_TRANSFER_FUNCTION_GAMMA22;
+-                default: return chooseTF(sdrEOTF);
+-            }
++        case NTransferFunction::TF_AUTO: return chooseTF(sdrEOTF); // use global setting
+ 
+         default: UNREACHABLE();
+     }
+diff --git a/src/output/Monitor.hpp b/src/output/Monitor.hpp
+index 0f4e587438e..e6719e87898 100644
+--- a/src/output/Monitor.hpp
++++ b/src/output/Monitor.hpp
+@@ -110,7 +110,7 @@ namespace Monitor {
+         bool                        m_vrrActive        = false; // this can be TRUE even if VRR is not active in the case that this display does not support it.
+         bool                        m_enabled10bit     = false; // as above, this can be TRUE even if 10 bit failed.
+         NCMType::eCMType            m_cmType           = NCMType::CM_SRGB;
+-        NTransferFunction::eTF      m_sdrEotf          = NTransferFunction::TF_DEFAULT;
++        NTransferFunction::eTF      m_sdrEotf          = NTransferFunction::TF_AUTO;
+         float                       m_sdrSaturation    = 1.0f;
+         float                       m_sdrBrightness    = 1.0f;
+         float                       m_sdrMinLuminance  = 0.2f;
+diff --git a/src/protocols/ColorManagement.cpp b/src/protocols/ColorManagement.cpp
+index b3630880984..8a210673d0c 100644
+--- a/src/protocols/ColorManagement.cpp
++++ b/src/protocols/ColorManagement.cpp
+@@ -40,9 +40,8 @@ CColorManager::CColorManager(SP<CWpColorManagerV1> resource) : m_resource(resour
+     m_resource->sendSupportedPrimariesNamed(WP_COLOR_MANAGER_V1_PRIMARIES_ADOBE_RGB);
+     m_resource->sendSupportedPrimariesNamed(WP_COLOR_MANAGER_V1_PRIMARIES_CIE1931_XYZ);
+ 
+-    if (m_resource->version() == 1)
+-        m_resource->sendSupportedTfNamed(WP_COLOR_MANAGER_V1_TRANSFER_FUNCTION_SRGB);
+-    else
++    // v1 srgb is ambiguous, don't advertise it
++    if (m_resource->version() >= 2)
+         m_resource->sendSupportedTfNamed(WP_COLOR_MANAGER_V1_TRANSFER_FUNCTION_COMPOUND_POWER_2_4);
+ 
+     m_resource->sendSupportedTfNamed(WP_COLOR_MANAGER_V1_TRANSFER_FUNCTION_GAMMA22);
+@@ -619,17 +618,12 @@ CColorManagementParametricCreator::CColorManagementParametricCreator(SP<CWpImage
+         }
+ 
+         const bool IS_V1 = r->version() == 1;
+-        if (!IS_V1 && tf == WP_COLOR_MANAGER_V1_TRANSFER_FUNCTION_SRGB) {
+-            r->error(WP_IMAGE_DESCRIPTION_CREATOR_PARAMS_V1_ERROR_INVALID_TF, "Transfer function is deprecated since version 2");
+-            return;
+-        }
+         if (IS_V1 && tf == WP_COLOR_MANAGER_V1_TRANSFER_FUNCTION_COMPOUND_POWER_2_4) {
+             r->error(WP_IMAGE_DESCRIPTION_CREATOR_PARAMS_V1_ERROR_INVALID_TF, "Transfer function requires version 2");
+             return;
+         }
+ 
+         switch (tf) {
+-            case WP_COLOR_MANAGER_V1_TRANSFER_FUNCTION_SRGB: break;
+             case WP_COLOR_MANAGER_V1_TRANSFER_FUNCTION_ST2084_PQ: break;
+             case WP_COLOR_MANAGER_V1_TRANSFER_FUNCTION_EXT_LINEAR: break;
+             case WP_COLOR_MANAGER_V1_TRANSFER_FUNCTION_GAMMA22: break;
+@@ -642,6 +636,8 @@ CColorManagementParametricCreator::CColorManagementParametricCreator(SP<CWpImage
+             case WP_COLOR_MANAGER_V1_TRANSFER_FUNCTION_XVYCC: break;
+             case WP_COLOR_MANAGER_V1_TRANSFER_FUNCTION_ST428: break;
+             case WP_COLOR_MANAGER_V1_TRANSFER_FUNCTION_COMPOUND_POWER_2_4: break;
++            // srgb is intentionally unsupported: it's ambiguous and deprecated since version 2
++            case WP_COLOR_MANAGER_V1_TRANSFER_FUNCTION_SRGB:
+             default: r->error(WP_IMAGE_DESCRIPTION_CREATOR_PARAMS_V1_ERROR_INVALID_TF, "Unsupported transfer function"); return;
+         }
+ 
