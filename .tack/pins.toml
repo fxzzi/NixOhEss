@@ -58,13 +58,22 @@ url = "raf:chroma"
 url = "raf:hush"
 
 # everything else
+[inputs.aquamarine]
+url = "github:UjinT34/aquamarine/overlay-plane"
+patches = [
+  # Overlay plane
+  # "https://github.com/hyprwm/aquamarine/pull/305",
+]
 [inputs.hyprland]
 url = "github:hyprwm/Hyprland"
+follows = { aquamarine = "aquamarine" }
 patches = [
   # pointer: use plane size hints for HW cursor
   "https://github.com/hyprwm/Hyprland/pull/17042",
   # input: pointer focus from bg layer fixes
   "https://github.com/hyprwm/Hyprland/pull/17106",
+  # Use overlay plane for surfaces rendered above fullscreen
+  "https://github.com/hyprwm/Hyprland/pull/14655",
 ]
 
 [inputs.niqspkgs]

@@ -71,9 +71,6 @@ in
 
     hj.packages = [ librewolf ];
 
-    environment.sessionVariables = {
-      MOZ_DISABLE_RDD_SANDBOX = 1;
-    };
     xdg.mime.defaultApplications = {
       "application/xhtml+xml" = "librewolf.desktop";
       "text/html" = "librewolf.desktop";

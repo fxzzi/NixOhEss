@@ -11,6 +11,7 @@ let
     mkDefault
     mkOption
     mapAttrsRecursive
+    optionalAttrs
     optionalString
     types
     ;
@@ -51,6 +52,9 @@ in
         async_commit = config.cfg.core.isLaptop;
         # untagged SDR content is made for gamma 2.2 displays
         cm_sdr_eotf = "gamma22force";
+      }
+      // optionalAttrs cfg.useGit {
+        use_overlay_plane = "game";
       };
       quirks.skip_non_kms_dmabuf_formats = config.cfg.hardware.nvidia.enable;
       animations.enabled = true;

@@ -2,6 +2,7 @@
   "$declared": {
     "KvLibadwaita": "github:GabePoel/KvLibadwaita",
     "alsa-ucm-conf": "github:alsa-project/alsa-ucm-conf",
+    "aquamarine": "github:UjinT34/aquamarine/overlay-plane",
     "azzipkgs": "gitlab:fazzi/azzipkgs",
     "beer": "git+ssh://git@git.notashelf.dev:33/notashelf/beer",
     "chroma": "git+ssh://git@git.notashelf.dev:33/notashelf/chroma",
@@ -46,6 +47,15 @@
       "hash": "sha256-Uf8F6c3M2KHGVS23rWtMSDvuee2Z+LMyJKBivmD4tGg=",
       "outHash": "sha256-Nv3D6I4IAyB37VjHLvnv6q3cY8/oblDBIbc6PWjqvHE="
     },
+    "public": true
+  },
+  "aquamarine": {
+    "type": "github",
+    "owner": "UjinT34",
+    "repo": "aquamarine",
+    "rev": "c875d79d1b619b7e26e6ae98f17cd687e7a91009",
+    "narHash": "sha256-Vx0eBsKieIb1t+t25WjpF/DTVra24IP/ZhlRDM5C7+E=",
+    "lastModified": 1797625248,
     "public": true
   },
   "azzipkgs": {
@@ -116,13 +126,13 @@
     "type": "github",
     "owner": "hyprwm",
     "repo": "Hyprland",
-    "rev": "4e734b41349341dd8453834a1dcd5ce7406e2129",
-    "narHash": "sha256-TJM+BZkrKdTe+koK89VL31FaFq8TdcWlkTY5UHpbNII=",
-    "lastModified": 1797706322,
+    "rev": "9c78b84e74d768ab96da086ee959a875d1803374",
+    "narHash": "sha256-9wD4jl5pSQp1TipIE4JrjNkX0HHNQd7Vv/0bSNy2OK0=",
+    "lastModified": 1797766271,
     "patched": {
-      "path": "/nix/store/hjigp4drab96ahflp0vlgygn5nc8hjrc-source",
-      "narHash": "sha256-kHl/je/PQiCqZl2/UH4mc/cGUT49Q8efAWinJIC3QN4=",
-      "lastModified": 1797706322,
+      "path": "/nix/store/gvc0n443kpnn5845w700040q4mv2vwx8-source",
+      "narHash": "sha256-t+D4g6O1q0mmXq21WXVlsGqEVYYBnlUWLpogguZsLP4=",
+      "lastModified": 1797766271,
       "patches": [
         {
           "source": "https://github.com/hyprwm/Hyprland/pull/17042",
@@ -137,9 +147,16 @@
           "file": "patches/hyprland/pr-17106.patch",
           "sha256": "d2b565e2428c84f8f6f3843152501801b1636808eb71eeeffa04d7e3e5fad178",
           "head": "bb9bc61d72044dc3a39f3b56076a37989224ca05"
+        },
+        {
+          "source": "https://github.com/hyprwm/Hyprland/pull/14655",
+          "url": "https://github.com/hyprwm/Hyprland/pull/14655",
+          "file": "patches/hyprland/pr-14655.patch",
+          "sha256": "7d90977ed903d3981f186386958ef4d50dc811bf9d0b47aeb8113fdd02bff1bb",
+          "head": "96b74c08ff89b786c4f82a314df1d5c3e60b0baa"
         }
       ],
-      "diff": "ea115fc298e37f962a707e5cb7e17b3ad16ab236ea549d65b80a24ea94e60d18"
+      "diff": "8e7bc905c9beb00b2f3e5bce520fece1a2333d18ee220e8fb2b54191b6f083ef"
     }
   },
   "niqspkgs": {
@@ -158,12 +175,12 @@
     "type": "github",
     "owner": "fufexan",
     "repo": "nix-gaming",
-    "rev": "ef67718594d2fc14462c0b95039cd5b8640b96d1",
-    "narHash": "sha256-cRX7GR1Z70HBpO2ABOQju/XNsKGibqE2cecI7fdsTy8=",
-    "lastModified": 1797361552,
+    "rev": "c9c2ae12b6eb81ffb285476cfcf09bf818156aab",
+    "narHash": "sha256-2E+EFnGR/5ZfgCsfQ+aTPLJEuTn6eH6S5dcohidkNfg=",
+    "lastModified": 1797740057,
     "archive": {
-      "hash": "sha256-PF9s2sI7ssO71BajqRLv2MKTC4476A/Qn4+1Q0VJzTc=",
-      "outHash": "sha256-iNg4lvIn2RPoRPZ6vQZKwBd+mvvJdkWz4KDSRXOFfQQ="
+      "hash": "sha256-saIyBCgIBUNgWB3dkQfxDyWjKYtl6B/P57LsjhYlEKw=",
+      "outHash": "sha256-p0bYlLRXmDwEE7caGHx/dGV+9dphGDe9vahDWHSJm5w="
     },
     "public": true
   },
@@ -171,12 +188,12 @@
     "type": "github",
     "owner": "4evy",
     "repo": "nixcord",
-    "rev": "daff11c7bab2d13d8c40afc35a9b80851e29c95d",
-    "narHash": "sha256-m18UzE4jd8TzhgzX+Jo312Zq9jNcE0Ndx2R9vUN/pAQ=",
-    "lastModified": 1797719916,
+    "rev": "0f9955832533e93e2a883fa3154bfeb120ac5afd",
+    "narHash": "sha256-mN+ohIgnsEM655Uo4afP/AskICpUpSTx05+k+i6hnxA=",
+    "lastModified": 1797768797,
     "archive": {
-      "hash": "sha256-60RwaB7B2trgZgvIFSCFXYi+cI3ptL8N584mmhIFzU8=",
-      "outHash": "sha256-l2uTwLBEhdqPy0n7jwCfQ7U/riFIjyqfox3WMZCskSc="
+      "hash": "sha256-9xNk88depQZWT+moVKyJ9WGaIXIMgMSNORXUNWa5FJY=",
+      "outHash": "sha256-z7IPdlwhuqPjI3Qjn0gqd0bW5V2wRg3KVboohVACuBQ="
     },
     "public": true
   },
