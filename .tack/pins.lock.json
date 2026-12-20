@@ -166,6 +166,22 @@
       "diff": "d26f760dcad391d4d0d09448b827811a40b86b8e4bda061d3696a6ccdc766262"
     }
   },
+  "hyprutils": {
+    "type": "github",
+    "owner": "hyprwm",
+    "repo": "hyprutils",
+    "rev": "06636654159ad7372683a6909103392f3c3b1d3d",
+    "narHash": "sha256-2ObT40m3xvVS0rs1MC+Bx2vuEH48WPMp+PtWNUPaS+Q=",
+    "lastModified": 1797375439
+  },
+  "hyprwayland-scanner": {
+    "type": "github",
+    "owner": "hyprwm",
+    "repo": "hyprwayland-scanner",
+    "rev": "21efccf6cac94a918e66b3bd714580a38d9541b6",
+    "narHash": "sha256-Lp4jPLFf3C5RY0cKJKYzHxbayKlVOvDWNSXUZk3b5Qo=",
+    "lastModified": 1797376869
+  },
   "niqspkgs": {
     "type": "github",
     "owner": "diniamo",
@@ -195,12 +211,12 @@
     "type": "github",
     "owner": "4evy",
     "repo": "nixcord",
-    "rev": "0f9955832533e93e2a883fa3154bfeb120ac5afd",
-    "narHash": "sha256-mN+ohIgnsEM655Uo4afP/AskICpUpSTx05+k+i6hnxA=",
-    "lastModified": 1797768797,
+    "rev": "a13618b04938fe0a4ddfa9fda522397f8a666814",
+    "narHash": "sha256-kAEYogirv768VDaBQi0Ufc2rjGrNebS6CMtvMZQdfUQ=",
+    "lastModified": 1797787317,
     "archive": {
-      "hash": "sha256-9xNk88depQZWT+moVKyJ9WGaIXIMgMSNORXUNWa5FJY=",
-      "outHash": "sha256-z7IPdlwhuqPjI3Qjn0gqd0bW5V2wRg3KVboohVACuBQ="
+      "hash": "sha256-qa+fce/2tZGm4SZKiwt6Me49VFlxy/wwt2+OFFE1ag4=",
+      "outHash": "sha256-mv2XaOL4KMIkI51Qy3D4uP4++xF11ErcJhBwgnwroCw="
     },
     "public": true
   },

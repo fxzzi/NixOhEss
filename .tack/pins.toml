@@ -6,8 +6,10 @@ fazzi   = "gitlab:fazzi/{path}"
 raf     = "git+ssh://git@git.notashelf.dev:33/notashelf/{path}"
 
 [all_follow]
-nixpkgs = "nixpkgs"
-systems = "systems"
+nixpkgs             = "nixpkgs"
+systems             = "systems"
+hyprutils           = "hyprutils"
+hyprwayland-scanner = "hyprwayland-scanner"
 
 # recursively omit selected upstream inputs from every top-level pin
 [omit_inputs]
