@@ -31,9 +31,11 @@ in
               save-position-on-quit = "yes";
               # dim subs in hdr
               image-subs-hdr-peak = 5000;
-              hwdec = "auto";
+              sub-hdr-peak = 150;
+              hwdec = "vulkan,auto";
               video-sync = "display-resample";
               volume-max = 150;
+              script-opts = "stats-font_size=16,stats-border_size=1";
 
               keep-open = "always";
               reset-on-next-file = "pause";
