@@ -12,6 +12,7 @@ let
     mkIf
     generators
     min
+    concatStringsSep
     ;
   inherit (builtins) floor;
   cfg = config.cfg.programs.mangohud;
@@ -53,7 +54,11 @@ in
         "MangoHud/MangoHud.conf" = {
           generator = generators.toKeyValue { };
           value = {
-            blacklist = "mpv";
+            blacklist = concatStringsSep "," [
+              "mpv"
+              "librewolf"
+              "discord-phoenix"
+            ];
             text_outline_thickness = 1;
             font_size_small = 14;
             # normally this is #000000, but it isn't correctly
