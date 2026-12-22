@@ -84,11 +84,11 @@ index 467ab62786d..3497fd923ab 100644
  TEST_CASE(exclusiveLayerTakesPointerFocusFromRuleConfinedWindow) {
      static constexpr const char* WINDOW_CLASS    = "layer_confined_window";
      static constexpr const char* LAYER_NAMESPACE = "exclusive-confined-layer";
-diff --git a/src/config/shared/actions/ConfigActions.cpp b/src/config/shared/actions/ConfigActions.cpp
-index 1533a386647..2450a97251c 100644
---- a/src/config/shared/actions/ConfigActions.cpp
-+++ b/src/config/shared/actions/ConfigActions.cpp
-@@ -1116,10 +1116,8 @@ ActionResult Actions::changeWorkspace(PHLWORKSPACE ws, bool noFocus) {
+diff --git a/src/actions/Actions.cpp b/src/actions/Actions.cpp
+index a0b4b143ccc..01680ef80ad 100644
+--- a/src/actions/Actions.cpp
++++ b/src/actions/Actions.cpp
+@@ -1111,10 +1111,8 @@ ActionResult Actions::changeWorkspace(PHLWORKSPACE ws, bool noFocus) {
          Pointer::pointerController()->warpTo(middle);
      }
  
@@ -102,10 +102,10 @@ index 1533a386647..2450a97251c 100644
      const static auto PWARPONWORKSPACECHANGE = CConfigValue<Config::INTEGER>("cursor:warp_on_change_workspace");
      const static auto PWARPONMONITORCHANGE   = CConfigValue<Config::INTEGER>("cursor:warp_on_monitor_change");
 diff --git a/src/input/InputManager.cpp b/src/input/InputManager.cpp
-index f42e4868432..f35d15ed149 100644
+index a3cc462f061..d87429ce389 100644
 --- a/src/input/InputManager.cpp
 +++ b/src/input/InputManager.cpp
-@@ -230,16 +230,6 @@ void CInputManager::sendMotionEventsToFocused() {
+@@ -234,16 +234,6 @@ void CInputManager::sendMotionEventsToFocused() {
      if (!Desktop::focusState()->surface() || isConstrained())
          return;
  
@@ -122,7 +122,7 @@ index f42e4868432..f35d15ed149 100644
      const auto SURF = Desktop::focusState()->surface();
  
      if (!SURF)
-@@ -260,6 +250,27 @@ void CInputManager::sendMotionEventsToFocused() {
+@@ -264,6 +254,27 @@ void CInputManager::sendMotionEventsToFocused() {
      if (!BOX)
          return;
  
@@ -130,7 +130,7 @@ index f42e4868432..f35d15ed149 100644
 +        const auto POINTERVIEW = POINTERHLSURF->view();
 +        const auto POINTERLS   = Desktop::View::CLayerSurface::fromView(POINTERVIEW);
 +
-+        bool covered = false;
++        bool       covered = false;
 +        if (POINTERLS && POINTERLS->m_layer <= ZWLR_LAYER_SHELL_V1_LAYER_BOTTOM) {
 +            const auto PWINDOW = Desktop::View::CWindow::fromView(VIEW);
 +            // use the goal box, a window that was just mapped or moved may still be animating

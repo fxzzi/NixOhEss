@@ -1,5 +1,5 @@
 diff --git a/.gitignore b/.gitignore
-index 42ee6d132e4..33d1da9adda 100644
+index 42ee6d132..33d1da9ad 100644
 --- a/.gitignore
 +++ b/.gitignore
 @@ -13,6 +13,7 @@ hyprland.pc
@@ -11,7 +11,7 @@ index 42ee6d132e4..33d1da9adda 100644
  /.pre-commit-config.yaml
  /.vscode/
 diff --git a/src/config/values/ConfigValues.cpp b/src/config/values/ConfigValues.cpp
-index aa73bef7b30..e083a2c39e3 100644
+index aa73bef7b..e083a2c39 100644
 --- a/src/config/values/ConfigValues.cpp
 +++ b/src/config/values/ConfigValues.cpp
 @@ -706,6 +706,8 @@ std::vector<SP<IValue>> Values::getConfigValues() {
@@ -24,10 +24,10 @@ index aa73bef7b30..e083a2c39e3 100644
          /*
           * cursor:
 diff --git a/src/desktop/view/window/Window.cpp b/src/desktop/view/window/Window.cpp
-index bb059b892e0..f6b792e1e59 100644
+index 3c87b1395..796303298 100644
 --- a/src/desktop/view/window/Window.cpp
 +++ b/src/desktop/view/window/Window.cpp
-@@ -1107,31 +1107,33 @@ SP<CWLSurfaceResource> CWindow::getSolitaryResource() const {
+@@ -1108,31 +1108,33 @@ SP<CWLSurfaceResource> CWindow::getSolitaryResource() const {
      if (popupTreeSize())
          return nullptr;
  
@@ -79,10 +79,10 @@ index bb059b892e0..f6b792e1e59 100644
  
      return nullptr;
 diff --git a/src/helpers/Format.cpp b/src/helpers/Format.cpp
-index 2621c247047..8aadc2aa84d 100644
+index 3df3f5542..ecc277b51 100644
 --- a/src/helpers/Format.cpp
 +++ b/src/helpers/Format.cpp
-@@ -214,6 +214,8 @@ DRMFormat NFormatUtils::alphaFormat(DRMFormat prevFormat) {
+@@ -215,6 +215,8 @@ DRMFormat NFormatUtils::alphaFormat(DRMFormat prevFormat) {
          case DRM_FORMAT_XBGR2101010: return DRM_FORMAT_ABGR2101010;
          case DRM_FORMAT_RGBX1010102: return DRM_FORMAT_RGBA1010102;
          case DRM_FORMAT_BGRX1010102: return DRM_FORMAT_BGRA1010102;
@@ -92,20 +92,20 @@ index 2621c247047..8aadc2aa84d 100644
      }
  }
 diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
-index e7323a0ab2b..14a50a296ae 100644
+index ef8196986..29cb37ed7 100644
 --- a/src/output/Monitor.cpp
 +++ b/src/output/Monitor.cpp
-@@ -62,6 +62,9 @@
- #include "notification/NotificationOverlay.hpp"
- #include "MonitorFrameScheduler.hpp"
- #include "../desktop/view/window/Window.hpp"
+@@ -66,6 +66,9 @@
+ #include "../desktop/view/LayerArrangement.hpp"
+ #include "MonitorColorController.hpp"
+ #include "../pointer/cursor/CursorVisibilityController.hpp"
 +#include <cstdint>
 +#include <drm_fourcc.h>
 +#include <hyprgraphics/egl/Egl.hpp>
  #include <hyprutils/memory/UniquePtr.hpp>
  #include <hyprutils/string/String.hpp>
  #include <hyprutils/utils/ScopeGuard.hpp>
-@@ -151,6 +154,9 @@ void CMonitor::onConnect(bool noRule) {
+@@ -156,6 +159,9 @@ void CMonitor::onConnect(bool noRule) {
  
          if (!event.presented) {
              m_damage.damageEntire();
@@ -115,7 +115,7 @@ index e7323a0ab2b..14a50a296ae 100644
              return;
          }
  
-@@ -324,6 +330,7 @@ void CMonitor::onConnect(bool noRule) {
+@@ -329,6 +335,7 @@ void CMonitor::onConnect(bool noRule) {
          LOG(Log::WARN, "state.commit() failed in CMonitor::onCommit");
  
      m_damage.setSize(m_transformedSize);
@@ -123,7 +123,7 @@ index e7323a0ab2b..14a50a296ae 100644
  
      LOG(Log::DEBUG, "Added new monitor with name {} at {:j0} with size {:j0}, pointer {:x}", m_name, m_position, m_pixelSize, rc<uintptr_t>(m_output.get()));
  
-@@ -639,6 +646,7 @@ bool CMonitor::applyMonitorRuleSoft(Config::CMonitorRule&& pMonitorRule) {
+@@ -644,6 +651,7 @@ bool CMonitor::applyMonitorRuleSoft(Config::CMonitorRule&& pMonitorRule) {
      updateMatrix();
  
      m_damage.setSize(m_transformedSize);
@@ -131,7 +131,7 @@ index e7323a0ab2b..14a50a296ae 100644
  
      setMirror(m_activeMonitorRule.m_mirrorOf);
  
-@@ -1052,11 +1060,19 @@ void CMonitor::scheduleFrame(Aquamarine::IOutput::scheduleFrameReason reason) {
+@@ -1057,11 +1065,19 @@ void CMonitor::scheduleFrame(Aquamarine::IOutput::scheduleFrameReason reason) {
  }
  
  void CMonitor::addDamage(const pixman_region32_t* rg) {
@@ -152,7 +152,7 @@ index e7323a0ab2b..14a50a296ae 100644
  }
  
  void CMonitor::addDamage(const CRegion& rg) {
-@@ -1064,14 +1080,22 @@ void CMonitor::addDamage(const CRegion& rg) {
+@@ -1069,14 +1085,22 @@ void CMonitor::addDamage(const CRegion& rg) {
  }
  
  void CMonitor::addDamage(const CBox& box) {
@@ -176,7 +176,7 @@ index e7323a0ab2b..14a50a296ae 100644
  }
  
  bool CMonitor::shouldSkipScheduleFrameOnMouseEvent() {
-@@ -1674,27 +1698,21 @@ uint32_t CMonitor::isSolitaryBlocked(bool full) {
+@@ -1679,27 +1703,21 @@ uint32_t CMonitor::isSolitaryBlocked(bool full) {
          return reasons;
      }
  
@@ -211,7 +211,7 @@ index e7323a0ab2b..14a50a296ae 100644
          if (!full)
              return reasons;
      }
-@@ -1705,25 +1723,7 @@ uint32_t CMonitor::isSolitaryBlocked(bool full) {
+@@ -1710,25 +1728,7 @@ uint32_t CMonitor::isSolitaryBlocked(bool full) {
              return reasons;
      }
  
@@ -238,7 +238,7 @@ index e7323a0ab2b..14a50a296ae 100644
  
      if (!PCANDIDATE) {
          reasons |= SC_CANDIDATE;
-@@ -1743,41 +1743,67 @@ uint32_t CMonitor::isSolitaryBlocked(bool full) {
+@@ -1748,41 +1748,67 @@ uint32_t CMonitor::isSolitaryBlocked(bool full) {
              return reasons;
      }
  
@@ -281,7 +281,7 @@ index e7323a0ab2b..14a50a296ae 100644
 +                return reasons;
 +        }
  
--        if (w->m_workspace == PCANDIDATE->m_workspace && w->isFloating() && w->isAllowedOverFullscreen() && w->presentation().visibleOnMonitor(m_self.lock())) {
+-        if (w->m_workspace == PCANDIDATE->m_workspace && w->isFloating() && w->isAllowedOverFullscreen() && w->presentation().intersectsMonitor(m_self.lock())) {
 -            reasons |= SC_FLOAT;
 +        for (auto const& overlayls : m_layerSurfaceLayers[ZWLR_LAYER_SHELL_V1_LAYER_OVERLAY]) {
 +            if (overlayls->alpha()[LS_ALPHA_FADE]->goal() != 0.F) {
@@ -311,7 +311,7 @@ index e7323a0ab2b..14a50a296ae 100644
 -        reasons |= SC_WORKSPACES;
 -        if (!full)
 -            return reasons;
-+            if (w->m_workspace == PCANDIDATE->m_workspace && w->isFloating() && w->isAllowedOverFullscreen() && w->presentation().visibleOnMonitor(m_self.lock())) {
++            if (w->m_workspace == PCANDIDATE->m_workspace && w->isFloating() && w->isAllowedOverFullscreen() && w->presentation().intersectsMonitor(m_self.lock())) {
 +                reasons |= SC_FLOAT;
 +                if (!full)
 +                    return reasons;
@@ -329,7 +329,7 @@ index e7323a0ab2b..14a50a296ae 100644
      }
  
      // check if it did not open any subsurfaces or shit
-@@ -1797,7 +1823,7 @@ void CMonitor::recheckSolitary() {
+@@ -1802,7 +1828,7 @@ void CMonitor::recheckSolitary() {
      if (isSolitaryBlocked())
          return;
  
@@ -338,7 +338,7 @@ index e7323a0ab2b..14a50a296ae 100644
  }
  
  uint8_t CMonitor::isTearingBlocked(bool full) {
-@@ -2000,15 +2026,16 @@ bool CMonitor::attemptDirectScanout() {
+@@ -2005,15 +2031,16 @@ bool CMonitor::attemptDirectScanout() {
          PSURFACE->presentFeedback(Time::steadyNow(), m_self.lock());
          PROTO::presentation->tagQueued(m_self.lock(), 0, m_tearingState.activelyTearing, m_vrrActive);
  
@@ -359,7 +359,7 @@ index e7323a0ab2b..14a50a296ae 100644
                  m_lastScanout.reset();
                  return false;
              }
-@@ -2136,6 +2163,8 @@ bool CMonitor::attemptDirectScanout() {
+@@ -2141,6 +2168,8 @@ bool CMonitor::attemptDirectScanout() {
  }
  
  void CMonitor::handleDSleave() {
@@ -367,8 +367,8 @@ index e7323a0ab2b..14a50a296ae 100644
 +
      LOG(Log::DEBUG, "Left a direct scanout.");
      m_lastScanout.reset();
-     m_previousFSWindow.reset(); // recalc fs settings
-@@ -2148,6 +2177,8 @@ void CMonitor::handleDSleave() {
+     m_colorController->invalidate(); // recalc fs settings
+@@ -2153,6 +2182,8 @@ void CMonitor::handleDSleave() {
      m_drmFormat   = m_prevDrmFormat;
      m_blurFBDirty = true;
      m_damage.damageEntire();
@@ -377,7 +377,7 @@ index e7323a0ab2b..14a50a296ae 100644
  
      // if swapchain in DS is an 8-bit format whilst we are configured for 10-bit, we may see a visible flicker
      // when leaving DS. Update the swapchain format here before any further rendering to avoid that
-@@ -2644,11 +2675,11 @@ bool CMonitorState::test() {
+@@ -2649,11 +2680,11 @@ bool CMonitorState::test() {
      return m_owner->m_output->test();
  }
  
@@ -391,7 +391,7 @@ index e7323a0ab2b..14a50a296ae 100644
      const auto& STATE   = m_owner->m_output->state->state();
      const auto& MODE    = STATE.mode ? STATE.mode : STATE.customMode;
      if (!MODE) {
-@@ -2656,16 +2687,28 @@ bool CMonitorState::updateSwapchain() {
+@@ -2661,16 +2692,28 @@ bool CMonitorState::updateSwapchain() {
          return true;
      }
  
@@ -424,10 +424,10 @@ index e7323a0ab2b..14a50a296ae 100644
      m_owner->m_output->state->setMode(mode);
      updateSwapchain();
 diff --git a/src/output/Monitor.hpp b/src/output/Monitor.hpp
-index 0f4e587438e..58d26ebd8fe 100644
+index 876c1ba30..7e52367c1 100644
 --- a/src/output/Monitor.hpp
 +++ b/src/output/Monitor.hpp
-@@ -58,6 +58,7 @@ namespace Monitor {
+@@ -59,6 +59,7 @@ namespace Monitor {
  
          bool commit();
          bool test();
@@ -435,7 +435,7 @@ index 0f4e587438e..58d26ebd8fe 100644
          bool updateSwapchain();
          void applyModeWithSwapchain(const SP<Aquamarine::SOutputMode>& mode);
          void applyCustomModeWithSwapchain(const SP<Aquamarine::SOutputMode>& mode);
-@@ -92,6 +93,7 @@ namespace Monitor {
+@@ -93,6 +94,7 @@ namespace Monitor {
  
          CMonitorState               m_state;
          CDamageRing                 m_damage;
@@ -443,8 +443,31 @@ index 0f4e587438e..58d26ebd8fe 100644
  
          SP<Aquamarine::IOutput>     m_output;
          float                       m_refreshRate     = 60; // Hz
+diff --git a/src/output/MonitorColorController.cpp b/src/output/MonitorColorController.cpp
+index eebeb41f1..b10539230 100644
+--- a/src/output/MonitorColorController.cpp
++++ b/src/output/MonitorColorController.cpp
+@@ -10,6 +10,7 @@
+ #include "../protocols/ColorManagement.hpp"
+ #include "../protocols/core/Compositor.hpp"
+ #include "../protocols/types/ContentType.hpp"
++#include "../render/Renderer.hpp"
+ 
+ #include <cstring>
+ 
+@@ -133,7 +134,9 @@ void CMonitorColorController::apply() {
+     const bool  canAutoHDR    = *PAUTOHDR && pMonitor->m_activeMonitorRule.m_iccFile.empty();
+     bool        wantHDR       = configuredHDR;
+ 
+-    const auto  FULLSCREEN_WORKSPACE = pMonitor->getCurrentWorkspace();
++    // use primary WS when current WS is routed to overlay plane
++    const auto  FULLSCREEN_WORKSPACE =
++        Render::renderer()->shouldUseOverlay(pMonitor, pMonitor->m_activeWorkspace) ? pMonitor->m_activeWorkspace : pMonitor->getCurrentWorkspace();
+     const auto  FULLSCREEN_WINDOW    = Fullscreen::controller()->getPresentedFullscreenModes(FULLSCREEN_WORKSPACE).internal == Fullscreen::FSMODE_FULLSCREEN ?
+         Fullscreen::controller()->getPresentedFullscreenWindow(FULLSCREEN_WORKSPACE) :
+         nullptr;
 diff --git a/src/output/MonitorFrameScheduler.cpp b/src/output/MonitorFrameScheduler.cpp
-index cbc3e5b273c..f15006dc1e0 100644
+index cbc3e5b27..f15006dc1 100644
 --- a/src/output/MonitorFrameScheduler.cpp
 +++ b/src/output/MonitorFrameScheduler.cpp
 @@ -77,7 +77,7 @@ void CMonitorFrameScheduler::onPresented() {
@@ -457,10 +480,10 @@ index cbc3e5b273c..f15006dc1e0 100644
      });
  }
 diff --git a/src/protocols/core/Compositor.cpp b/src/protocols/core/Compositor.cpp
-index a15be6c70eb..6369eb7ad89 100644
+index 973b8e7ab..324717edc 100644
 --- a/src/protocols/core/Compositor.cpp
 +++ b/src/protocols/core/Compositor.cpp
-@@ -768,8 +768,16 @@ bool CWLSurfaceResource::hasVisibleSubsurface() {
+@@ -767,8 +767,16 @@ bool CWLSurfaceResource::hasVisibleSubsurface() {
          if (!subsurface || !subsurface->m_surface)
              continue;
  
@@ -480,7 +503,7 @@ index a15be6c70eb..6369eb7ad89 100644
      }
  
 diff --git a/src/render/Context.cpp b/src/render/Context.cpp
-index 6cc099cd33b..05140a2a39e 100644
+index 6cc099cd3..05140a2a3 100644
 --- a/src/render/Context.cpp
 +++ b/src/render/Context.cpp
 @@ -80,12 +80,13 @@ void CRenderContext::reset() {
@@ -506,7 +529,7 @@ index 6cc099cd33b..05140a2a39e 100644
 +    m_active                   = false;
  }
 diff --git a/src/render/Context.hpp b/src/render/Context.hpp
-index fa4356f9f82..d9c9d1f5075 100644
+index fa4356f9f..d9c9d1f50 100644
 --- a/src/render/Context.hpp
 +++ b/src/render/Context.hpp
 @@ -76,11 +76,12 @@ namespace Render {
@@ -528,11 +551,11 @@ index fa4356f9f82..d9c9d1f5075 100644
          struct {
              bool fakeFrame            = false;
 diff --git a/src/render/GLRenderer.cpp b/src/render/GLRenderer.cpp
-index 6520828bde7..12e1ff9d207 100644
+index f6e026650..ace0d6849 100644
 --- a/src/render/GLRenderer.cpp
 +++ b/src/render/GLRenderer.cpp
-@@ -31,6 +31,8 @@
- #include "./gl/blur/Provider.hpp"
+@@ -32,6 +32,8 @@
+ #include "../output/Damage.hpp"
  
  #include <cstdint>
 +#include <hyprutils/math/Box.hpp>
@@ -540,7 +563,7 @@ index 6520828bde7..12e1ff9d207 100644
  #include <ranges>
  #include <hyprutils/memory/SharedPtr.hpp>
  #include <hyprutils/memory/UniquePtr.hpp>
-@@ -135,6 +137,28 @@ SRenderResult CHyprGLRenderer::endRender(const std::function<void()>& renderingD
+@@ -136,6 +138,28 @@ SRenderResult CHyprGLRenderer::endRender(const std::function<void()>& renderingD
          .finalDamage = m_context.m_data.damage,
      };
  
@@ -570,10 +593,10 @@ index 6520828bde7..12e1ff9d207 100644
          PMONITOR->m_output->state->setBuffer(m_context.m_currentBuffer);
  
 diff --git a/src/render/OpenGL.cpp b/src/render/OpenGL.cpp
-index a314d3123cc..1f0064a7548 100644
+index 2427f483b..65fc08b07 100644
 --- a/src/render/OpenGL.cpp
 +++ b/src/render/OpenGL.cpp
-@@ -851,6 +851,21 @@ bool CHyprOpenGLImpl::begin(CRenderContext& ctx, PHLMONITOR pMonitor, const CReg
+@@ -809,6 +809,21 @@ bool CHyprOpenGLImpl::begin(CRenderContext& ctx, PHLMONITOR pMonitor, const CReg
      return true;
  }
  
@@ -595,7 +618,7 @@ index a314d3123cc..1f0064a7548 100644
  void CHyprOpenGLImpl::end(CRenderContext& ctx) {
      static auto PZOOMDISABLEAA = CConfigValue<Config::BOOL>("cursor:zoom_disable_aa");
      auto&       m_renderData   = ctx.m_data;
-@@ -865,18 +880,31 @@ void CHyprOpenGLImpl::end(CRenderContext& ctx) {
+@@ -823,18 +838,31 @@ void CHyprOpenGLImpl::end(CRenderContext& ctx) {
      if LIKELY (ctx.m_gl.offloadedFramebuffer) {
          ctx.m_data.damage = ctx.m_data.finalDamage;
          if UNLIKELY (ctx.m_mode != RENDER_MODE_NORMAL) {
@@ -635,7 +658,7 @@ index a314d3123cc..1f0064a7548 100644
              blend(true);
          } else {
              CBox monbox = {0, 0, m_renderData.pMonitor->m_transformedSize.x, m_renderData.pMonitor->m_transformedSize.y};
-@@ -1506,7 +1534,7 @@ WP<CShader> CHyprOpenGLImpl::renderToFBInternal(CRenderContext& ctx, SP<ITexture
+@@ -1465,7 +1493,7 @@ WP<CShader> CHyprOpenGLImpl::renderToFBInternal(CRenderContext& ctx, SP<ITexture
          default: RASSERT(false, "tex->m_iTarget unsupported!");
      }
  
@@ -645,7 +668,7 @@ index a314d3123cc..1f0064a7548 100644
  
      const auto surface                       = ctx.m_data.surface;
 diff --git a/src/render/OpenGL.hpp b/src/render/OpenGL.hpp
-index 7c1bd6dc41c..6b70d4ba86c 100644
+index e38a4dcab..a689fb82b 100644
 --- a/src/render/OpenGL.hpp
 +++ b/src/render/OpenGL.hpp
 @@ -183,6 +183,7 @@ namespace Render::GL {
@@ -665,10 +688,10 @@ index 7c1bd6dc41c..6b70d4ba86c 100644
          void setViewport(GLint x, GLint y, GLsizei width, GLsizei height);
          void setCapStatus(int cap, bool status);
 diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
-index e20776d17ad..a454b40d6b3 100644
+index cbb001725..cc551129d 100644
 --- a/src/render/Renderer.cpp
 +++ b/src/render/Renderer.cpp
-@@ -334,7 +334,7 @@ bool IHyprRenderer::shouldRenderWindow(PHLWINDOW pWindow) {
+@@ -196,7 +196,7 @@ WP<Render::GL::CHyprOpenGLImpl> IHyprRenderer::glBackend() {
  
  bool IHyprRenderer::shouldRenderMonitor(PHLMONITOR monitor) {
      static auto PDAMAGETRACKINGMODE = CConfigValue<Config::INTEGER>("debug:damage_tracking");
@@ -677,7 +700,7 @@ index e20776d17ad..a454b40d6b3 100644
  
      if (!hasChanged && *PDAMAGETRACKINGMODE != DAMAGE_TRACKING_NONE && monitor->m_forceFullFrames == 0)
          return false;
-@@ -342,6 +342,28 @@ bool IHyprRenderer::shouldRenderMonitor(PHLMONITOR monitor) {
+@@ -204,6 +204,28 @@ bool IHyprRenderer::shouldRenderMonitor(PHLMONITOR monitor) {
      return true;
  }
  
@@ -697,7 +720,7 @@ index e20776d17ad..a454b40d6b3 100644
 +
 +    if (*POVER == 3) {
 +        const auto FS_WINDOW = Fullscreen::controller()->getFullscreenWindow(pWorkspace);
-+        return FS_WINDOW && FS_WINDOW->getContentType() == CONTENT_TYPE_GAME;
++        return FS_WINDOW && FS_WINDOW->getContentType() == NContentType::CONTENT_TYPE_GAME;
 +    }
 +
 +    return true;
@@ -705,8 +728,8 @@ index e20776d17ad..a454b40d6b3 100644
 +
  bool IHyprRenderer::shouldRenderWindowInScene(PHLWINDOW window, PHLMONITOR monitor, PHLWORKSPACE workspace, eSceneMode mode) {
      if (mode == eSceneMode::MONITOR)
-         return sceneSelectsWindow(mode, {.monitorVisible = shouldRenderWindow(window, monitor)});
-@@ -1158,12 +1180,12 @@ void IHyprRenderer::renderMonitorBackground(CRenderContext& ctx, PHLMONITOR pMon
+         return sceneSelectsWindow(mode, {.monitorVisible = window->presentation().visibleOn(monitor)});
+@@ -1020,12 +1042,12 @@ void IHyprRenderer::renderMonitorBackground(CRenderContext& ctx, PHLMONITOR pMon
  }
  
  void IHyprRenderer::renderAllClientsForWorkspace(CRenderContext& ctx, PHLMONITOR pMonitor, PHLWORKSPACE pWorkspace, const Time::steady_tp& time, const Vector2D& translate,
@@ -722,7 +745,7 @@ index e20776d17ad..a454b40d6b3 100644
      static auto PXPMODE          = CConfigValue<Config::BOOL>("render:xp_mode");
      static auto PSESSIONLOCKXRAY = CConfigValue<Config::BOOL>("misc:session_lock_xray");
  
-@@ -1221,103 +1243,109 @@ void IHyprRenderer::renderAllClientsForWorkspace(CRenderContext& ctx, PHLMONITOR
+@@ -1083,103 +1105,109 @@ void IHyprRenderer::renderAllClientsForWorkspace(CRenderContext& ctx, PHLMONITOR
      }
  
      const auto SHELL_WORKSPACE = mode == eSceneMode::MONITOR ? nullptr : pWorkspace;
@@ -905,7 +928,7 @@ index e20776d17ad..a454b40d6b3 100644
  }
  
  void IHyprRenderer::renderIME(CRenderContext& ctx, PHLMONITOR pMonitor, const Time::steady_tp& now, const CBox& geometry) {
-@@ -1875,12 +1903,26 @@ bool IHyprRenderer::beginRender(PHLMONITOR pMonitor, CRegion& damage, eRenderMod
+@@ -1737,12 +1765,26 @@ bool IHyprRenderer::beginRender(PHLMONITOR pMonitor, CRegion& damage, eRenderMod
      int bufferAge = 0;
  
      if (!buffer) {
@@ -934,7 +957,7 @@ index e20776d17ad..a454b40d6b3 100644
      } else
          m_context.m_currentBuffer = buffer;
  
-@@ -1898,6 +1940,15 @@ bool IHyprRenderer::beginRender(PHLMONITOR pMonitor, CRegion& damage, eRenderMod
+@@ -1760,6 +1802,15 @@ bool IHyprRenderer::beginRender(PHLMONITOR pMonitor, CRegion& damage, eRenderMod
  
          if (pMonitor->needsACopyFB())
              damage.add(pMonitor->resources()->pendingMirrorFBDamage());
@@ -950,7 +973,7 @@ index e20776d17ad..a454b40d6b3 100644
      }
  
      const auto res = beginRenderInternal(m_context, pMonitor, damage, simple);
-@@ -1921,13 +1972,66 @@ bool IHyprRenderer::beginRender(PHLMONITOR pMonitor, CRegion& damage, eRenderMod
+@@ -1783,13 +1834,66 @@ bool IHyprRenderer::beginRender(PHLMONITOR pMonitor, CRegion& damage, eRenderMod
      return true;
  }
  
@@ -1017,7 +1040,7 @@ index e20776d17ad..a454b40d6b3 100644
      finishRender();
  }
  
-@@ -2252,6 +2356,7 @@ void IHyprRenderer::renderMonitor(PHLMONITOR pMonitor, bool commit) {
+@@ -2114,6 +2218,7 @@ void IHyprRenderer::renderMonitor(PHLMONITOR pMonitor, bool commit) {
      static auto                                  PDAMAGEBLINK        = CConfigValue<Config::BOOL>("debug:damage_blink");
      static auto                                  PSOLDAMAGE          = CConfigValue<Config::BOOL>("debug:render_solitary_wo_damage");
      static auto                                  PVFR                = CConfigValue<Config::BOOL>("debug:vfr");
@@ -1025,7 +1048,7 @@ index e20776d17ad..a454b40d6b3 100644
  
      static int                                   damageBlinkCleanup = 0; // because double-buffered
  
-@@ -2298,7 +2403,7 @@ void IHyprRenderer::renderMonitor(PHLMONITOR pMonitor, bool commit) {
+@@ -2160,7 +2265,7 @@ void IHyprRenderer::renderMonitor(PHLMONITOR pMonitor, bool commit) {
  
      // needsFrame can be cleared by commits that didnt consume our damage like a
      // commit while a pageflip was in flight, so pending damage must keep the frame alive.
@@ -1034,7 +1057,7 @@ index e20776d17ad..a454b40d6b3 100644
          return;
  
      if (!pMonitor->m_commitCoordinator->canBeginFrame()) {
-@@ -2317,9 +2422,47 @@ void IHyprRenderer::renderMonitor(PHLMONITOR pMonitor, bool commit) {
+@@ -2179,9 +2284,47 @@ void IHyprRenderer::renderMonitor(PHLMONITOR pMonitor, bool commit) {
      if (pMonitor->m_output->state->state().presentationMode != presentationMode)
          pMonitor->m_output->state->setPresentationMode(presentationMode);
  
@@ -1073,7 +1096,7 @@ index e20776d17ad..a454b40d6b3 100644
 +
 +    bool overlayPassDone = false;
      if (canAttemptDirectScanout) {
-         handleFullscreenSettings(pMonitor);
+         pMonitor->m_colorController->apply();
 +        if (usingOverlay && renderOverlayPass(pMonitor, NOW, renderOptions))
 +            overlayPassDone = true;
          if (pMonitor->attemptDirectScanout()) {
@@ -1082,7 +1105,7 @@ index e20776d17ad..a454b40d6b3 100644
              return;
          } else if (!pMonitor->m_lastScanout.expired() || pMonitor->m_directScanoutIsActive)
              pMonitor->handleDSleave();
-@@ -2327,8 +2470,6 @@ void IHyprRenderer::renderMonitor(PHLMONITOR pMonitor, bool commit) {
+@@ -2189,8 +2332,6 @@ void IHyprRenderer::renderMonitor(PHLMONITOR pMonitor, bool commit) {
  
      Event::bus()->m_events.render.pre.emit(pMonitor);
  
@@ -1091,7 +1114,7 @@ index e20776d17ad..a454b40d6b3 100644
      if (!shouldRenderMonitor(pMonitor) && damageBlinkCleanup == 0)
          return;
  
-@@ -2351,32 +2492,6 @@ void IHyprRenderer::renderMonitor(PHLMONITOR pMonitor, bool commit) {
+@@ -2213,32 +2354,6 @@ void IHyprRenderer::renderMonitor(PHLMONITOR pMonitor, bool commit) {
  
      TRACY_GPU_ZONE("Render");
  
@@ -1124,7 +1147,7 @@ index e20776d17ad..a454b40d6b3 100644
      std::optional<Monitor::CDamageRing::CTransaction> damageTransaction;
      if (!beginRender(pMonitor, damage, RENDER_MODE_NORMAL, {}, nullptr, false, renderOptions, &damageTransaction)) {
          LOG(Log::ERR, "renderer: couldn't beginRender()!");
-@@ -2413,7 +2528,7 @@ void IHyprRenderer::renderMonitor(PHLMONITOR pMonitor, bool commit) {
+@@ -2275,7 +2390,7 @@ void IHyprRenderer::renderMonitor(PHLMONITOR pMonitor, bool commit) {
                       RENDER_PASS_MAIN /* solitary = no popups */);
      else if (!finalDamage.empty()) {
          const bool    IS_MIRROR = pMonitor->isMirror();
@@ -1133,7 +1156,7 @@ index e20776d17ad..a454b40d6b3 100644
          scene.draw(ctx, NOW);
  
          if (IS_MIRROR)
-@@ -2472,6 +2587,18 @@ void IHyprRenderer::renderMonitor(PHLMONITOR pMonitor, bool commit) {
+@@ -2334,6 +2449,18 @@ void IHyprRenderer::renderMonitor(PHLMONITOR pMonitor, bool commit) {
  
      TRACY_GPU_COLLECT;
  
@@ -1152,19 +1175,7 @@ index e20776d17ad..a454b40d6b3 100644
      CRegion    frameDamage{renderResult.finalDamage};
  
      const auto TRANSFORM = Math::invertTransform(pMonitor->m_transform);
-@@ -2611,8 +2738,9 @@ void IHyprRenderer::handleFullscreenSettings(PHLMONITOR pMonitor) {
-     const bool  canAutoHDR    = *PAUTOHDR && pMonitor->m_activeMonitorRule.m_iccFile.empty();
-     bool        wantHDR       = configuredHDR;
- 
--    const auto  FULLSCREEN_WORKSPACE = pMonitor->getCurrentWorkspace();
--    const auto  FULLSCREEN_WINDOW    = Fullscreen::controller()->getPresentedFullscreenModes(FULLSCREEN_WORKSPACE).internal == Fullscreen::FSMODE_FULLSCREEN ?
-+    // use primary WS when current WS is routed to overlay plane
-+    const auto FULLSCREEN_WORKSPACE = shouldUseOverlay(pMonitor, pMonitor->m_activeWorkspace) ? pMonitor->m_activeWorkspace : pMonitor->getCurrentWorkspace();
-+    const auto FULLSCREEN_WINDOW    = Fullscreen::controller()->getPresentedFullscreenModes(FULLSCREEN_WORKSPACE).internal == Fullscreen::FSMODE_FULLSCREEN ?
-         Fullscreen::controller()->getPresentedFullscreenWindow(FULLSCREEN_WORKSPACE) :
-         nullptr;
- 
-@@ -2797,7 +2925,7 @@ bool IHyprRenderer::commitPendingAndDoExplicitSync(PHLMONITOR pMonitor, std::opt
+@@ -2400,7 +2527,7 @@ bool IHyprRenderer::commitPendingAndDoExplicitSync(PHLMONITOR pMonitor, std::opt
      return ok;
  }
  
@@ -1173,7 +1184,7 @@ index e20776d17ad..a454b40d6b3 100644
      Vector2D translate = {geometry.x, geometry.y};
      float    scale     = sc<float>(geometry.width) / pMonitor->m_transformedSize.x;
  
-@@ -2809,7 +2937,7 @@ void IHyprRenderer::renderWorkspace(CRenderContext& ctx, PHLMONITOR pMonitor, PH
+@@ -2412,7 +2539,7 @@ void IHyprRenderer::renderWorkspace(CRenderContext& ctx, PHLMONITOR pMonitor, PH
          translate = Vector2D{};
      }
  
@@ -1183,10 +1194,10 @@ index e20776d17ad..a454b40d6b3 100644
  
  void IHyprRenderer::renderWorkspace(CRenderContext& ctx, PHLWORKSPACE workspace, const Time::steady_tp& now, eSceneMode mode) {
 diff --git a/src/render/Renderer.hpp b/src/render/Renderer.hpp
-index 2a650610504..68779863bbd 100644
+index 846b1f15a..db0289f00 100644
 --- a/src/render/Renderer.hpp
 +++ b/src/render/Renderer.hpp
-@@ -109,6 +109,17 @@ namespace Render {
+@@ -102,11 +102,23 @@ namespace Render {
              RT_VK = 2,
          };
  
@@ -1204,7 +1215,13 @@ index 2a650610504..68779863bbd 100644
          virtual eType                   type() = 0;
          WP<Render::GL::CHyprOpenGLImpl> glBackend();
  
-@@ -280,8 +291,17 @@ namespace Render {
+         void                            renderMonitor(PHLMONITOR pMonitor, bool commit = true);
+         bool                            shouldRenderMonitor(PHLMONITOR);
++        virtual bool                    shouldUseOverlay(PHLMONITOR pMonitor, PHLWORKSPACE pWorkspace, bool isSolitary = false);
+ 
+         void                            ensureLockTexturesRendered(bool load);
+         void                            renderLockscreen(CRenderContext& ctx, PHLMONITOR pMonitor, const Time::steady_tp& now, const CBox& geometry);
+@@ -244,8 +256,17 @@ namespace Render {
          // otherwise, it will be the one used.
          bool beginRender(PHLMONITOR pMonitor, CRegion& damage, eRenderMode mode = RENDER_MODE_NORMAL, SP<IHLBuffer> buffer = {}, SP<IFramebuffer> fb = nullptr, bool simple = false,
                           const SRenderOptions& options = {}, std::optional<Monitor::CDamageRing::CTransaction>* damageTransaction = nullptr);
@@ -1213,30 +1230,26 @@ index 2a650610504..68779863bbd 100644
 +        void commitOverlayRender(PHLMONITOR pMonitor, const CRegion& drawnDamage);
 +        void abortOverlayRender();
 +        bool renderOverlayPass(PHLMONITOR pMonitor, const Time::steady_tp& now, const SRenderOptions& options = {});
- 
--        virtual bool beginRenderInternal(CRenderContext& ctx, PHLMONITOR pMonitor, CRegion& damage, bool simple = false) {
++
 +        // overlay ring transaction, opened by beginRender(RENDER_MODE_TO_OVERLAY) and closed by
 +        // commitOverlayRender / abortOverlayRender once the pass has run
 +        std::optional<Monitor::CDamageRing::CTransaction> m_overlayTransaction;
-+
+ 
+-        virtual bool beginRenderInternal(CRenderContext& ctx, PHLMONITOR pMonitor, CRegion& damage, bool simple = false) {
 +        virtual bool                                      beginRenderInternal(CRenderContext& ctx, PHLMONITOR pMonitor, CRegion& damage, bool simple = false) {
              return false;
          };
          virtual bool beginFullFakeRenderInternal(CRenderContext& ctx, PHLMONITOR pMonitor, CRegion& damage, SP<IFramebuffer> fb, bool simple = false) {
-@@ -302,9 +322,11 @@ namespace Render {
+@@ -265,7 +286,7 @@ namespace Render {
+         SP<ITexture>         m_lockTtyTextTexture;
  
-         void                 handleFullscreenSettings(PHLMONITOR pMonitor);
- 
-+        virtual bool         shouldUseOverlay(PHLMONITOR pMonitor, PHLWORKSPACE pWorkspace, bool isSolitary = false);
-+
          // old private:
-         void arrangeLayerArray(PHLMONITOR, const std::vector<PHLLSREF>&, bool, CBox*);
 -        void renderWorkspace(CRenderContext& ctx, PHLMONITOR pMonitor, PHLWORKSPACE pWorkspace, const Time::steady_tp& now, const CBox& geometry);
 +        void renderWorkspace(CRenderContext& ctx, PHLMONITOR pMonitor, PHLWORKSPACE pWorkspace, const Time::steady_tp& now, const CBox& geometry, eRenderLayers layers = RL_ALL);
          void renderWorkspace(CRenderContext& ctx, PHLWORKSPACE workspace, const Time::steady_tp& now, eSceneMode mode);
          void renderIME(CRenderContext& ctx, PHLMONITOR pMonitor, const Time::steady_tp& now, const CBox& geometry);
          void renderWorkspaceWindowsFullscreen(CRenderContext& ctx, PHLMONITOR, PHLWORKSPACE,
-@@ -314,9 +336,9 @@ namespace Render {
+@@ -275,9 +296,9 @@ namespace Render {
                                      const Time::steady_tp&); // renders workspace windows (no fullscreen) (tiled, floating, pinned, but no special)
          void renderWorkspaceWindows(CRenderContext& ctx, PHLMONITOR, PHLWORKSPACE, const Time::steady_tp&, eSceneMode);
          void renderAllClientsForWorkspace(CRenderContext& ctx, PHLMONITOR pMonitor, PHLWORKSPACE pWorkspace, const Time::steady_tp& now, const Vector2D& translate = {0, 0},
@@ -1249,7 +1262,7 @@ index 2a650610504..68779863bbd 100644
                            bool standalone = false);
          void renderLayer(CRenderContext& ctx, PHLLS, PHLMONITOR, const Time::steady_tp&, bool popups = false, bool lockscreen = false, bool workspaceScene = false);
 diff --git a/src/render/scene/MonitorScene.cpp b/src/render/scene/MonitorScene.cpp
-index 2888e797e51..119ae8b08ef 100644
+index 2888e797e..119ae8b08 100644
 --- a/src/render/scene/MonitorScene.cpp
 +++ b/src/render/scene/MonitorScene.cpp
 @@ -6,7 +6,7 @@
@@ -1271,7 +1284,7 @@ index 2888e797e51..119ae8b08ef 100644
  
      // Render IME above the lockscreen so it can be used to unlock the session.
 diff --git a/src/render/scene/MonitorScene.hpp b/src/render/scene/MonitorScene.hpp
-index c4ed9bcbe5e..bcb963c78bb 100644
+index c4ed9bcbe..bcb963c78 100644
 --- a/src/render/scene/MonitorScene.hpp
 +++ b/src/render/scene/MonitorScene.hpp
 @@ -1,16 +1,18 @@
@@ -1296,7 +1309,7 @@ index c4ed9bcbe5e..bcb963c78bb 100644
      };
  }
 diff --git a/src/render/types.hpp b/src/render/types.hpp
-index 4f827cf3836..554dfd92054 100644
+index 4f827cf38..554dfd920 100644
 --- a/src/render/types.hpp
 +++ b/src/render/types.hpp
 @@ -38,6 +38,7 @@ namespace Render {

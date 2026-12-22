@@ -77,6 +77,8 @@ patches = [
   "https://github.com/hyprwm/Hyprland/pull/14655",
   # cm: default SDR EOTF to gamma22
   "https://github.com/hyprwm/Hyprland/pull/17290",
+  # compositor: propagate commits to synced children of desynced subsurfaces
+  "https://github.com/hyprwm/Hyprland/pull/17305",
 ]
 
 [inputs.niqspkgs]

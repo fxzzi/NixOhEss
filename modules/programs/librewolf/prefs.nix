@@ -31,17 +31,19 @@ let
     "privacy.resistFingerprinting" = false;
     "privacy.clearOnShutdown.history" = false;
     "privacy.clearOnShutdown.cookies" = false;
+    "browser.cache.disk.enable" = true;
 
     # Stop weirdness when relaunching browser sometimes
     "browser.sessionstore.resume_from_crash" = false;
     "browser.startup.couldRestoreSession.count" = 0;
 
-    # enable vulkan video decoding
-    "media.hardware-video-decoding-vulkan.enabled" = true;
-    # broken on nv, see <https://bugzilla.mozilla.org/show_bug.cgi?id=2108114>
-    "media.hardware-video-decoding-vulkan.direct-export.enabled" = !config.cfg.hardware.nvidia.enable;
-    # needed for vkvideo to trigger on nv
-    "media.hardware-video-decoding-vulkan.force-enabled" = config.cfg.hardware.nvidia.enable;
+    # use vulkan-video where possible
+    # except nvidia, see <https://bugzilla.mozilla.org/show_bug.cgi?id=2108114>
+    "media.hardware-video-decoding-vulkan.enabled" = !config.cfg.hardware.nvidia.enable;
+    "media.hardware-video-decoding-vulkan.direct-export.enabled" = true;
+
+    # allow nvidia-vaapi-driver
+    "media.hardware-video-decoding.force-enabled" = config.cfg.hardware.nvidia.enable;
 
     # Mouse behavior
     "middlemouse.paste" = false;
@@ -100,8 +102,8 @@ let
     # nova looks like crap
     "browser.nova.enabled" = false;
 
-    # enable webrender, can help performance
-    "gfx.webrender.all" = true;
+    # enable webrender-compositor, can help with power usage
+    "gfx.webrender.compositor.force-enabled" = true;
 
     # DNS over HTTPS
     "network.trr.mode" = 2; # 2: allows fallback to system DNS
