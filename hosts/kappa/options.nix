@@ -1,7 +1,7 @@
 { config, pkgs, ... }: {
   cfg = {
     core = {
-      kernel.type = "rc";
+      kernel.type = "latest";
       smoothScroll = false;
       limine.timeout = 0.25;
     };

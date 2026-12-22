@@ -17,7 +17,7 @@
     "nix-gaming": "github:fufexan/nix-gaming",
     "nixcord": "github:4evy/nixcord",
     "nixos-core": "github:manic-systems/nixos-core",
-    "nixpkgs": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst",
+    "nixpkgs": "https://channels.nixos.org/nixos-unstable-small/nixexprs.tar.zst",
     "nvf": "github:NotAShelf/nvf",
     "obs-kmscap": "github:fxzzi/obs-kmscap",
     "rags": "github:NotAShelf/rags",
@@ -247,14 +247,14 @@
   },
   "nixpkgs": {
     "type": "tarball",
-    "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1143916.23bf3288d87f/nixexprs.tar.zst?lastModified=1797460341&rev=23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
-    "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
-    "narHash": "sha256-vaHcLEvJYSWZxA8JACbMyoInlrige/XJbC8mJBsitds=",
-    "lastModified": 1797460341,
+    "url": "https://releases.nixos.org/nixos/unstable-small/nixos-27.05pre1147353.41313869bff0/nixexprs.tar.zst?lastModified=1797900593&rev=41313869bff02ea15daf55894dbfa311bb6af095",
+    "rev": "41313869bff02ea15daf55894dbfa311bb6af095",
+    "narHash": "sha256-1uDr8fHKGMhqTYU1phRAVrpZVCwOsaj9l1MA8HP4M94=",
+    "lastModified": 1797900593,
     "patched": {
-      "path": "/nix/store/45lrll8dz00vibzky7zmyjs7fg3pyd2q-source",
-      "narHash": "sha256-JyGUDDMnb6E8LI51GAm6HN7lzQ+BLHUV1g0bJtUUn5w=",
-      "lastModified": 1797460341,
+      "path": "/nix/store/015d9dzkzd3jvim13yff9aapzljysr8z-source",
+      "narHash": "sha256-xpdPEjnmdRBr23qUPRrcdCxedi7Ws1ULRtqrn8n7nDs=",
+      "lastModified": 1797900593,
       "patches": [
         {
           "source": "https://github.com/NixOS/nixpkgs/pull/533027",
@@ -269,16 +269,9 @@
           "file": "patches/nixpkgs/pr-603098.patch",
           "sha256": "82441f259627346d903cce358c36f7f6eb8715a32972bf11f2ed52939b16c49a",
           "head": "841017cee49ad597438b7f8301400fbfafafb708"
-        },
-        {
-          "source": "https://github.com/NixOS/nixpkgs/pull/603433",
-          "url": "https://github.com/NixOS/nixpkgs/pull/603433",
-          "file": "patches/nixpkgs/pr-603433.patch",
-          "sha256": "c4f6f9efbe416c95498c324a16c7b5c1a515968b35975146e3f095f2c9b1c2ce",
-          "head": "a2a8c53c8d4c78029da072b2c4c9b71483d4e4c2"
         }
       ],
-      "diff": "cd1b14c1f1d1f4fc6a9037e3dc35806daa7f4dab785c5a3073581da5112bca9b"
+      "diff": "a5b27aaa705cd4494779d4013e03b3e0e20b9d2441425b71223b0a240d429691"
     }
   },
   "nvf": {
