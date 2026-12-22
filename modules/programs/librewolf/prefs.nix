@@ -38,7 +38,9 @@ let
 
     # enable vulkan video decoding
     "media.hardware-video-decoding-vulkan.enabled" = true;
-    "media.hardware-video-decoding-vulkan.direct-export.enabled" = true;
+    # broken on nv, see <https://bugzilla.mozilla.org/show_bug.cgi?id=2108114>
+    "media.hardware-video-decoding-vulkan.direct-export.enabled" = !config.cfg.hardware.nvidia.enable;
+    # needed for vkvideo to trigger on nv
     "media.hardware-video-decoding-vulkan.force-enabled" = config.cfg.hardware.nvidia.enable;
 
     # Mouse behavior
