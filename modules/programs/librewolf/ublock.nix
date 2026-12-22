@@ -157,6 +157,22 @@ in
           ! make the video thumbnails in the sidebar smaller again
           www.youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.kevlar_watch_secondary_max_width, 410)
           www.youtube.com###related a:is(.yt-lockup-view-model__content-image,.ytLockupViewModelContentImage), #related ytd-thumbnail:style( width: 170px !important; )
+
+          ! revert the stupid ass side rail
+          youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.web_side_rail_hide_below_player_description, false)
+          youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.web_side_rail_hide_live_chat_teaser, false)
+          youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.web_side_rail_hide_youchat_action_button, false)
+          youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.web_side_rail_number_shortcuts, false)
+          youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.web_side_rail_persistent_panels, false)
+          youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.web_side_rail_with_border, false)
+          youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.web_enable_sd_ep_open_on_title_click, false)
+          youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.web_enable_top_right_watch_metadata, false)
+          youtube.com##.ytSideRailViewModelHost 
+          ! Might not do anything 
+          youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.enable_web_side_rail, false)
+          youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.web_stamp_ai_summary_in_sd, false)
+          youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.web_enable_single_line_title_metadata, false)
+          youtube.com##+js(set, yt.config_.EXPERIMENT_FLAGS.web_comments_leave_behind_opens_panel, false)
         ''
       );
     };
