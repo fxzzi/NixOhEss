@@ -12,6 +12,7 @@
     "hjem": "github:feel-co/hjem",
     "hush": "git+ssh://git@git.notashelf.dev:33/notashelf/hush",
     "hyprland": "github:hyprwm/Hyprland",
+    "lact": "github:ilya-zlobintsev/LACT",
     "niqspkgs": "github:diniamo/niqspkgs",
     "nix-gaming": "github:fufexan/nix-gaming",
     "nixcord": "github:4evy/nixcord",
@@ -109,9 +110,9 @@
     "type": "github",
     "owner": "feel-co",
     "repo": "hjem",
-    "rev": "c16b1c02a27e93e6102c2b4814c521bc5127c652",
-    "narHash": "sha256-Np6rVRWsKrhy4C3B97fC1Ru7dQ7I7QHRWbiB+uVxj60=",
-    "lastModified": 1797214812,
+    "rev": "30de372598c69d4e9e60d8dc475b94ade5374f6d",
+    "narHash": "sha256-olKRa9I/qbBn7Al2xLxLUNc4Bv+vYikOXwHlxkswUTw=",
+    "lastModified": 1797908924,
     "public": true
   },
   "hush": {
@@ -126,13 +127,13 @@
     "type": "github",
     "owner": "hyprwm",
     "repo": "Hyprland",
-    "rev": "9c78b84e74d768ab96da086ee959a875d1803374",
-    "narHash": "sha256-9wD4jl5pSQp1TipIE4JrjNkX0HHNQd7Vv/0bSNy2OK0=",
-    "lastModified": 1797766271,
+    "rev": "f8f9425637746880df0a23662c4d892e9ed86c6e",
+    "narHash": "sha256-gDZU8wyeBQxP0kaqUo3mJYF6uiOvGnvV7W5FKgIlWOs=",
+    "lastModified": 1797870083,
     "patched": {
-      "path": "/nix/store/krgw9fsyhd538j12ijr5iisp55pr6zf2-source",
-      "narHash": "sha256-en1UTNZXKzsVJ9/38dOQaXM9e88SjM/hQp4ZtIj6ujQ=",
-      "lastModified": 1797766271,
+      "path": "/nix/store/vp41p5zsz8bszsgf574f2y9cbn3b2g08-source",
+      "narHash": "sha256-WCgQAbk9lbsY24JZ+2y/rxPSTiY+IiRegMTeCduzZfQ=",
+      "lastModified": 1797870083,
       "patches": [
         {
           "source": "https://github.com/hyprwm/Hyprland/pull/17042",
@@ -182,6 +183,21 @@
     "narHash": "sha256-Lp4jPLFf3C5RY0cKJKYzHxbayKlVOvDWNSXUZk3b5Qo=",
     "lastModified": 1797376869
   },
+  "lact": {
+    "type": "github",
+    "owner": "ilya-zlobintsev",
+    "repo": "LACT",
+    "rev": "afacfe0d39afaced3231854d7bde4e33eaf568e5",
+    "narHash": "sha256-40O4w46+7sfakykPMcc9RC1qZhJO9p8JrzQHxfPbUnk=",
+    "lastModified": 1797884585,
+    "archive": {
+      "hash": "sha256-k0XCp6LoM0Jc/FWys//JaiAUV8tNZkgsWHsPMCreYGU=",
+      "outHash": "sha256-U3HnJL4HPMt+Fh6sFGdGEgj1DGqos8NlovhPKsS6lFM="
+    },
+    "public": true,
+    "tag": "v0.10.2",
+    "version": "0.10.2"
+  },
   "niqspkgs": {
     "type": "github",
     "owner": "diniamo",
@@ -198,12 +214,12 @@
     "type": "github",
     "owner": "fufexan",
     "repo": "nix-gaming",
-    "rev": "c9c2ae12b6eb81ffb285476cfcf09bf818156aab",
-    "narHash": "sha256-2E+EFnGR/5ZfgCsfQ+aTPLJEuTn6eH6S5dcohidkNfg=",
-    "lastModified": 1797740057,
+    "rev": "5c60b8358f43f5844399c82f89cc95e1a399e7a1",
+    "narHash": "sha256-oyud6d4hIci2W9N3gNnJlMUsKAUKBFXiLabFGdBb8NQ=",
+    "lastModified": 1797889500,
     "archive": {
-      "hash": "sha256-saIyBCgIBUNgWB3dkQfxDyWjKYtl6B/P57LsjhYlEKw=",
-      "outHash": "sha256-p0bYlLRXmDwEE7caGHx/dGV+9dphGDe9vahDWHSJm5w="
+      "hash": "sha256-QCbEhTPb42/it1r32y47zErDPuj4Mv0ouyzNRfSelMo=",
+      "outHash": "sha256-j90VD9faqa+1ayQsPAIennUI5QmFChxNirEXkj7DHjw="
     },
     "public": true
   },
@@ -211,12 +227,12 @@
     "type": "github",
     "owner": "4evy",
     "repo": "nixcord",
-    "rev": "a13618b04938fe0a4ddfa9fda522397f8a666814",
-    "narHash": "sha256-kAEYogirv768VDaBQi0Ufc2rjGrNebS6CMtvMZQdfUQ=",
-    "lastModified": 1797787317,
+    "rev": "071d1a89d39cba67f5c313421cd60cd99300a5c6",
+    "narHash": "sha256-z9jqHunWj3wsj+uFIo9UeaXKYQfEWER84PVZh/w2R2s=",
+    "lastModified": 1797875856,
     "archive": {
-      "hash": "sha256-qa+fce/2tZGm4SZKiwt6Me49VFlxy/wwt2+OFFE1ag4=",
-      "outHash": "sha256-mv2XaOL4KMIkI51Qy3D4uP4++xF11ErcJhBwgnwroCw="
+      "hash": "sha256-5NOLejKKw3JuQhAXotywSAr3gV8a5a+RhxPyU/xI5L4=",
+      "outHash": "sha256-5Ch6YqAVSDvXTpZH9lB6Fv2qLpI+JiLB9UeGwSu3+UE="
     },
     "public": true
   },

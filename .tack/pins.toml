@@ -108,5 +108,11 @@ url  = "git+https://codeberg.org/AllPurposeMat/Disblock-Origin"
 type = "fetch"
 
 [inputs.alsa-ucm-conf]
-url  = "github:alsa-project/alsa-ucm-conf"
+url    = "github:alsa-project/alsa-ucm-conf"
+frozen = true
+type   = "fetch"
+
+[inputs.lact]
+url  = "github:ilya-zlobintsev/LACT"
 type = "fetch"
+tag  = "v{version}"
