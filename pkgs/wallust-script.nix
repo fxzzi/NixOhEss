@@ -1,10 +1,8 @@
 {
   writeShellApplication,
-  wallust,
 }:
 writeShellApplication {
   name = "wallust-script";
-  runtimeInputs = [ wallust ];
   text = ''
     STATICWALL="$XDG_STATE_HOME/wallpaper"
 
