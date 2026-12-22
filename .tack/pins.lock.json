@@ -214,12 +214,12 @@
     "type": "github",
     "owner": "fufexan",
     "repo": "nix-gaming",
-    "rev": "5c60b8358f43f5844399c82f89cc95e1a399e7a1",
-    "narHash": "sha256-oyud6d4hIci2W9N3gNnJlMUsKAUKBFXiLabFGdBb8NQ=",
-    "lastModified": 1797889500,
+    "rev": "ef065e2083d0904c299861b184323da9431e479f",
+    "narHash": "sha256-52t71WPtd06KEDFNUqxo4REDcwweQv8wxGciaGcXFDE=",
+    "lastModified": 1797919709,
     "archive": {
-      "hash": "sha256-QCbEhTPb42/it1r32y47zErDPuj4Mv0ouyzNRfSelMo=",
-      "outHash": "sha256-j90VD9faqa+1ayQsPAIennUI5QmFChxNirEXkj7DHjw="
+      "hash": "sha256-ZtIPXFLqvipuHOnRckeWUCnxbwD6c2tLLChfDZ+dInc=",
+      "outHash": "sha256-DK/JwTjXEi9YBKrc7VX7wUKTpmg/KauVVm1ehQ6eR1c="
     },
     "public": true
   },
@@ -227,12 +227,12 @@
     "type": "github",
     "owner": "4evy",
     "repo": "nixcord",
-    "rev": "071d1a89d39cba67f5c313421cd60cd99300a5c6",
-    "narHash": "sha256-z9jqHunWj3wsj+uFIo9UeaXKYQfEWER84PVZh/w2R2s=",
-    "lastModified": 1797875856,
+    "rev": "f2e8f17b944720b4637243f47aa2aaf46a2041c8",
+    "narHash": "sha256-4kri65ZgsX8Wp5iRnjYHznVjTUBKVBF+gogCP73jnDs=",
+    "lastModified": 1797920637,
     "archive": {
-      "hash": "sha256-5NOLejKKw3JuQhAXotywSAr3gV8a5a+RhxPyU/xI5L4=",
-      "outHash": "sha256-5Ch6YqAVSDvXTpZH9lB6Fv2qLpI+JiLB9UeGwSu3+UE="
+      "hash": "sha256-b0k3QiD8dS5vsSFZ1tUYFufWbyJPQ/GiEuO+xGFojJw=",
+      "outHash": "sha256-tYdkcrJfjIioZBBxRO2SzGYOk0W5dG/NAZxthSBaLys="
     },
     "public": true
   },

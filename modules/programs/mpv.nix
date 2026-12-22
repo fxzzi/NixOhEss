@@ -32,7 +32,7 @@ in
               # dim subs in hdr
               image-subs-hdr-peak = 5000;
               hwdec = "auto";
-              video-sync = "audio";
+              video-sync = "display-resample";
               volume-max = 150;
 
               keep-open = "always";

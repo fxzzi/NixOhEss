@@ -15,7 +15,11 @@ hl.layer_rule({ match = { namespace = "hyprpicker" }, no_anim = true })
 
 -- hyprland shows anr dialog when stremio is in another workspace, so render_unfocused 1
 hl.window_rule({ match = { class = ".*stremio.*" }, render_unfocused = true, content = "video" })
-hl.window_rule({ match = { content = "video" }, idle_inhibit = "fullscreen" })
+hl.window_rule({
+	match = { content = "video" },
+	idle_inhibit = "fullscreen",
+	no_vrr = true,
+})
 
 hl.window_rule({ match = { class = "atril" }, idle_inhibit = "focus" })
 
