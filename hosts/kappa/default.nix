@@ -42,8 +42,13 @@
     ];
   };
 
-  programs.gpu-screen-recorder.enable = true;
-  programs.gpu-screen-recorder.gtk.enable = true;
+  programs = {
+    gpu-screen-recorder = {
+      enable = true;
+      gtk.enable = true;
+    };
+
+  };
 
   hardware.display = {
     edid = {
@@ -63,10 +68,10 @@
     };
     # set resolutions early to avoid modeset when launching hyprland
     outputs = {
-      "DP-3".mode = "2560x1440-30@280";
+      "DP-3".mode = "2560x1440@280";
       "DP-2" = {
         edid = "M27Q.bin";
-        mode = "2560x1440-24@170";
+        mode = "2560x1440@170";
       };
     };
   };
@@ -87,19 +92,16 @@
   # use subpixel rendering.
   fonts.fontconfig.subpixel.rgba = "none";
 
-  networking = {
-    firewall =
-      let
-        allowedPorts = [
-          6881 # qbittorrent
-          2234 # slsk / nicotine+
-          25565 # minecraft
-        ];
-      in
-      {
-        allowedTCPPorts = allowedPorts;
-        allowedUDPPorts = allowedPorts;
-      };
+  networking.firewall = {
+    allowedTCPPorts = [
+      6881 # qbittorrent
+      2234 # slsk / nicotine+
+      25565 # minecraft
+    ];
+    allowedUDPPorts = [
+      6881 # qbittorrent (uTP, DHT)
+      25565 # minecraft (simple voice chat)
+    ];
   };
 
 }
