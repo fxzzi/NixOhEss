@@ -1,0 +1,81 @@
+diff --git a/src/input/InputManager.cpp b/src/input/InputManager.cpp
+index a3cc462f061..fce6877cd80 100644
+--- a/src/input/InputManager.cpp
++++ b/src/input/InputManager.cpp
+@@ -279,6 +279,14 @@ void CInputManager::sendMotionEventsToFocused() {
+     Seat::mgr()->setPointerFocus(surface, local);
+ }
+ 
++bool CInputManager::applyPointerConstraints(uint32_t time, const Vector2D& coords) {
++    if (!m_pointerConstraints.apply(time, coords))
++        return false;
++
++    m_lastCursorPosFloored = getMouseCoordsInternal().floor();
++    return true;
++}
++
+ void CInputManager::mouseMoveUnified(uint32_t time, bool refocus, bool mouse, std::optional<Vector2D> overridePos, bool pointerOnly) {
+     if (!pointerOnly)
+         m_lastInputMouse = mouse;
+@@ -349,7 +357,7 @@ void CInputManager::mouseMoveUnified(uint32_t time, bool refocus, bool mouse, st
+         !SKIP_CURSOR_FRAME_SCHEDULE)
+         CURSOR_MONITOR->scheduleFrame(Aquamarine::IOutput::AQ_SCHEDULE_CURSOR_MOVE);
+ 
+-    if (!pointerOnly && m_pointerConstraints.apply(time, mouseCoords))
++    if (!pointerOnly && applyPointerConstraints(time, mouseCoords))
+         return;
+ 
+     if (!pointerOnly && PMONITOR != Desktop::focusState()->monitor() && (*PMOUSEFOCUSMON || refocus) && m_forcedFocus.expired())
+@@ -401,7 +409,7 @@ void CInputManager::mouseMoveUnified(uint32_t time, bool refocus, bool mouse, st
+         }
+ 
+         Seat::mgr()->setPointerFocus(foundSurface, surfaceCoords);
+-        if (!pointerOnly && !m_pointerConstraints.apply(time, mouseCoords))
++        if (!pointerOnly && !applyPointerConstraints(time, mouseCoords))
+             Seat::mgr()->sendPointerMotion(time, surfaceCoords);
+ 
+         return;
+@@ -694,7 +702,7 @@ void CInputManager::mouseMoveUnified(uint32_t time, bool refocus, bool mouse, st
+             if (FOLLOWMOUSE != 0 || pFoundWindow == Desktop::focusState()->window())
+                 Seat::mgr()->setPointerFocus(foundSurface, surfaceLocal);
+ 
+-            if (Seat::mgr()->state().pointerFocus == foundSurface && !m_pointerConstraints.apply(time, mouseCoords))
++            if (Seat::mgr()->state().pointerFocus == foundSurface && !applyPointerConstraints(time, mouseCoords))
+                 Seat::mgr()->sendPointerMotion(time, surfaceLocal);
+ 
+             m_lastFocusOnLS = false;
+@@ -741,7 +749,7 @@ void CInputManager::mouseMoveUnified(uint32_t time, bool refocus, bool mouse, st
+ 
+     if (!overridePos.has_value()) {
+         Seat::mgr()->setPointerFocus(foundSurface, surfaceLocal);
+-        if (!m_pointerConstraints.apply(time, mouseCoords))
++        if (!applyPointerConstraints(time, mouseCoords))
+             Seat::mgr()->sendPointerMotion(time, surfaceLocal);
+     }
+ }
+diff --git a/src/input/InputManager.hpp b/src/input/InputManager.hpp
+index da1a1e654aa..7b231d6425d 100644
+--- a/src/input/InputManager.hpp
++++ b/src/input/InputManager.hpp
+@@ -262,6 +262,7 @@ namespace Input {
+ 
+         uint32_t           m_capabilities = 0;
+ 
++        bool               applyPointerConstraints(uint32_t time, const Vector2D& coords);
+         void               mouseMoveUnified(uint32_t, bool refocus = false, bool mouse = false, std::optional<Vector2D> overridePos = std::nullopt, bool pointerOnly = false);
+         void               recheckMouseWarpOnMouseInput();
+ 
+diff --git a/src/input/PointerConstraintController.cpp b/src/input/PointerConstraintController.cpp
+index 0598007c194..44af9b92132 100644
+--- a/src/input/PointerConstraintController.cpp
++++ b/src/input/PointerConstraintController.cpp
+@@ -202,7 +202,8 @@ bool CPointerConstraintController::apply(uint32_t time, const Vector2D& position
+         return false;
+ 
+     const auto REGION  = RULEWINDOW ? CRegion(*RULEBOX) : NATIVE->logicConstraintRegion();
+-    const auto CLOSEST = REGION.closestPoint(position);
++    const auto FLOORED = position.floor();
++    const auto CLOSEST = REGION.containsPoint(FLOORED) ? position : REGION.closestPoint(FLOORED);
+ 
+     // A window rule confines to the window, not to whichever child currently
+     // has pointer focus. Native constraints still take precedence on entry.

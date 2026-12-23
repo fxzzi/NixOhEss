@@ -117,7 +117,7 @@ in
         enable_swallow = 0;
         # gui apps executed by beer will swallow it
         swallow_regex = "dev.notashelf.beer";
-        vrr = 2; # only apply VRR in fullscreen
+        vrr = 3; # only apply VRR to games and video content
         # screencopy_force_8b = false;
         # by default, ANR dialog shows up way too aggressively.
         anr_missed_pings = 6;

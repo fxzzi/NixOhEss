@@ -1,19 +1,24 @@
 -- layer rules
 hl.layer_rule({ match = { namespace = "launcher" }, blur = true, ignore_alpha = 0.75 })
-hl.layer_rule({ match = { namespace = "power-menu" }, blur = true, xray = true, ignore_alpha = 0.75, dim_around = true })
+hl.layer_rule({ match = { namespace = "power-menu" }, blur = true, ignore_alpha = 0.75, dim_around = true })
 hl.layer_rule({ match = { namespace = "polkit" }, blur = true, ignore_alpha = 0.75, dim_around = true })
-hl.layer_rule({ match = { namespace = "wall-picker" }, blur = true, xray = true, ignore_alpha = 0.75 })
+hl.layer_rule({ match = { namespace = "wall-picker" }, blur = true, ignore_alpha = 0.75 })
 hl.layer_rule({ match = { namespace = "bar-.*" }, blur = true, xray = true, ignore_alpha = 0.75 })
 hl.layer_rule({ match = { namespace = "notifications" }, blur = true, ignore_alpha = 0.75, animation = "slide" })
 hl.layer_rule({ match = { namespace = "hyprpaper" }, animation = "fade" })
+
 -- show `still` below `slurp`, but above notifications
 -- used to freeze screen during selection screenshots
 hl.layer_rule({ match = { namespace = "selection" }, no_anim = true, order = -2 })
 hl.layer_rule({ match = { namespace = "still" }, no_anim = true, order = -1 })
 hl.layer_rule({ match = { namespace = "hyprpicker" }, no_anim = true })
 
--- hyprland shows anr dialog when stremio is in another workspace, so render_unfocused 1
-hl.window_rule({ match = { class = ".*stremio.*" }, render_unfocused = true, content = "video" })
+-- video content rules
+hl.window_rule({
+	match = { class = "com.stremio.Stremio" },
+	render_unfocused = true,
+	content = "video",
+})
 hl.window_rule({
 	match = { content = "video" },
 	idle_inhibit = "fullscreen",
@@ -21,10 +26,7 @@ hl.window_rule({
 })
 
 hl.window_rule({ match = { class = "atril" }, idle_inhibit = "focus" })
-
--- oled flicker is annoying on some apps
-hl.window_rule({ match = { class = "dev.notashelf.beer" }, idle_inhibit = "fullscreen", no_vrr = true })
-hl.window_rule({ match = { class = "org.gnome.Loupe" }, no_vrr = true })
+hl.window_rule({ match = { class = "dev.notashelf.beer" }, idle_inhibit = "fullscreen" })
 
 -- ignore maximize requests from apps. You'll probably like this.
 hl.window_rule({ match = { class = ".*" }, suppress_event = "maximize" })
