@@ -1,5 +1,5 @@
 diff --git a/src/input/InputManager.cpp b/src/input/InputManager.cpp
-index a3cc462f061..fce6877cd80 100644
+index a3cc462f061..0bbff66b45c 100644
 --- a/src/input/InputManager.cpp
 +++ b/src/input/InputManager.cpp
 @@ -279,6 +279,14 @@ void CInputManager::sendMotionEventsToFocused() {
@@ -53,6 +53,16 @@ index a3cc462f061..fce6877cd80 100644
              Seat::mgr()->sendPointerMotion(time, surfaceLocal);
      }
  }
+@@ -1386,9 +1394,6 @@ void CInputManager::destroyPointer(SP<IPointer> mouse) {
+ 
+     Seat::mgr()->setMouse(!m_pointers.empty() ? m_pointers.front() : nullptr);
+ 
+-    if (!Seat::mgr()->m_mouse.expired())
+-        unconstrainMouse();
+-
+     removeFromHIDs(mouse);
+ }
+ 
 diff --git a/src/input/InputManager.hpp b/src/input/InputManager.hpp
 index da1a1e654aa..7b231d6425d 100644
 --- a/src/input/InputManager.hpp

@@ -456,7 +456,7 @@ index 876c1ba30bd..7e52367c18e 100644
          SP<Aquamarine::IOutput>     m_output;
          float                       m_refreshRate     = 60; // Hz
 diff --git a/src/output/MonitorColorController.cpp b/src/output/MonitorColorController.cpp
-index eebeb41f135..2a40e85f424 100644
+index eebeb41f135..9f172bb09f6 100644
 --- a/src/output/MonitorColorController.cpp
 +++ b/src/output/MonitorColorController.cpp
 @@ -5,6 +5,7 @@
@@ -467,16 +467,18 @@ index eebeb41f135..2a40e85f424 100644
  #include "../i18n/Engine.hpp"
  #include "../notification/NotificationOverlay.hpp"
  #include "../protocols/ColorManagement.hpp"
-@@ -133,7 +134,8 @@ void CMonitorColorController::apply() {
+@@ -133,8 +134,9 @@ void CMonitorColorController::apply() {
      const bool  canAutoHDR    = *PAUTOHDR && pMonitor->m_activeMonitorRule.m_iccFile.empty();
      bool        wantHDR       = configuredHDR;
  
 -    const auto  FULLSCREEN_WORKSPACE = pMonitor->getCurrentWorkspace();
+-    const auto  FULLSCREEN_WINDOW    = Fullscreen::controller()->getPresentedFullscreenModes(FULLSCREEN_WORKSPACE).internal == Fullscreen::FSMODE_FULLSCREEN ?
 +    // use primary WS when current WS is routed to overlay plane
-+    const auto  FULLSCREEN_WORKSPACE = Render::renderer()->shouldUseOverlay(pMonitor, pMonitor->m_activeWorkspace) ? pMonitor->m_activeWorkspace : pMonitor->getCurrentWorkspace();
-     const auto  FULLSCREEN_WINDOW    = Fullscreen::controller()->getPresentedFullscreenModes(FULLSCREEN_WORKSPACE).internal == Fullscreen::FSMODE_FULLSCREEN ?
++    const auto FULLSCREEN_WORKSPACE = Render::renderer()->shouldUseOverlay(pMonitor, pMonitor->m_activeWorkspace) ? pMonitor->m_activeWorkspace : pMonitor->getCurrentWorkspace();
++    const auto FULLSCREEN_WINDOW    = Fullscreen::controller()->getPresentedFullscreenModes(FULLSCREEN_WORKSPACE).internal == Fullscreen::FSMODE_FULLSCREEN ?
          Fullscreen::controller()->getPresentedFullscreenWindow(FULLSCREEN_WORKSPACE) :
          nullptr;
+ 
 diff --git a/src/output/MonitorFrameScheduler.cpp b/src/output/MonitorFrameScheduler.cpp
 index cbc3e5b273c..f15006dc1e0 100644
 --- a/src/output/MonitorFrameScheduler.cpp

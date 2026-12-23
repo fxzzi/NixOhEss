@@ -86,7 +86,7 @@
   "clankerpatches": {
     "type": "fixed",
     "url": "https://github.com/fxzzi/open-gpu-kernel-modules/compare/vulkan...621.73.07-clankerpatches.patch",
-    "sha256": "sha256-IZPFhjzlSOCp+oDvRcb18qadguy95X6LjIFqo6Z9mVU=",
+    "sha256": "sha256-gFilzcjhYwDvSJy2tC6O2pmKcX6z4iX73z+OdynqslI=",
     "unpack": "file"
   },
   "creamlinux": {
@@ -119,21 +119,21 @@
     "type": "git",
     "url": "ssh://git@git.notashelf.dev:33/notashelf/hush",
     "ref": "HEAD",
-    "rev": "f909921e5ecb4e6e68946c5d368f5e19f93dae05",
-    "narHash": "sha256-U9ljfEqZrJ/IADt9Qk8l4e/FbsMvIZNajvW8+V2AyHQ=",
-    "lastModified": 1798025756
+    "rev": "ba057dcbed7368e9fdce2eb1dbdc26fc02f37845",
+    "narHash": "sha256-VeSRtVPCWY6KBaz+GPopW48gWPzvPyR+rgdim5rNdLs=",
+    "lastModified": 1798051714
   },
   "hyprland": {
     "type": "github",
     "owner": "hyprwm",
     "repo": "Hyprland",
-    "rev": "3d04bd183fc3a2c65c31e545950a99cbf8e21d69",
-    "narHash": "sha256-fHYG8bG1yPH58mNaOtizIpCGZDCu/gGTYidBH+b51fY=",
-    "lastModified": 1798049342,
+    "rev": "350939a4466d684e1f437ecd3e18691e34b5bfb5",
+    "narHash": "sha256-mTpeAZkJKQvccCAInc6w6Yq0A8yG8e3Dc7/weXNfYn0=",
+    "lastModified": 1798051110,
     "patched": {
-      "path": "/nix/store/3i4wqf1qdmfjaxi6mz7skr5qk2jgmw9h-source",
-      "narHash": "sha256-b38J3K/Zm4uOW5BDcSRt0ORJWucah1lu1HbznrWRmFg=",
-      "lastModified": 1798049342,
+      "path": "/nix/store/r1lw9v3q6x17v7349k3cci7ds6vl0sha-source",
+      "narHash": "sha256-M7AWLTSds9ZLmFAmyC9jIbJ0mN0Zc/TfimtjbEPgjbY=",
+      "lastModified": 1798051110,
       "patches": [
         {
           "source": "https://github.com/hyprwm/Hyprland/pull/17042",
@@ -153,8 +153,8 @@
           "source": "https://github.com/hyprwm/Hyprland/pull/14655",
           "url": "https://github.com/hyprwm/Hyprland/pull/14655",
           "file": "patches/hyprland/pr-14655.patch",
-          "sha256": "28111e6813f73ba468dcd1ba56feeb18d9a3da13b2ce91a823dca88de9f828a5",
-          "head": "f22d2206ec2acbdea3b6c0d16d42383faa5c0be5"
+          "sha256": "4587e9bac02a61f39da7426c21f6a0dd49a43377d4cf005c2f4f525f461427ec",
+          "head": "4e9c92d8baa83995218243c9614a0f3660abf190"
         },
         {
           "source": "https://github.com/hyprwm/Hyprland/pull/17290",
@@ -167,11 +167,11 @@
           "source": "https://github.com/hyprwm/Hyprland/pull/17318",
           "url": "https://github.com/hyprwm/Hyprland/pull/17318",
           "file": "patches/hyprland/pr-17318.patch",
-          "sha256": "691d0fb42cac671a27b2f7aefa9e022bfaa1ab6c5745a321eb857a5eb50e44ad",
-          "head": "3bcccae98deea8fff2090831a54af8f81e7dce39"
+          "sha256": "366dadcc842dc0228354219150dd61d5a2b087d4245edfa6109a242dfdb88cf0",
+          "head": "4e44e82ff063c8bc7d259ab77ddefce52ab3a621"
         }
       ],
-      "diff": "a9bab7b2b328d22ba5ae3b48857da32b58fd0896be3c9dc425f6194ca53131f2"
+      "diff": "e189baeec52dad158c7c96931552f0247a2f3ef27b4253d15cd2bd500859abf2"
     }
   },
   "hyprutils": {

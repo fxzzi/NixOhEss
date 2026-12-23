@@ -386,6 +386,16 @@ diff --git a/src/input/InputManager.cpp b/src/input/InputManager.cpp
              Seat::mgr()->sendPointerMotion(time, surfaceLocal);
      }
  }
+@@ -1386,9 +1405,6 @@
+ 
+     Seat::mgr()->setMouse(!m_pointers.empty() ? m_pointers.front() : nullptr);
+ 
+-    if (!Seat::mgr()->m_mouse.expired())
+-        unconstrainMouse();
+-
+     removeFromHIDs(mouse);
+ }
+ 
 diff --git a/src/input/InputManager.hpp b/src/input/InputManager.hpp
 --- a/src/input/InputManager.hpp
 +++ b/src/input/InputManager.hpp
@@ -793,16 +803,18 @@ diff --git a/src/output/MonitorColorController.cpp b/src/output/MonitorColorCont
  #include "../i18n/Engine.hpp"
  #include "../notification/NotificationOverlay.hpp"
  #include "../protocols/ColorManagement.hpp"
-@@ -133,7 +134,8 @@
+@@ -133,8 +134,9 @@
      const bool  canAutoHDR    = *PAUTOHDR && pMonitor->m_activeMonitorRule.m_iccFile.empty();
      bool        wantHDR       = configuredHDR;
  
 -    const auto  FULLSCREEN_WORKSPACE = pMonitor->getCurrentWorkspace();
+-    const auto  FULLSCREEN_WINDOW    = Fullscreen::controller()->getPresentedFullscreenModes(FULLSCREEN_WORKSPACE).internal == Fullscreen::FSMODE_FULLSCREEN ?
 +    // use primary WS when current WS is routed to overlay plane
-+    const auto  FULLSCREEN_WORKSPACE = Render::renderer()->shouldUseOverlay(pMonitor, pMonitor->m_activeWorkspace) ? pMonitor->m_activeWorkspace : pMonitor->getCurrentWorkspace();
-     const auto  FULLSCREEN_WINDOW    = Fullscreen::controller()->getPresentedFullscreenModes(FULLSCREEN_WORKSPACE).internal == Fullscreen::FSMODE_FULLSCREEN ?
++    const auto FULLSCREEN_WORKSPACE = Render::renderer()->shouldUseOverlay(pMonitor, pMonitor->m_activeWorkspace) ? pMonitor->m_activeWorkspace : pMonitor->getCurrentWorkspace();
++    const auto FULLSCREEN_WINDOW    = Fullscreen::controller()->getPresentedFullscreenModes(FULLSCREEN_WORKSPACE).internal == Fullscreen::FSMODE_FULLSCREEN ?
          Fullscreen::controller()->getPresentedFullscreenWindow(FULLSCREEN_WORKSPACE) :
          nullptr;
+ 
 diff --git a/src/output/MonitorFrameScheduler.cpp b/src/output/MonitorFrameScheduler.cpp
 --- a/src/output/MonitorFrameScheduler.cpp
 +++ b/src/output/MonitorFrameScheduler.cpp
