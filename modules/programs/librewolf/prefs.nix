@@ -103,7 +103,7 @@ let
     "browser.nova.enabled" = false;
 
     # enable webrender-compositor, can help with power usage
-    "gfx.webrender.compositor.force-enabled" = true;
+    # "gfx.webrender.compositor.force-enabled" = true;
 
     # DNS over HTTPS
     "network.trr.mode" = 2; # 2: allows fallback to system DNS
