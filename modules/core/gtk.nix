@@ -7,6 +7,7 @@
     hj = {
       packages = [
         pkgs.adw-gtk3
+        pkgs.adwaita-icon-theme # fallback
         pkgs.papirus-icon-theme
       ];
       # this one setting is for some reason not

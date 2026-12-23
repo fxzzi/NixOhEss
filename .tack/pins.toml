@@ -24,6 +24,8 @@ patches = [
   "https://github.com/NixOS/nixpkgs/pull/533027",
   # proton-ge-bin: GE-Proton11-17 -> GE-Proton11-19
   "https://github.com/NixOS/nixpkgs/pull/603098",
+  # lact: 0.10.1 -> 0.10.2, modernize, cleanup
+  "https://github.com/NixOS/nixpkgs/pull/606584",
 ]
 [inputs.systems]
 url = "github:nix-systems/x86_64-linux"
@@ -112,8 +114,3 @@ type = "fetch"
 url    = "github:alsa-project/alsa-ucm-conf"
 frozen = true
 type   = "fetch"
-
-[inputs.lact]
-url  = "github:ilya-zlobintsev/LACT"
-type = "fetch"
-tag  = "v{version}"
