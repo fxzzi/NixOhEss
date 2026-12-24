@@ -96,18 +96,20 @@ in
           -- extra text config
           ${cfg.extraConfig}
         '';
-      "wallust/wallust.toml".value.templates.hyprland = mkIf config.cfg.programs.wallust.enable {
-        target = "~/.config/hypr/colors_hyprland.lua";
-        template = pkgs.writeText "colors_hyprland.lua" ''
-          hl.config(${
-            generators.toLua { } {
-              general.col = {
-                active_border = "rgb({{color4 | strip}})";
-                inactive_border = "rgba({{color0 | strip}}ff)";
-              };
-            }
-          })
-        '';
+      "wallust/wallust.toml" = mkIf config.cfg.programs.wallust.enable {
+        value.templates.hyprland = {
+          target = "~/.config/hypr/colors_hyprland.lua";
+          template = pkgs.writeText "colors_hyprland.lua" ''
+            hl.config(${
+              generators.toLua { } {
+                general.col = {
+                  active_border = "rgb({{color4 | strip}})";
+                  inactive_border = "rgba({{color0 | strip}}ff)";
+                };
+              }
+            })
+          '';
+        };
       };
     };
   };

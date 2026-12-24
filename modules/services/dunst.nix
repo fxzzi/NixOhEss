@@ -107,32 +107,34 @@ in
             };
           };
         };
-        "wallust/wallust.toml".value = {
-          hooks.dunst = "dunstctl reload";
-          templates.dunst = mkIf config.cfg.programs.wallust.enable {
-            target = "~/.config/dunst/dunstrc.d/99-colors.conf";
-            template = pkgs.writeText "99-colors.conf" (
-              lib.generators.toINI { } (
-                let
-                  # colors must be quoted, otherwise dunst reads the # as a comment
-                  urgency = {
-                    background = ''"{{background}}CC"'';
-                    foreground = ''"{{foreground}}"'';
-                  };
-                in
-                {
-                  global = {
-                    frame_color = ''"{{color4}}"'';
-                    highlight = ''"{{color4}}"'';
-                  };
-                  urgency_low = urgency;
-                  urgency_normal = urgency;
-                  urgency_critical = urgency // {
-                    frame_color = ''"{{color1}}"'';
-                  };
-                }
-              )
-            );
+        "wallust/wallust.toml" = mkIf config.cfg.programs.wallust.enable {
+          value = {
+            hooks.dunst = "dunstctl reload";
+            templates.dunst = {
+              target = "~/.config/dunst/dunstrc.d/99-colors.conf";
+              template = pkgs.writeText "99-colors.conf" (
+                lib.generators.toINI { } (
+                  let
+                    # colors must be quoted, otherwise dunst reads the # as a comment
+                    urgency = {
+                      background = ''"{{background}}CC"'';
+                      foreground = ''"{{foreground}}"'';
+                    };
+                  in
+                  {
+                    global = {
+                      frame_color = ''"{{color4}}"'';
+                      highlight = ''"{{color4}}"'';
+                    };
+                    urgency_low = urgency;
+                    urgency_normal = urgency;
+                    urgency_critical = urgency // {
+                      frame_color = ''"{{color1}}"'';
+                    };
+                  }
+                )
+              );
+            };
           };
         };
       };

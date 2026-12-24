@@ -6,7 +6,7 @@ writeShellApplication {
   text = ''
     STATICWALL="$XDG_STATE_HOME/wallpaper"
 
-    if [ -z "$1" ]; then
+    if [ -z "''${1:-}" ]; then
       echo "add wallpaper as arg"
       exit 1
     fi
