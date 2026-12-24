@@ -29,13 +29,11 @@ let
     # Stop weirdness when relaunching browser sometimes
     "browser.sessionstore.resume_from_crash" = false;
 
-    # use vulkan-video where possible
-    # except nvidia, see <https://bugzilla.mozilla.org/show_bug.cgi?id=2108114>
-    "media.hardware-video-decoding-vulkan.enabled" = !config.cfg.hardware.nvidia.enable;
+    # use vkvideo where available
+    "media.hardware-video-decoding-vulkan.enabled" = true;
     "media.hardware-video-decoding-vulkan.direct-export.enabled" = true;
-
-    # allow nvidia-vaapi-driver
-    "media.hardware-video-decoding.force-enabled" = config.cfg.hardware.nvidia.enable;
+    # FIXME: remove when bundled ffvpx is 9.1
+    "media.hardware-video-decoding-vulkan.prefer-system-ffmpeg" = true;
 
     # Mouse behavior
     "middlemouse.paste" = false;

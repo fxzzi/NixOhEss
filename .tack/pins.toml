@@ -22,10 +22,10 @@ frozen = true
 patches = [
   # ncro: init at 2.4.0; init module
   "https://github.com/NixOS/nixpkgs/pull/533027",
-  # proton-ge-bin: GE-Proton11-17 -> GE-Proton11-19
-  "https://github.com/NixOS/nixpkgs/pull/603098",
   # lact: 0.10.1 -> 0.10.2, modernize, cleanup
   "https://github.com/NixOS/nixpkgs/pull/606584",
+  # nixd: pin to llvmPackages_21 to fix the build
+  "https://github.com/NixOS/nixpkgs/pull/606829",
 ]
 [inputs.systems]
 url = "github:nix-systems/x86_64-linux"

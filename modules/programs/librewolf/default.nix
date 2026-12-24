@@ -57,11 +57,6 @@ in
   config = mkIf cfg.enable {
     hj.packages = [ librewolf ];
 
-    # nvidia-vaapi-driver doesn't work inside RDD sandbox
-    environment.sessionVariables = mkIf config.cfg.hardware.nvidia.enable {
-      MOZ_DISABLE_RDD_SANDBOX = 1;
-    };
-
     xdg.mime.defaultApplications = {
       "application/xhtml+xml" = "librewolf.desktop";
       "text/html" = "librewolf.desktop";
