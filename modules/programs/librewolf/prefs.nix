@@ -89,7 +89,8 @@ let
     "browser.nova.enabled" = false;
 
     # enable webrender-compositor, can help with power usage
-    # "gfx.webrender.compositor.force-enabled" = true;
+    # FIXME: enable unconditionally once hyprland 0.58.0
+    "gfx.webrender.compositor.force-enabled" = config.cfg.programs.hyprland.useGit;
 
     # DNS over HTTPS
     "network.trr.mode" = 2; # 2: allows fallback to system DNS

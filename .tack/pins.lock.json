@@ -126,13 +126,13 @@
     "type": "github",
     "owner": "hyprwm",
     "repo": "Hyprland",
-    "rev": "350939a4466d684e1f437ecd3e18691e34b5bfb5",
-    "narHash": "sha256-mTpeAZkJKQvccCAInc6w6Yq0A8yG8e3Dc7/weXNfYn0=",
-    "lastModified": 1798051110,
+    "rev": "ce64f81b295e8d55e4360ae1db7151687d70859f",
+    "narHash": "sha256-Ubibnwl+58sfVIy+jYfhVoj+cbURDJkgzi8Do0Ubq3E=",
+    "lastModified": 1798124285,
     "patched": {
-      "path": "/nix/store/r1lw9v3q6x17v7349k3cci7ds6vl0sha-source",
-      "narHash": "sha256-M7AWLTSds9ZLmFAmyC9jIbJ0mN0Zc/TfimtjbEPgjbY=",
-      "lastModified": 1798051110,
+      "path": "/nix/store/wdsnw2qayhi8n056wzcyccpkx0s542vg-source",
+      "narHash": "sha256-s8yKMayMh2hMMR+1F56L8dFXP5yd9Nde1zcBHl6OWgg=",
+      "lastModified": 1798124285,
       "patches": [
         {
           "source": "https://github.com/hyprwm/Hyprland/pull/17042",
@@ -168,9 +168,16 @@
           "file": "patches/hyprland/pr-17318.patch",
           "sha256": "366dadcc842dc0228354219150dd61d5a2b087d4245edfa6109a242dfdb88cf0",
           "head": "4e44e82ff063c8bc7d259ab77ddefce52ab3a621"
+        },
+        {
+          "source": "https://github.com/hyprwm/Hyprland/pull/17323",
+          "url": "https://github.com/hyprwm/Hyprland/pull/17323",
+          "file": "patches/hyprland/pr-17323.patch",
+          "sha256": "723bd6dff45e9d6df5a3db1540698602fa2e5f3380b279c4c1b379ea5a6e5c42",
+          "head": "751dee76a082e6873a461fe9d5a212d108030dd3"
         }
       ],
-      "diff": "e189baeec52dad158c7c96931552f0247a2f3ef27b4253d15cd2bd500859abf2"
+      "diff": "168fd983476ca01dc86735a11c686c848f35724b6314cc3efda6134c450f1045"
     }
   },
   "hyprutils": {
@@ -205,12 +212,12 @@
     "type": "github",
     "owner": "fufexan",
     "repo": "nix-gaming",
-    "rev": "af82e508bed7eede9f382dbda21e88d66ee61629",
-    "narHash": "sha256-QKHmbIj6qVg3MSohrt5zDvAmTmyF1krGIA7tIPquA3U=",
-    "lastModified": 1798003874,
+    "rev": "9cef72bf38c0c8548e8073a1a3e9a80067b4bd37",
+    "narHash": "sha256-g3ackPKh1mr9ImFma5Z4j2g69xRijgNKUSVYC0feCOE=",
+    "lastModified": 1798090470,
     "archive": {
-      "hash": "sha256-XFXndEILB+s77azXYOfF0G6r+0zyjAUK+cJKpEkCI08=",
-      "outHash": "sha256-5XR5Id5BWjSHdeG66zZMQ4GPHwU28Oyyz8+0u5jKcvk="
+      "hash": "sha256-UOeOkfJ9U7bNVLk+P/jpyVwnVBKX8GyfO1CQHkp4mWo=",
+      "outHash": "sha256-2BLOo9H4NQXDLsbKdCz+j/eBGBdJpPhJz1gl/Eoogm8="
     },
     "public": true
   },
@@ -218,12 +225,12 @@
     "type": "github",
     "owner": "4evy",
     "repo": "nixcord",
-    "rev": "41160843edecb54e26a8b289987e12b01e42f83b",
-    "narHash": "sha256-qxjalHV51anME3QYD07XuqVQOkW/mHrF7dbknJaMSZ8=",
-    "lastModified": 1798046551,
+    "rev": "35a41d5c87cb62567ad463b93dad3448c6431a35",
+    "narHash": "sha256-4KXBQKqxbsHZ0pXWZXeG7jtnO2ldK50XmuFwB+D6KOk=",
+    "lastModified": 1798136584,
     "archive": {
-      "hash": "sha256-kC1d4Y0E/d8JIoqQokvqZKM3uJ3vsJpU/UF7Nr7EHP4=",
-      "outHash": "sha256-UZ+ba9BQx9M32hRjcsIZVBfcu9W9Ia1wj0tft4KqOp4="
+      "hash": "sha256-JHif/NnYV35Bgeu87dvY08/10LyLR2QXqT0UrmU6cmA=",
+      "outHash": "sha256-jWHtOP4UreLnk5izAUnlHyHbE+CWOoVuXphv4SHNV5c="
     },
     "public": true
   },

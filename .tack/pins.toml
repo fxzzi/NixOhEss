@@ -81,6 +81,8 @@ patches = [
   "https://github.com/hyprwm/Hyprland/pull/17290",
   # input: fix cursor escaping pointer constraints
   "https://github.com/hyprwm/Hyprland/pull/17318",
+  # surface: take viewport offset into account for damage
+  "https://github.com/hyprwm/Hyprland/pull/17323",
 ]
 
 [inputs.niqspkgs]
