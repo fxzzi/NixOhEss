@@ -24,6 +24,10 @@
         (pkgs.writeTextDir "lib/udev/rules.d/92-viia.rules" ''
           KERNEL=="hidraw*", SUBSYSTEM=="hidraw", MODE="0666", TAG+="uaccess", TAG+="udev-acl"
         '')
+        # Stop detecting "Wooting System Control" as a joystick
+        (pkgs.writeTextDir "lib/udev/rules.d/60-joystick-wooting.rules" ''
+          SUBSYSTEM=="input", ATTRS{id/vendor}=="31e3", ATTRS{name}=="Wooting * System Control", ENV{ID_INPUT_JOYSTICK}=""
+        '')
       ];
     };
   };
