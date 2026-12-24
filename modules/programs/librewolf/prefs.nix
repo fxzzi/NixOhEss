@@ -10,12 +10,7 @@ let
     concatMapAttrsStringSep
     optionalString
     ;
-  inherit (builtins)
-    toJSON
-    isBool
-    isInt
-    isString
-    ;
+  inherit (builtins) toJSON;
   prefs = {
     # Set home page
     "browser.startup.homepage" =
@@ -25,17 +20,14 @@ let
     "services.sync.prefs.sync.browser.startup.homepage" = !config.cfg.programs.startpage.enable;
 
     # Revert some security changes
-    "webgl.disabled" = false;
     # webgl isn't too big of an attack vector nowadays
     "librewolf.webgl.prompt" = false;
     "privacy.resistFingerprinting" = false;
-    "privacy.clearOnShutdown.history" = false;
-    "privacy.clearOnShutdown.cookies" = false;
+    "privacy.sanitize.sanitizeOnShutdown" = false;
     "browser.cache.disk.enable" = true;
 
     # Stop weirdness when relaunching browser sometimes
     "browser.sessionstore.resume_from_crash" = false;
-    "browser.startup.couldRestoreSession.count" = 0;
 
     # use vulkan-video where possible
     # except nvidia, see <https://bugzilla.mozilla.org/show_bug.cgi?id=2108114>
@@ -52,7 +44,7 @@ let
     # Disable touchpad overscroll
     "apz.overscroll.enabled" = false;
 
-    # Disable smooth scrolling
+    # Smooth scrolling
     "general.smoothScroll" = config.cfg.core.smoothScroll;
 
     # Enable Firefox accounts
@@ -62,15 +54,11 @@ let
     "font.name-list.emoji" = "emoji";
     "gfx.font_rendering.opentype_svg.enabled" = false;
 
-    # Disable audio post processing
-    "media.getusermedia.audio.processing.aec" = 0;
-    "media.getusermedia.audio.processing.aec.enabled" = false;
-    "media.getusermedia.audio.processing.agc" = 0;
-    "media.getusermedia.audio.processing.agc.enabled" = false;
-    "media.getusermedia.audio.processing.agc2.forced" = false;
-    "media.getusermedia.audio.processing.noise" = 0;
-    "media.getusermedia.audio.processing.noise.enabled" = false;
-    "media.getusermedia.audio.processing.hpf.enabled" = false;
+    # Don't process mic audio twice when using rnnoise
+    "media.getusermedia.audio.processing.agc.enabled" = !config.cfg.services.pipewire.rnnoise.enable;
+    "media.getusermedia.audio.processing.agc2.forced" = !config.cfg.services.pipewire.rnnoise.enable;
+    "media.getusermedia.audio.processing.noise.enabled" = !config.cfg.services.pipewire.rnnoise.enable;
+    "media.getusermedia.audio.processing.hpf.enabled" = !config.cfg.services.pipewire.rnnoise.enable;
 
     # Disable speech dispatcher stuff
     "reader.parse-on-load.enabled" = false;
@@ -111,10 +99,8 @@ let
     "network.trr.custom_uri" = "https://cloudflare-dns.com/dns-query";
   };
   attrsToLines = f: attrs: concatMapAttrsStringSep "\n" f attrs;
-  prefValue =
-    pref: toJSON (if isBool pref || isInt pref || isString pref then pref else toString pref);
   # lockPref here means the options will show grayed out in ff.
-  jsPrefs = attrsToLines (name: value: "lockPref(\"${name}\", ${prefValue value});") prefs;
+  jsPrefs = attrsToLines (name: value: "lockPref(\"${name}\", ${toJSON value});") prefs;
 in
 {
   # internal option so we can apply these prefs in the other file
@@ -124,10 +110,11 @@ in
   };
 
   config.cfg.programs.librewolf.prefs = ''
+    ${jsPrefs}
     ${optionalString config.cfg.programs.startpage.enable ''
       // sets the new tab page to our local newtab.
+      // keep this last: if it throws, nothing after it runs.
       ChromeUtils.importESModule("resource:///modules/AboutNewTab.sys.mjs").AboutNewTab.newTabURL = "${config.cfg.programs.startpage.page}";
     ''}
-    ${jsPrefs}
   '';
 }

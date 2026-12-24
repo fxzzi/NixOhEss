@@ -17,6 +17,8 @@ let
   cfg = config.cfg.programs.librewolf;
   librewolf = pkgs.librewolf-bin.override {
     extraPrefs = cfg.prefs;
+    # newtab override in prefs.nix needs an unsandboxed autoconfig
+    extraAutoConfig = ''pref("general.config.sandbox_enabled", false);'';
     extraPolicies = {
       "3rdparty".Extensions."uBlock0@raymondhill.net" = cfg.ublock;
       ExtensionSettings = mapAttrs (_: slug: {
@@ -35,7 +37,6 @@ let
             IconURL = "https://www.google.com/favicon.ico";
             Alias = "@g";
             Description = "Google Search";
-            SuggestURLTemplate = "https://suggestqueries.google.com/complete/search?client=firefox&q={searchTerms}";
           }
         ];
         Remove = [
@@ -54,19 +55,6 @@ in
     enable = mkEnableOption "librewolf";
   };
   config = mkIf cfg.enable {
-    # librewolf re-enabled the sandbox recently, which broke my new tab override setup.
-    # this jank solution below is able to re-disable it again. maybe don't do this???
-    nixpkgs.overlays = [
-      (_: prev: {
-        librewolf-bin-unwrapped = prev.librewolf-bin-unwrapped.overrideAttrs (old: {
-          postInstall = (old.postInstall or "") + ''
-            echo 'pref("general.config.sandbox_enabled", false);' \
-              >> "$out/lib/librewolf-bin-${prev.librewolf-bin-unwrapped.version}/defaults/pref/local-settings.js"
-          '';
-        });
-      })
-    ];
-
     hj.packages = [ librewolf ];
 
     # nvidia-vaapi-driver doesn't work inside RDD sandbox

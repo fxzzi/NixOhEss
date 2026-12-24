@@ -143,7 +143,7 @@ in
           ! larger text size for timestamp and chapters
           youtube.com##.html5-video-player .ytp-left-controls:style(font-size: 120% !important;)
           ! larger volume icon
-          youtube.com##.html5-video-player .ytp-volume-icon {transform: scale(1.2); display: flex;}
+          youtube.com##.html5-video-player .ytp-volume-icon:style(transform: scale(1.2) !important; display: flex !important;)
 
           ! convert shorts to regular player
           ||youtube.com/shorts/*$uritransform=/shorts\/(.*)/watch?v=\$1/
