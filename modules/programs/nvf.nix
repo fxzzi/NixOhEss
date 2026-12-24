@@ -125,7 +125,17 @@ in
           };
           ui = {
             noice.enable = true;
-            colorizer.enable = true;
+            colorizer = {
+              enable = true;
+              setupOpts = {
+                options.parsers.names.enable = false;
+                filetypes = {
+                  "*" = { };
+                  css.names = true;
+                  scss.names = true;
+                };
+              };
+            };
             illuminate.enable = true;
             fastaction.enable = true; # code actions
           };
