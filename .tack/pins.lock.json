@@ -126,13 +126,13 @@
     "type": "github",
     "owner": "hyprwm",
     "repo": "Hyprland",
-    "rev": "ce64f81b295e8d55e4360ae1db7151687d70859f",
-    "narHash": "sha256-Ubibnwl+58sfVIy+jYfhVoj+cbURDJkgzi8Do0Ubq3E=",
-    "lastModified": 1798124285,
+    "rev": "eb2e20647629e210ea5e8add5a05ebc103a3fdd8",
+    "narHash": "sha256-zo4mPEBAC7JstOACWefNUyxNcGHJ/2b0lmi0IfFLKO4=",
+    "lastModified": 1798152127,
     "patched": {
-      "path": "/nix/store/wdsnw2qayhi8n056wzcyccpkx0s542vg-source",
-      "narHash": "sha256-s8yKMayMh2hMMR+1F56L8dFXP5yd9Nde1zcBHl6OWgg=",
-      "lastModified": 1798124285,
+      "path": "/nix/store/ik46br38rzwgv9g3k227ngicrvxxaxdc-source",
+      "narHash": "sha256-g3q7mU/s0MY0fa06AUCWQNJpXD0JmBRSPxbdI6KPt3c=",
+      "lastModified": 1798152127,
       "patches": [
         {
           "source": "https://github.com/hyprwm/Hyprland/pull/17042",

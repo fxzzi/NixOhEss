@@ -44,6 +44,9 @@ in
         # just use DS + VRR
         allow_tearing = 0;
       };
+      binds = {
+        drag_center_window = false;
+      };
       render = {
         # only activate DS for games
         direct_scanout = 2;
