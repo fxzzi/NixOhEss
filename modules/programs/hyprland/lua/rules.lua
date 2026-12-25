@@ -25,7 +25,10 @@ hl.window_rule({
 })
 
 hl.window_rule({ match = { class = "atril" }, idle_inhibit = "focus" })
-hl.window_rule({ match = { class = "dev.notashelf.beer" }, idle_inhibit = "fullscreen" })
+
+-- oled flicker is annoying on some apps
+hl.window_rule({ match = { class = "dev.notashelf.beer" }, idle_inhibit = "fullscreen", no_vrr = true })
+hl.window_rule({ match = { class = "org.gnome.Loupe" }, no_vrr = true })
 
 -- ignore maximize requests from apps. You'll probably like this.
 hl.window_rule({ match = { class = ".*" }, suppress_event = "maximize" })

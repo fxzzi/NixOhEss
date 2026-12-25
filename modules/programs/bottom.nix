@@ -41,9 +41,6 @@ in
               ];
             };
           };
-          network.interface_filter = {
-            list = [ "virbr0.*" ];
-          };
           disk = {
             mount_filter = {
               list = [
