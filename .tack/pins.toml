@@ -27,6 +27,8 @@ patches = [
   "https://github.com/NixOS/nixpkgs/pull/604638",
   # mpd: 0.24.20 -> 0.25.3
   "https://github.com/NixOS/nixpkgs/pull/607337",
+  # librewolf-bin-unwrapped: 162.0-1 -> 162.0.1-1
+  "https://github.com/NixOS/nixpkgs/pull/607082",
 ]
 [inputs.systems]
 url = "github:nix-systems/x86_64-linux"

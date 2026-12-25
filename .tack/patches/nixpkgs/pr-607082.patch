@@ -1,0 +1,24 @@
+diff --git a/pkgs/by-name/li/librewolf-bin-unwrapped/package.nix b/pkgs/by-name/li/librewolf-bin-unwrapped/package.nix
+index 1b28458ba1eff2..fc63db431ff9ac 100644
+--- a/pkgs/by-name/li/librewolf-bin-unwrapped/package.nix
++++ b/pkgs/by-name/li/librewolf-bin-unwrapped/package.nix
+@@ -36,7 +36,7 @@ let
+ 
+   pname = "librewolf-bin-unwrapped";
+ 
+-  version = "162.0-1";
++  version = "162.0.1-1";
+ in
+ 
+ stdenv.mkDerivation {
+@@ -46,8 +46,8 @@ stdenv.mkDerivation {
+     url = "https://codeberg.org/api/packages/librewolf/generic/librewolf/${version}/librewolf-${version}-${arch}-package.tar.xz";
+     hash =
+       {
+-        x86_64-linux = "sha256-rU9OrOxji5ePG2ZL/iBVe59RJro83yTDmwb2eWPC1LU=";
+-        aarch64-linux = "sha256-C7GBFTr7S2/I7JeISZAPdkZJHbsOW4NAtxVF/qd/UzA=";
++        x86_64-linux = "sha256-ApZXJhBIkAxT0vp+kPzwk/dGoZZuED5oaUmv1JPcYOc=";
++        aarch64-linux = "sha256-LNQk1jmVzVYqhYjEHJcPA8pwlQjvbWZY807F5yVWwkQ=";
+       }
+       .${stdenv.hostPlatform.system} or throwSystem;
+   };
