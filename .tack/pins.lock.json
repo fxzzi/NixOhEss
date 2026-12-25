@@ -2,7 +2,7 @@
   "$declared": {
     "KvLibadwaita": "github:GabePoel/KvLibadwaita",
     "alsa-ucm-conf": "github:alsa-project/alsa-ucm-conf",
-    "aquamarine": "github:UjinT34/aquamarine/overlay-plane",
+    "aquamarine": "github:hyprwm/aquamarine",
     "azzipkgs": "gitlab:fazzi/azzipkgs",
     "beer": "git+ssh://git@git.notashelf.dev:33/notashelf/beer",
     "chroma": "git+ssh://git@git.notashelf.dev:33/notashelf/chroma",
@@ -51,12 +51,25 @@
   },
   "aquamarine": {
     "type": "github",
-    "owner": "UjinT34",
+    "owner": "hyprwm",
     "repo": "aquamarine",
-    "rev": "c875d79d1b619b7e26e6ae98f17cd687e7a91009",
-    "narHash": "sha256-Vx0eBsKieIb1t+t25WjpF/DTVra24IP/ZhlRDM5C7+E=",
-    "lastModified": 1797625248,
-    "public": true
+    "rev": "2148de7e5231bc8879d0acfa5d1387047041486c",
+    "narHash": "sha256-a6YzmA9aFLSgjYAzVrxdLlgrwrHHYT7kZcKK7rxXEGU=",
+    "lastModified": 1797708314,
+    "patched": {
+      "path": "/nix/store/7lnigr8s629091813a4zb0gigbk6j4m1-source",
+      "narHash": "sha256-krm2cd3zwWTYvYaVXdLtvcscXVAOCJfH5fQw3U1/MA4=",
+      "lastModified": 1797708314,
+      "patches": [
+        {
+          "source": "https://github.com/hyprwm/aquamarine/compare/main...refs/pull/305/merge.diff",
+          "url": "https://github.com/hyprwm/aquamarine/compare/main...refs/pull/305/merge.diff",
+          "file": "patches/aquamarine/merge.diff",
+          "sha256": "c0f6bfadcea01819be47c48eda670f15c9070a29f262c3b72f6446774d4ae58d"
+        }
+      ],
+      "diff": "e3056c840a135ff67565bd938b7b236e68dcc03f70e8c94ba20373b5dbff9ee5"
+    }
   },
   "azzipkgs": {
     "type": "gitlab",

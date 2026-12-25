@@ -62,10 +62,10 @@ url = "raf:hush"
 
 # everything else
 [inputs.aquamarine]
-url = "github:UjinT34/aquamarine/overlay-plane"
+url = "github:hyprwm/aquamarine"
 patches = [
-  # Overlay plane
-  # "https://github.com/hyprwm/aquamarine/pull/305",
+  # Overlay plane, https://github.com/hyprwm/aquamarine/pull/305
+  "https://github.com/hyprwm/aquamarine/compare/main...refs/pull/305/merge.diff",
 ]
 [inputs.hyprland]
 url = "github:hyprwm/Hyprland"

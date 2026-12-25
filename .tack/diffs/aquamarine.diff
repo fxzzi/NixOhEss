@@ -1,0 +1,895 @@
+diff --git a/include/aquamarine/backend/DRM.hpp b/include/aquamarine/backend/DRM.hpp
+--- a/include/aquamarine/backend/DRM.hpp
++++ b/include/aquamarine/backend/DRM.hpp
+@@ -5,8 +5,10 @@
+ #include "../output/Output.hpp"
+ #include "../input/Input.hpp"
+ #include "FrameScheduler.hpp"
++#include <cstdint>
+ #include <hyprutils/memory/WeakPtr.hpp>
+ #include <hyprutils/memory/Atomic.hpp>
++#include <vector>
+ #include <wayland-client.h>
+ #include <xf86drmMode.h>
+ #include <memory>
+@@ -156,7 +158,8 @@
+             } values;
+             uint32_t props[19] = {0};
+         };
+-        UDRMPlaneProps props;
++        UDRMPlaneProps        props;
++        std::vector<uint32_t> unknownProperties;
+ 
+         // only valid when color_range != 0
+         union UDRMPlaneColorRange {
+@@ -208,10 +211,11 @@
+             bool ctmStateKnown = false;
+         } atomic;
+ 
+-        Hyprutils::Memory::CSharedPointer<SDRMPlane> primary;
+-        Hyprutils::Memory::CSharedPointer<SDRMPlane> cursor;
+-        Hyprutils::Memory::CWeakPointer<CDRMBackend> backend;
+-        Hyprutils::Memory::CSharedPointer<CDRMFB>    pendingCursor;
++        Hyprutils::Memory::CSharedPointer<SDRMPlane>              primary;
++        Hyprutils::Memory::CSharedPointer<SDRMPlane>              cursor;
++        std::vector<Hyprutils::Memory::CSharedPointer<SDRMPlane>> planes; // other planes go here
++        Hyprutils::Memory::CWeakPointer<CDRMBackend>              backend;
++        Hyprutils::Memory::CSharedPointer<CDRMFB>                 pendingCursor;
+ 
+         union UDRMCRTCProps {
+             struct {
+@@ -231,7 +235,8 @@
+             } values;
+             uint32_t props[9] = {0};
+         };
+-        UDRMCRTCProps props;
++        UDRMCRTCProps         props;
++        std::vector<uint32_t> unknownProperties;
+     };
+ 
+     class CDRMOutput : public IOutput {
+@@ -255,6 +260,8 @@
+         virtual bool                                                      pendingIdleFrame();
+         virtual uint32_t                                                  commitCapabilities() const;
+         virtual SCommitSubmission                                         commitAsync(const SCommitOptions& options);
++        virtual std::vector<SPlaneData>                                   getPlanes();
++        virtual std::optional<SPlaneData>                                 getOverlayPlane();
+         void                                                              releaseMgpuResources();
+ 
+         int                                                               getConnectorID();
+@@ -295,6 +302,12 @@
+         friend class CDRMBackend;
+     };
+ 
++    struct SDRMPlaneCommitData {
++        Hyprutils::Memory::CSharedPointer<SDRMPlane> plane;
++        Hyprutils::Memory::CSharedPointer<CDRMFB>    fb;
++        uint32_t                                     damage = 0;
++    };
++
+     struct SDRMConnectorCommitData {
+         Hyprutils::Memory::CSharedPointer<CDRMFB> mainFB, cursorFB;
+         COutputState::SInternalState              outputState;
+@@ -312,6 +325,7 @@
+         drmModeModeInfo                           modeInfo;
+         std::optional<Hyprutils::Math::Mat3x3>    ctm;
+         std::optional<hdr_output_metadata>        hdrMetadata;
++        std::vector<SDRMPlaneCommitData>          planes;
+ 
+         struct {
+             uint32_t gammaLut   = 0;
+@@ -331,10 +345,11 @@
+             // can skip re-emitting unchanged values (some displays, notably samsung TVs,
+             // renegotiate the avi infoframe whenever connector_state appears in a commit,
+             // causing per-frame blanking, see #265).
+-            uint64_t maxBpc      = 0;
+-            uint64_t colorspace  = 0;
+-            uint16_t contentType = 0;
+-            uint32_t crtcID      = 0;
++            uint64_t maxBpc       = 0;
++            uint64_t colorspace   = 0;
++            uint64_t broadcastRGB = 0;
++            uint16_t contentType  = 0;
++            uint32_t crtcID       = 0;
+ 
+             // true if the max_bpc property was actually added to the atomic request
+             // (i.e. not skipped as an unchanged cached value on a page-flip). only when
+@@ -411,12 +426,13 @@
+ 
+             // last connector_state values successfully committed to the kernel. used
+             // to skip re-emitting unchanged values on page-flips (see #265).
+-            uint64_t          maxBpc      = 0;
+-            uint64_t          colorspace  = 0;
+-            uint16_t          contentType = 0;
+-            uint32_t          crtcID      = 0;
+-            bool              propsCached = false;
+-            eOutputColorRange colorRange  = AQ_OUTPUT_COLOR_RANGE_AUTO;
++            uint64_t          maxBpc       = 0;
++            uint64_t          colorspace   = 0;
++            uint64_t          broadcastRGB = 0;
++            uint16_t          contentType  = 0;
++            uint32_t          crtcID       = 0;
++            bool              propsCached  = false;
++            eOutputColorRange colorRange   = AQ_OUTPUT_COLOR_RANGE_AUTO;
+         } atomic;
+ 
+         union UDRMConnectorProps {
+@@ -432,6 +448,7 @@
+                 uint32_t content_type;        // not guaranteed to exist
+                 uint32_t max_bpc;             // not guaranteed to exist
+                 uint32_t Colorspace;          // not guaranteed to exist
++                uint32_t BroadcastRGB;        // not guaranteed to exist
+                 uint32_t hdr_output_metadata; // not guaranteed to exist
+                 uint32_t tile;                // not guaranteed to exist
+ 
+@@ -439,9 +456,10 @@
+ 
+                 uint32_t crtc_id;
+             } values;
+-            uint32_t props[14] = {0};
++            uint32_t props[15] = {0};
+         };
+-        UDRMConnectorProps props;
++        UDRMConnectorProps    props;
++        std::vector<uint32_t> unknownProperties;
+ 
+         union UDRMConnectorColorspace {
+             struct {
+@@ -452,6 +470,16 @@
+             uint32_t props[3] = {0};
+         };
+         UDRMConnectorColorspace colorspace;
++
++        union UDRMConnectorBroadcastRGB {
++            struct {
++                uint32_t Automatic;
++                uint32_t Full;
++                uint32_t Limited;
++            } values;
++            uint32_t props[3] = {0};
++        };
++        UDRMConnectorBroadcastRGB broadcastRGB;
+     };
+ 
+     class IDRMImplementation {
+@@ -529,6 +557,9 @@
+         void     resumeCommitQueue(uint64_t queueKey);
+         uint64_t nextAsyncOwnerID();
+ 
++        //
++        std::vector<SDRMPlaneCommitData>                      getPlaneCommitData(Hyprutils::Memory::CWeakPointer<SDRMConnector> connector, bool onlyUpdated = true);
++
+         Hyprutils::Memory::CSharedPointer<CSessionDevice>     gpu;
+         Hyprutils::Memory::CSharedPointer<IDRMImplementation> impl;
+         Hyprutils::Memory::CWeakPointer<CDRMBackend>          primary;
+diff --git a/include/aquamarine/backend/drm/Atomic.hpp b/include/aquamarine/backend/drm/Atomic.hpp
+--- a/include/aquamarine/backend/drm/Atomic.hpp
++++ b/include/aquamarine/backend/drm/Atomic.hpp
+@@ -46,6 +46,12 @@
+                                 eOutputColorRange colorRange = AQ_OUTPUT_COLOR_RANGE_AUTO);
+         void         planePropsPos(Hyprutils::Memory::CSharedPointer<SDRMPlane> plane, Hyprutils::Math::Vector2D pos);
+ 
++        void         resetProps(uint32_t id, const std::vector<uint32_t>& props);
++        void         resetUnknownProps(Hyprutils::Memory::CSharedPointer<SDRMConnector> connector);
++        void         resetUnknownProps(Hyprutils::Memory::CSharedPointer<SDRMCRTC> crtc);
++        void         resetUnknownProps(Hyprutils::Memory::CSharedPointer<SDRMPlane> plane);
++
++        void         destroyCommitBlobs(SDRMConnectorCommitData& data);
+         void         rollback(SDRMConnectorCommitData& data);
+         void         apply(SDRMConnectorCommitData& data);
+ 
+diff --git a/include/aquamarine/output/Output.hpp b/include/aquamarine/output/Output.hpp
+--- a/include/aquamarine/output/Output.hpp
++++ b/include/aquamarine/output/Output.hpp
+@@ -2,6 +2,8 @@
+ 
+ #include <chrono>
+ #include <array>
++#include <cstddef>
++#include <cstdint>
+ #include <vector>
+ #include <optional>
+ #include <hyprutils/signal/Signal.hpp>
+@@ -72,8 +74,20 @@
+             AQ_OUTPUT_STATE_CURSOR_SHAPE       = (1 << 14),
+             AQ_OUTPUT_STATE_CURSOR_POS         = (1 << 15),
+             AQ_OUTPUT_STATE_MAX_BPC            = (1 << 16),
++            AQ_OUTPUT_STATE_PLANE_STATE        = (1 << 17),
+         };
+ 
++        static constexpr size_t AQ_OUTPUT_STATE_COUNT = 18;
++
++        struct SPlaneState {
++            bool                                       updated = false;
++
++            bool                                       enabled = false;
++            Hyprutils::Math::CRegion                   damage;
++            Hyprutils::Math::CBox                      geometry;
++            Hyprutils::Memory::CSharedPointer<IBuffer> buffer;
++        };
++
+         struct SInternalState {
+             uint32_t                                       committed = 0; // enum eOutputStateProperties
+ 
+@@ -95,6 +109,7 @@
+             uint16_t                                       contentType    = DRM_MODE_CONTENT_TYPE_GRAPHICS;
+             eOutputColorRange                              colorRange     = AQ_OUTPUT_COLOR_RANGE_AUTO;
+             uint8_t                                        maxBpc         = 0; // max link bits per component. 0 = unset (use the highest the connector allows)
++            std::vector<SPlaneState>                       planeStates;
+         };
+ 
+         class CSnapshot {
+@@ -106,13 +121,13 @@
+             int                   error() const;
+ 
+           private:
+-            CSnapshot(const COutputState* owner, const SInternalState& state, const std::array<uint64_t, 17>& generations);
++            CSnapshot(const COutputState* owner, const SInternalState& state, const std::array<uint64_t, AQ_OUTPUT_STATE_COUNT>& generations);
+ 
+-            const COutputState*            m_owner = nullptr;
+-            SInternalState                 m_state;
+-            std::array<uint64_t, 17>       m_generations = {};
+-            Hyprutils::OS::CFileDescriptor m_explicitInFence;
+-            int                            m_error = 0;
++            const COutputState*                         m_owner = nullptr;
++            SInternalState                              m_state;
++            std::array<uint64_t, AQ_OUTPUT_STATE_COUNT> m_generations = {};
++            Hyprutils::OS::CFileDescriptor              m_explicitInFence;
++            int                                         m_error = 0;
+ 
+             friend class COutputState;
+         };
+@@ -145,12 +160,18 @@
+         void                  setColorRange(eOutputColorRange range);
+         void                  setMaxBpc(uint8_t maxBpc);
+ 
++        void                  setPlaneEnabled(uint32_t planeIdx, bool enabled);
++        void                  setPlaneBuffer(uint32_t planeIdx, Hyprutils::Memory::CSharedPointer<IBuffer> buffer);
++        void                  setPlaneGeometry(uint32_t planeIdx, const Hyprutils::Math::CBox& box);
++        void                  addPlaneDamage(uint32_t planeIdx, const Hyprutils::Math::CRegion& region);
++        void                  onCommit();
++
+       private:
+-        SInternalState           internalState;
+-        std::array<uint64_t, 17> propertyGenerations = {};
+-        uint64_t                 nextGeneration      = 0;
++        SInternalState                              internalState;
++        std::array<uint64_t, AQ_OUTPUT_STATE_COUNT> propertyGenerations = {};
++        uint64_t                                    nextGeneration      = 0;
+ 
+-        void                     markCommitted(uint32_t properties);
++        void                                        markCommitted(uint32_t properties);
+ 
+         friend class IOutput;
+         friend class CWaylandOutput;
+@@ -243,6 +264,21 @@
+             bool                               supportsBT2020 = false;
+         };
+ 
++        enum ePlaneType : uint32_t {
++            AQ_PLANE_UNKNOWN = 0,
++            AQ_PLANE_PRIMARY,
++            AQ_PLANE_GENERIC,
++            AQ_PLANE_CURSOR,
++        };
++
++        struct SPlaneData {
++            std::vector<SDRMFormat>                       renderFormats; // empty if unknown / not specified -> use getRenderFormats()
++            ePlaneType                                    type  = AQ_PLANE_UNKNOWN;
++            uint32_t                                      id    = 0;
++            uint32_t                                      index = 0;
++            Hyprutils::Memory::CSharedPointer<CSwapchain> swapchain;
++        };
++
+         virtual bool                                                      commit()           = 0;
+         virtual bool                                                      test()             = 0;
+         virtual Hyprutils::Memory::CSharedPointer<IBackendImplementation> getBackend()       = 0;
+@@ -263,6 +299,8 @@
+         virtual bool                                                      pendingIdleFrame() = 0;
+         virtual uint32_t                                                  commitCapabilities() const;
+         virtual SCommitSubmission                                         commitAsync(const SCommitOptions& options);
++        virtual std::vector<SPlaneData>                                   getPlanes();
++        virtual std::optional<SPlaneData>                                 getOverlayPlane();
+ 
+         std::string                                                       name, description, make, model, serial;
+         SParsedEDID                                                       parsedEDID;
+@@ -279,6 +317,7 @@
+         Hyprutils::Memory::CSharedPointer<COutputState>             state = Hyprutils::Memory::makeShared<COutputState>();
+ 
+         Hyprutils::Memory::CSharedPointer<CSwapchain>               swapchain;
++        Hyprutils::Memory::CSharedPointer<CSwapchain>               overlaySwapchain;
+ 
+         //
+ 
+diff --git a/src/backend/drm/DRM.cpp b/src/backend/drm/DRM.cpp
+--- a/src/backend/drm/DRM.cpp
++++ b/src/backend/drm/DRM.cpp
+@@ -10,6 +10,7 @@
+ #include <format>
+ #include <hyprutils/math/Mat3x3.hpp>
+ #include <hyprutils/memory/Atomic.hpp>
++#include <hyprutils/memory/WeakPtr.hpp>
+ #include <hyprutils/string/VarList2.hpp>
+ #include <chrono>
+ #include <thread>
+@@ -22,6 +23,7 @@
+ #include <sys/mman.h>
+ #include <fcntl.h>
+ #include <unistd.h>
++#include <vector>
+ extern "C" {
+ #include <libseat.h>
+ #include <libudev.h>
+@@ -642,6 +644,42 @@
+     return backend->session->active;
+ }
+ 
++std::vector<SDRMPlaneCommitData> Aquamarine::CDRMBackend::getPlaneCommitData(CWeakPointer<SDRMConnector> connector, bool onlyUpdated) {
++    std::vector<SDRMPlaneCommitData> data;
++    if (!onlyUpdated)
++        data.reserve(connector->output->state->state().planeStates.size());
++    auto& STATE = connector->output->state->state();
++    int   i     = 0;
++    for (const auto& state : connector->output->state->state().planeStates) {
++        if (!onlyUpdated || state.updated) {
++            const auto& plane = connector->crtc->planes.at(i);
++            if (state.enabled && state.buffer) {
++                SDRMPlaneCommitData planeData = {
++                    .plane = plane,
++                    .fb    = CDRMFB::create(state.buffer, self, nullptr),
++                };
++                if (plane->props.values.fb_damage_clips) {
++                    const auto& MODE = STATE.mode ? STATE.mode : STATE.customMode;
++                    if (!MODE) {
++                        backend->log(AQ_LOG_ERROR, "drm: plane commit: no mode for damage clipping");
++                        return {};
++                    }
++                    const auto damage = state.damage.copy().intersect(CBox{{}, MODE->pixelSize});
++                    if (!damage.empty()) {
++                        std::vector<pixman_box32_t> rects = damage.getRects();
++                        drmModeCreatePropertyBlob(connector->backend->gpu->fd, rects.data(), sizeof(pixman_box32_t) * rects.size(), &planeData.damage);
++                    }
++                }
++                data.emplace_back(planeData);
++            } else {
++                data.emplace_back(SDRMPlaneCommitData{.plane = plane, .fb = nullptr, .damage = 0});
++            }
++        }
++        i++;
++    }
++    return data;
++}
++
+ void Aquamarine::CDRMBackend::restoreAfterVT() {
+     backend->log(AQ_LOG_DEBUG, "drm: Restoring after VT switch");
+ 
+@@ -752,6 +790,7 @@
+ 
+             data.mainFB = drmFB;
+         }
++        data.planes = getPlaneCommitData(c, false); // restore ALL plane states, not just updated ones
+ 
+         if (c->crtc->pendingCursor)
+             data.cursorFB = c->crtc->pendingCursor;
+@@ -810,6 +849,11 @@
+         return false;
+     }
+ 
++#ifdef DRM_CLIENT_CAP_PLANE_COLOR_PIPELINE
++    if (drmSetClientCap(gpu->fd, DRM_CLIENT_CAP_PLANE_COLOR_PIPELINE, 1))
++        backend->log(AQ_LOG_WARNING, std::format("drm: DRM_CLIENT_CAP_PLANE_COLOR_PIPELINE unsupported"));
++#endif
++
+     drmProps.supportsAsyncCommit = drmGetCap(gpu->fd, DRM_CAP_ASYNC_PAGE_FLIP, &cap) == 0 && cap == 1;
+     drmProps.supportsTimelines   = drmGetCap(gpu->fd, DRM_CAP_SYNCOBJ_TIMELINE, &cap) == 0 && cap == 1;
+ 
+@@ -878,7 +922,7 @@
+ 
+         CRTC->legacy.gammaSize = drmCRTC->gamma_size;
+ 
+-        if (!getDRMCRTCProps(gpu->fd, CRTC->id, &CRTC->props)) {
++        if (!getDRMCRTCProps(gpu->fd, CRTC->id, &CRTC->props, CRTC->unknownProperties)) {
+             backend->log(AQ_LOG_ERROR, std::format("drm: getDRMCRTCProps for crtc {} failed", CRTC->id));
+             return false;
+         }
+@@ -923,7 +967,8 @@
+     }
+ 
+     success = true;
+-    return true;
++
++    return success;
+ }
+ 
+ bool Aquamarine::CDRMBackend::shouldBlit() {
+@@ -1781,12 +1826,21 @@
+ bool Aquamarine::SDRMPlane::init(drmModePlane* plane) {
+     id = plane->plane_id;
+ 
+-    if (!getDRMPlaneProps(backend->gpu->fd, id, &props))
++    if (!getDRMPlaneProps(backend->gpu->fd, id, &props, unknownProperties))
+         return false;
+ 
+     if (props.values.color_range)
+         getDRMPlaneColorRange(backend->gpu->fd, props.values.color_range, &colorRange);
+ 
++    for (const auto& id : unknownProperties) {
++        drmModePropertyRes* prop = drmModeGetProperty(backend->gpu->fd, id);
++        if (!prop)
++            continue;
++
++        backend->backend->log(AQ_LOG_DEBUG, std::format("drm: unknown prop {} ({})", id, prop->name));
++        drmModeFreeProperty(prop);
++    }
++
+     if (!getDRMProp(backend->gpu->fd, id, props.values.type, &type))
+         return false;
+ 
+@@ -1846,13 +1900,21 @@
+         auto CRTC = backend->crtcs.at(i);
+         if (type == DRM_PLANE_TYPE_PRIMARY && !CRTC->primary) {
+             CRTC->primary = self.lock();
++            TRACE(backend->backend->log(AQ_LOG_TRACE, std::format("drm: CRTC {} gets assigned plane {} as primary", CRTC->id, id)));
+             break;
+         }
+ 
+         if (type == DRM_PLANE_TYPE_CURSOR && !CRTC->cursor) {
+             CRTC->cursor = self.lock();
++            TRACE(backend->backend->log(AQ_LOG_TRACE, std::format("drm: CRTC {} gets assigned plane {} as cursor", CRTC->id, id)));
+             break;
+         }
++
++        if (std::find(CRTC->planes.begin(), CRTC->planes.end(), self) == CRTC->planes.end()) {
++            CRTC->planes.emplace_back(self.lock());
++            TRACE(backend->backend->log(AQ_LOG_TRACE, std::format("drm: CRTC {} gets added plane {} as general-purpose misc", CRTC->id, id)));
++            break;
++        }
+     }
+ 
+     return true;
+@@ -1922,10 +1984,12 @@
+ }
+ 
+ bool Aquamarine::SDRMConnector::init(drmModeConnector* connector) {
+-    if (!getDRMConnectorProps(backend->gpu->fd, id, &props))
++    if (!getDRMConnectorProps(backend->gpu->fd, id, &props, unknownProperties))
+         return false;
+     if (props.values.Colorspace)
+         getDRMConnectorColorspace(backend->gpu->fd, props.values.Colorspace, &colorspace);
++    if (props.values.BroadcastRGB)
++        getDRMConnectorBroadcastRGB(backend->gpu->fd, props.values.BroadcastRGB, &broadcastRGB);
+ 
+     auto name = drmModeGetConnectorTypeName(connector->connector_type);
+     if (!name)
+@@ -2158,6 +2222,9 @@
+ 
+     backend->backend->log(AQ_LOG_DEBUG,
+                           std::format("drm: connector {} crtc {} Colorspace ({})", szName, (props.values.Colorspace ? "supports" : "doesn't support"), props.values.Colorspace));
++
++    backend->backend->log(
++        AQ_LOG_DEBUG, std::format("drm: connector {} crtc {} Broadcast RGB ({})", szName, (props.values.BroadcastRGB ? "supports" : "doesn't support"), props.values.BroadcastRGB));
+ }
+ 
+ void Aquamarine::SDRMConnector::connect(drmModeConnector* connector) {
+@@ -2642,6 +2709,7 @@
+         requiresSync = true;
+         return false;
+     }
++    data.planes = backend->getPlaneCommitData(connector);
+ 
+     if (!drmFB || drmFB->dead) {
+         backend->log(AQ_LOG_ERROR, "drm: Asynchronous commit buffer failed to import to KMS");
+@@ -2926,6 +2994,8 @@
+             }
+         }
+ 
++        data.planes = backend->getPlaneCommitData(connector);
++
+         if (!drmFB) {
+             backend->backend->log(AQ_LOG_ERROR, "drm: Buffer failed to import to KMS");
+             return false;
+@@ -2998,6 +3068,7 @@
+             } else
+                 swapchain->rollback();
+         }
++        // FIXME same logic for planes?
+     }
+ 
+     // Re-send CTM when it changes, when preserving a non-identity CTM over a modeset,
+@@ -3502,6 +3573,40 @@
+     return connector->sched.frameScheduled();
+ }
+ 
++std::vector<Aquamarine::IOutput::SPlaneData> Aquamarine::CDRMOutput::getPlanes() {
++    std::vector<Aquamarine::IOutput::SPlaneData> result;
++    result.reserve(connector->crtc->planes.size());
++    uint32_t i = 0;
++    for (const auto& p : connector->crtc->planes) {
++        result.emplace_back(Aquamarine::IOutput::SPlaneData{
++            .renderFormats = p->formats,
++            .type          = AQ_PLANE_GENERIC,
++            .id            = p->id,
++            .index         = i++,
++        });
++    }
++    return result;
++}
++
++std::optional<Aquamarine::IOutput::SPlaneData> Aquamarine::CDRMOutput::getOverlayPlane() {
++    if (!connector || !connector->crtc || !connector->crtc->planes.size())
++        return {};
++    const auto& overlay = connector->crtc->planes.back();
++    ASSERT(overlay->type == DRM_PLANE_TYPE_OVERLAY);
++    if (!overlaySwapchain) {
++        auto primaryBackend = backend->primary ? backend->primary : backend;
++        overlaySwapchain    = CSwapchain::create(backend->backend->primaryAllocator, primaryBackend.lock());
++        overlaySwapchain->reconfigure(SSwapchainOptions{.length = 0, .scanout = true, .multigpu = !!backend->primary, .scanoutOutput = self});
++    }
++    return Aquamarine::IOutput::SPlaneData{
++        .renderFormats = overlay->formats,
++        .type          = AQ_PLANE_GENERIC,
++        .id            = overlay->id,
++        .index         = (uint32_t)(connector->crtc->planes.size() - 1),
++        .swapchain     = overlaySwapchain,
++    };
++}
++
+ int Aquamarine::CDRMOutput::getConnectorID() {
+     return connector->id;
+ }
+@@ -3517,6 +3622,7 @@
+ 
+     // scheduled from inside a running frame, schedule it once the running frame is done.
+     rescheduleListener = connector->sched.rescheduleNeeded.listen([this]() { scheduleFrame(AQ_SCHEDULE_NEEDS_FRAME); });
++    state->internalState.planeStates.resize(connector->crtc->planes.size());
+ }
+ 
+ SP<CDRMFB> Aquamarine::CDRMFB::create(SP<IBuffer> buffer_, Hyprutils::Memory::CWeakPointer<CDRMBackend> backend_, bool* isNew) {
+diff --git a/src/backend/drm/Props.cpp b/src/backend/drm/Props.cpp
+--- a/src/backend/drm/Props.cpp
++++ b/src/backend/drm/Props.cpp
+@@ -22,6 +22,7 @@
+ #define INDEX(name) (offsetof(SDRMConnector::UDRMConnectorProps, values.name) / sizeof(uint32_t))
+     {.name = "CRTC_ID", .index = INDEX(crtc_id)},
+     {.name = "Colorspace", .index = INDEX(Colorspace)},
++    {.name = "Broadcast RGB", .index = INDEX(BroadcastRGB)},
+     {.name = "DPMS", .index = INDEX(dpms)},
+     {.name = "EDID", .index = INDEX(edid)},
+     {.name = "HDR_OUTPUT_METADATA", .index = INDEX(hdr_output_metadata)},
+@@ -45,6 +46,14 @@
+ #undef INDEX
+ };
+ 
++static const struct prop_info broadcast_rgb_info[] = {
++#define INDEX(name) (offsetof(SDRMConnector::UDRMConnectorBroadcastRGB, values.name) / sizeof(uint32_t))
++    {.name = "Automatic", .index = INDEX(Automatic)},
++    {.name = "Full", .index = INDEX(Full)},
++    {.name = "Limited 16:235", .index = INDEX(Limited)},
++#undef INDEX
++};
++
+ static const struct prop_info crtc_info[] = {
+ #define INDEX(name) (offsetof(SDRMCRTC::UDRMCRTCProps, values.name) / sizeof(uint32_t))
+     {.name = "ACTIVE", .index = INDEX(active)},           {.name = "CTM", .index = INDEX(ctm)},
+@@ -95,7 +104,7 @@
+         return strcmp(key, elem->name);
+     }
+ 
+-    static bool scanProperties(int fd, uint32_t id, uint32_t type, uint32_t* result, const prop_info* info, size_t info_len) {
++    static bool scanProperties(int fd, uint32_t id, uint32_t type, uint32_t* result, const prop_info* info, size_t info_len, std::vector<uint32_t>& unknownProperties) {
+         drmModeObjectProperties* props = drmModeObjectGetProperties(fd, id, type);
+         if (!props)
+             return false;
+@@ -108,6 +117,8 @@
+             const prop_info* p = (prop_info*)bsearch(prop->name, info, info_len, sizeof(info[0]), comparePropInfo);
+             if (p)
+                 result[p->index] = prop->prop_id;
++            else
++                unknownProperties.push_back(prop->prop_id);
+ 
+             drmModeFreeProperty(prop);
+         }
+@@ -132,8 +143,8 @@
+         return true;
+     }
+ 
+-    bool getDRMConnectorProps(int fd, uint32_t id, SDRMConnector::UDRMConnectorProps* out) {
+-        return scanProperties(fd, id, DRM_MODE_OBJECT_CONNECTOR, out->props, connector_info, sizeof(connector_info) / sizeof(connector_info[0]));
++    bool getDRMConnectorProps(int fd, uint32_t id, SDRMConnector::UDRMConnectorProps* out, std::vector<uint32_t>& unknownProperties) {
++        return scanProperties(fd, id, DRM_MODE_OBJECT_CONNECTOR, out->props, connector_info, sizeof(connector_info) / sizeof(connector_info[0]), unknownProperties);
+     }
+ 
+     bool getDRMConnectorColorspace(int fd, uint32_t id, SDRMConnector::UDRMConnectorColorspace* out) {
+@@ -140,12 +151,16 @@
+         return scanPropertyEnum(fd, id, out->props, colorspace_info, sizeof(colorspace_info) / sizeof(colorspace_info[0]));
+     }
+ 
+-    bool getDRMCRTCProps(int fd, uint32_t id, SDRMCRTC::UDRMCRTCProps* out) {
+-        return scanProperties(fd, id, DRM_MODE_OBJECT_CRTC, out->props, crtc_info, sizeof(crtc_info) / sizeof(crtc_info[0]));
++    bool getDRMConnectorBroadcastRGB(int fd, uint32_t id, SDRMConnector::UDRMConnectorBroadcastRGB* out) {
++        return scanPropertyEnum(fd, id, out->props, broadcast_rgb_info, sizeof(broadcast_rgb_info) / sizeof(broadcast_rgb_info[0]));
++    }
++
++    bool getDRMCRTCProps(int fd, uint32_t id, SDRMCRTC::UDRMCRTCProps* out, std::vector<uint32_t>& unknownProperties) {
++        return scanProperties(fd, id, DRM_MODE_OBJECT_CRTC, out->props, crtc_info, sizeof(crtc_info) / sizeof(crtc_info[0]), unknownProperties);
+     }
+ 
+-    bool getDRMPlaneProps(int fd, uint32_t id, SDRMPlane::UDRMPlaneProps* out) {
+-        return scanProperties(fd, id, DRM_MODE_OBJECT_PLANE, out->props, plane_info, sizeof(plane_info) / sizeof(plane_info[0]));
++    bool getDRMPlaneProps(int fd, uint32_t id, SDRMPlane::UDRMPlaneProps* out, std::vector<uint32_t>& unknownProperties) {
++        return scanProperties(fd, id, DRM_MODE_OBJECT_PLANE, out->props, plane_info, sizeof(plane_info) / sizeof(plane_info[0]), unknownProperties);
+     }
+ 
+     bool getDRMPlaneColorRange(int fd, uint32_t id, SDRMPlane::UDRMPlaneColorRange* out) {
+diff --git a/src/backend/drm/Props.hpp b/src/backend/drm/Props.hpp
+--- a/src/backend/drm/Props.hpp
++++ b/src/backend/drm/Props.hpp
+@@ -3,10 +3,11 @@
+ #include <aquamarine/backend/DRM.hpp>
+ 
+ namespace Aquamarine {
+-    bool  getDRMConnectorProps(int fd, uint32_t id, SDRMConnector::UDRMConnectorProps* out);
++    bool  getDRMConnectorProps(int fd, uint32_t id, SDRMConnector::UDRMConnectorProps* out, std::vector<uint32_t>& unknownProperties);
+     bool  getDRMConnectorColorspace(int fd, uint32_t id, SDRMConnector::UDRMConnectorColorspace* out);
+-    bool  getDRMCRTCProps(int fd, uint32_t id, SDRMCRTC::UDRMCRTCProps* out);
+-    bool  getDRMPlaneProps(int fd, uint32_t id, SDRMPlane::UDRMPlaneProps* out);
++    bool  getDRMConnectorBroadcastRGB(int fd, uint32_t id, SDRMConnector::UDRMConnectorBroadcastRGB* out);
++    bool  getDRMCRTCProps(int fd, uint32_t id, SDRMCRTC::UDRMCRTCProps* out, std::vector<uint32_t>& unknownProperties);
++    bool  getDRMPlaneProps(int fd, uint32_t id, SDRMPlane::UDRMPlaneProps* out, std::vector<uint32_t>& unknownProperties);
+     bool  getDRMPlaneColorRange(int fd, uint32_t id, SDRMPlane::UDRMPlaneColorRange* out);
+     bool  getDRMProp(int fd, uint32_t obj, uint32_t prop, uint64_t* ret);
+     void* getDRMPropBlob(int fd, uint32_t obj, uint32_t prop, size_t* ret_len);
+diff --git a/src/backend/drm/impl/Atomic.cpp b/src/backend/drm/impl/Atomic.cpp
+--- a/src/backend/drm/impl/Atomic.cpp
++++ b/src/backend/drm/impl/Atomic.cpp
+@@ -3,6 +3,7 @@
+ #include <cstdint>
+ #include <cstring>
+ #include <drm_mode.h>
++#include <vector>
+ #include <xf86drm.h>
+ #include <xf86drmMode.h>
+ #include <sys/mman.h>
+@@ -223,7 +224,7 @@
+     // modeset, on the first commit, or when a value actually changes. (see #265)
+     const bool     forceConnProps = data.modeset || !connector->atomic.propsCached;
+     const uint32_t newCrtcID      = enable ? connector->crtc->id : 0;
+-    uint64_t       newMaxBpc = 0, newColorspace = 0;
++    uint64_t       newMaxBpc = 0, newColorspace = 0, newBroadcastRGB = 0;
+     uint16_t       newContentType = 0;
+     bool           maxBpcEmitted  = false;
+ 
+@@ -268,6 +269,16 @@
+                 add(connector->id, connector->props.values.Colorspace, newColorspace);
+         }
+ 
++        if (connector->props.values.BroadcastRGB) {
++            switch (STATE.colorRange) {
++                case AQ_OUTPUT_COLOR_RANGE_FULL: newBroadcastRGB = connector->broadcastRGB.values.Full; break;
++                case AQ_OUTPUT_COLOR_RANGE_LIMITED: newBroadcastRGB = connector->broadcastRGB.values.Limited; break;
++                case AQ_OUTPUT_COLOR_RANGE_AUTO: newBroadcastRGB = connector->broadcastRGB.values.Automatic; break;
++            }
++            if (forceConnProps || connector->atomic.broadcastRGB != newBroadcastRGB)
++                add(connector->id, connector->props.values.BroadcastRGB, newBroadcastRGB);
++        }
++
+         if (connector->props.values.hdr_output_metadata && data.atomic.hdrd)
+             add(connector->id, connector->props.values.hdr_output_metadata, data.atomic.hdrBlob);
+     } else
+@@ -287,6 +298,7 @@
+     data.atomic.maxBpc        = newMaxBpc;
+     data.atomic.maxBpcEmitted = maxBpcEmitted;
+     data.atomic.colorspace    = newColorspace;
++    data.atomic.broadcastRGB  = newBroadcastRGB;
+     data.atomic.contentType   = newContentType;
+     data.atomic.crtcID        = newCrtcID;
+ 
+@@ -310,6 +322,16 @@
+ 
+         planeProps(connector->crtc->primary, data.mainFB, connector->crtc->id, {}, STATE.colorRange);
+ 
++        for (const auto& planeData : data.planes) {
++            if (planeData.fb) {
++                planeProps(planeData.plane, planeData.fb, connector->crtc->id, {}, STATE.colorRange);
++                if (planeData.plane->props.values.fb_damage_clips && planeData.damage)
++                    add(planeData.plane->id, planeData.plane->props.values.fb_damage_clips, planeData.damage);
++            } else {
++                planeProps(planeData.plane, nullptr, 0, {});
++            }
++        }
++
+         if (connector->output->supportsExplicit && (data.committed & COutputState::AQ_OUTPUT_STATE_EXPLICIT_IN_FENCE) && STATE.explicitInFence >= 0)
+             add(connector->crtc->primary->id, connector->crtc->primary->props.values.in_fence_fd, STATE.explicitInFence);
+ 
+@@ -317,6 +339,9 @@
+             add(connector->crtc->primary->id, connector->crtc->primary->props.values.fb_damage_clips, data.atomic.fbDamage);
+     } else {
+         planeProps(connector->crtc->primary, nullptr, 0, {});
++        for (const auto& plane : connector->crtc->planes) {
++            planeProps(plane, nullptr, 0, {});
++        }
+     }
+ }
+ 
+@@ -421,6 +446,43 @@
+     destroyBlob(next);
+ }
+ 
++void Aquamarine::CDRMAtomicRequest::resetProps(uint32_t id, const std::vector<uint32_t>& props) {
++    for (auto prop : props) {
++        add(id, prop, 0);
++    }
++}
++
++void Aquamarine::CDRMAtomicRequest::resetUnknownProps(Hyprutils::Memory::CSharedPointer<SDRMConnector> connector) {
++    if (!connector)
++        return;
++    resetProps(connector->id, connector->unknownProperties);
++    resetUnknownProps(connector->crtc);
++}
++
++void Aquamarine::CDRMAtomicRequest::resetUnknownProps(Hyprutils::Memory::CSharedPointer<SDRMCRTC> crtc) {
++    if (!crtc)
++        return;
++    resetProps(crtc->id, crtc->unknownProperties);
++    resetUnknownProps(crtc->primary);
++    resetUnknownProps(crtc->cursor);
++    for (const auto& plane : crtc->planes) {
++        resetUnknownProps(plane);
++    }
++}
++
++void Aquamarine::CDRMAtomicRequest::resetUnknownProps(Hyprutils::Memory::CSharedPointer<SDRMPlane> plane) {
++    if (!plane)
++        return;
++    resetProps(plane->id, plane->unknownProperties);
++}
++
++void Aquamarine::CDRMAtomicRequest::destroyCommitBlobs(SDRMConnectorCommitData& data) {
++    destroyBlob(data.atomic.fbDamage);
++    for (const auto& plane : data.planes) {
++        destroyBlob(plane.damage);
++    }
++}
++
+ void Aquamarine::CDRMAtomicRequest::rollback(SDRMConnectorCommitData& data) {
+     if (!conn)
+         return;
+@@ -434,7 +496,8 @@
+     rollbackBlob(&conn->crtc->atomic.degammaLut, data.atomic.degammaLut);
+     rollbackBlob(&conn->crtc->atomic.ctm, data.atomic.ctmBlob);
+     rollbackBlob(&conn->crtc->atomic.hdr, data.atomic.hdrBlob);
+-    destroyBlob(data.atomic.fbDamage);
++
++    destroyCommitBlobs(data);
+ }
+ 
+ void Aquamarine::CDRMAtomicRequest::apply(SDRMConnectorCommitData& data) {
+@@ -453,18 +516,19 @@
+     commitBlob(&conn->crtc->atomic.degammaLut, data.atomic.degammaLut);
+     commitBlob(&conn->crtc->atomic.ctm, data.atomic.ctmBlob);
+     commitBlob(&conn->crtc->atomic.hdr, data.atomic.hdrBlob);
+-    destroyBlob(data.atomic.fbDamage);
++    destroyCommitBlobs(data);
+ 
+     if (data.test)
+         return;
+ 
+-    conn->atomic.maxBpc      = data.atomic.maxBpc;
+-    conn->atomic.colorspace  = data.atomic.colorspace;
+-    conn->atomic.contentType = data.atomic.contentType;
+-    conn->atomic.crtcID      = data.atomic.crtcID;
+-    conn->atomic.propsCached = true;
+-    conn->atomic.colorRange  = data.outputState.colorRange;
+-    conn->atomic.vrrEnabled  = data.enabled && data.mainFB && data.outputState.adaptiveSync;
++    conn->atomic.maxBpc       = data.atomic.maxBpc;
++    conn->atomic.colorspace   = data.atomic.colorspace;
++    conn->atomic.broadcastRGB = data.atomic.broadcastRGB;
++    conn->atomic.contentType  = data.atomic.contentType;
++    conn->atomic.crtcID       = data.atomic.crtcID;
++    conn->atomic.propsCached  = true;
++    conn->atomic.colorRange   = data.outputState.colorRange;
++    conn->atomic.vrrEnabled   = data.enabled && data.mainFB && data.outputState.adaptiveSync;
+     if (conn->output)
+         conn->output->vrrActive = conn->atomic.vrrEnabled;
+     if (data.atomic.ctmd)
+diff --git a/src/output/Output.cpp b/src/output/Output.cpp
+--- a/src/output/Output.cpp
++++ b/src/output/Output.cpp
+@@ -75,7 +75,7 @@
+     return false;
+ }
+ 
+-Aquamarine::COutputState::CSnapshot::CSnapshot(const COutputState* owner, const SInternalState& state, const std::array<uint64_t, 17>& generations) :
++Aquamarine::COutputState::CSnapshot::CSnapshot(const COutputState* owner, const SInternalState& state, const std::array<uint64_t, AQ_OUTPUT_STATE_COUNT>& generations) :
+     m_owner(owner), m_state(state), m_generations(generations) {
+     if (!(m_state.committed & AQ_OUTPUT_STATE_EXPLICIT_IN_FENCE) || m_state.explicitInFence < 0)
+         return;
+@@ -103,6 +103,14 @@
+     return m_error;
+ }
+ 
++std::vector<Aquamarine::IOutput::SPlaneData> Aquamarine::IOutput::getPlanes() {
++    return {{.renderFormats = {}, .type = AQ_PLANE_PRIMARY}};
++}
++
++std::optional<Aquamarine::IOutput::SPlaneData> Aquamarine::IOutput::getOverlayPlane() {
++    return {};
++}
++
+ const Aquamarine::COutputState::SInternalState& Aquamarine::COutputState::state() {
+     return internalState;
+ }
+@@ -133,6 +141,8 @@
+         internalState.committed &= ~property;
+         if (property == AQ_OUTPUT_STATE_DAMAGE)
+             internalState.damage.clear();
++        if (property == AQ_OUTPUT_STATE_PLANE_STATE)
++            onCommit();
+     }
+ }
+ 
+@@ -157,7 +167,8 @@
+ }
+ 
+ bool Aquamarine::COutputState::needsReconfig() const {
+-    return internalState.committed & (AQ_OUTPUT_STATE_ENABLED | AQ_OUTPUT_STATE_FORMAT | AQ_OUTPUT_STATE_MODE | AQ_OUTPUT_STATE_HDR | AQ_OUTPUT_STATE_WCG | AQ_OUTPUT_STATE_MAX_BPC);
++    return internalState.committed &
++        (AQ_OUTPUT_STATE_ENABLED | AQ_OUTPUT_STATE_FORMAT | AQ_OUTPUT_STATE_MODE | AQ_OUTPUT_STATE_HDR | AQ_OUTPUT_STATE_WCG | AQ_OUTPUT_STATE_MAX_BPC);
+ }
+ 
+ void Aquamarine::COutputState::addDamage(const Hyprutils::Math::CRegion& region) {
+@@ -269,3 +280,53 @@
+         propertyGenerations.at(std::countr_zero(property)) = ++nextGeneration;
+     }
+ }
++
++void Aquamarine::COutputState::setPlaneEnabled(uint32_t planeIdx, bool enabled) {
++    if (planeIdx >= internalState.planeStates.size())
++        return;
++
++    if (internalState.planeStates.at(planeIdx).enabled == enabled)
++        return;
++
++    internalState.planeStates.at(planeIdx).enabled = enabled;
++    internalState.planeStates.at(planeIdx).updated = true;
++
++    markCommitted(AQ_OUTPUT_STATE_PLANE_STATE);
++}
++
++void Aquamarine::COutputState::setPlaneBuffer(uint32_t planeIdx, Hyprutils::Memory::CSharedPointer<IBuffer> buffer) {
++    if (planeIdx >= internalState.planeStates.size())
++        return;
++
++    internalState.planeStates.at(planeIdx).buffer  = buffer;
++    internalState.planeStates.at(planeIdx).updated = true;
++
++    markCommitted(AQ_OUTPUT_STATE_PLANE_STATE);
++}
++
++void Aquamarine::COutputState::setPlaneGeometry(uint32_t planeIdx, const Hyprutils::Math::CBox& box) {
++    if (planeIdx >= internalState.planeStates.size())
++        return;
++
++    internalState.planeStates.at(planeIdx).geometry = box;
++    internalState.planeStates.at(planeIdx).updated  = true;
++
++    markCommitted(AQ_OUTPUT_STATE_PLANE_STATE);
++}
++
++void Aquamarine::COutputState::addPlaneDamage(uint32_t planeIdx, const Hyprutils::Math::CRegion& region) {
++    if (planeIdx >= internalState.planeStates.size())
++        return;
++
++    internalState.planeStates.at(planeIdx).damage.add(region);
++    internalState.planeStates.at(planeIdx).updated = true;
++
++    markCommitted(AQ_OUTPUT_STATE_PLANE_STATE);
++}
++
++void Aquamarine::COutputState::onCommit() {
++    for (auto& p : internalState.planeStates) {
++        p.damage.clear();
++        p.updated = false;
++    }
++}
