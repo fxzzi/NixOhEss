@@ -3,7 +3,6 @@
     system.stateVersion = "25.05";
     hj = {
       packages = with pkgs; [
-        deluge
         stremio-linux-shell
         claude-code
         # cemu
