@@ -79,13 +79,26 @@ in
             # ctrl-left/right and ctrl-bspc will limit here
             WORDCHARS='*?_-.[]~=&;!$%^(){}<>|'
 
-            # `paste` command which allows you to upload text to a pastebin
+            # upload text to a pastebin
             # usage: `paste <file>` or `<command> | paste`
             function paste() {
               local file=''${1:-/dev/stdin}
               local link=$(curl -s --data-binary @"$file" https://paste.rs)
               echo $link
               wl-copy $link
+            }
+
+            # watch active monitor information
+            # usage: `watchmonitor DP-3`
+            function watchmonitor() {
+              MON=$1 watch -ctn 0.5 'hyprctl monitors -j | jaq -C " \
+                .[] | select(env.MON == \"\" or .name == env.MON) | { \
+                  name, vrr, currentFormat, colorManagementPreset, \
+                  directScanoutTo, directScanoutBlockedBy, \
+                  activelyTearing, tearingBlockedBy, \
+                  solitary, solitaryBlockedBy, \
+                  hardwareDetails \
+                }"'
             }
 
             # plugins

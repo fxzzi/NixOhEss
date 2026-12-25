@@ -33,6 +33,7 @@ in
           wget
           ffmpeg
           jq
+          jaq
           imagemagick
 
           atril
