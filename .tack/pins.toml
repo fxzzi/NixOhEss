@@ -17,15 +17,12 @@ names = ["nixpkgs-ci", "flake-compat", "pre-commit-hooks"]
 
 # core
 [inputs.nixpkgs]
-url = "channel:nixos-unstable-small"
-frozen = true
+url = "channel:nixos-unstable"
 patches = [
   # ncro: init at 2.4.0; init module
   "https://github.com/NixOS/nixpkgs/pull/533027",
   # lact: 0.10.1 -> 0.10.2, modernize, cleanup
   "https://github.com/NixOS/nixpkgs/pull/606584",
-  # nixd: pin to llvmPackages_21 to fix the build
-  "https://github.com/NixOS/nixpkgs/pull/606829",
   # fuzzel: 1.15.0 -> 1.15.1
   "https://github.com/NixOS/nixpkgs/pull/604638",
 ]
