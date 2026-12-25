@@ -22,7 +22,6 @@ hl.window_rule({
 hl.window_rule({
 	match = { content = "video" },
 	idle_inhibit = "fullscreen",
-	no_vrr = true,
 })
 
 hl.window_rule({ match = { class = "atril" }, idle_inhibit = "focus" })

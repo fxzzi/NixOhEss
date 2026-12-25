@@ -80,6 +80,7 @@
         hlConfig = {
           # tearing is useful at 60hz and without VRR
           general.allow_tearing = 1;
+          misc.vrr = 0;
           render = {
             # sidestep all cm issues by just disabling it
             cm_enabled = 0;

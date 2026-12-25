@@ -9,8 +9,11 @@ let
     mkEnableOption
     mkIf
     generators
+    optionalAttrs
     concatStringsSep
     ;
+
+  vrr = config.cfg.programs.hyprland.hlConfig.misc.vrr != 0;
 in
 {
   options.cfg.programs.mpv.enable = mkEnableOption "mpv";
@@ -33,7 +36,7 @@ in
               image-subs-hdr-peak = 5000;
               sub-hdr-peak = 150;
               hwdec = "vulkan,auto";
-              video-sync = "display-resample";
+              video-sync = if vrr then "audio" else "display-resample";
               volume-max = 150;
               script-opts = "stats-font_size=16,stats-border_size=1";
 
@@ -67,6 +70,14 @@ in
                   "lavfi=[acompressor=threshold=-24dB:ratio=3:attack=10:release=250:makeup=4dB]"
                   "lavfi=[alimiter=limit=0.95:level=disabled]"
                 ];
+              };
+            }
+            // optionalAttrs vrr {
+              # repeat low fps video 3x (24fps -> 72hz) to stay above the VRR minimum
+              low-fps-vrr = {
+                profile-cond = ''get("container-fps", 0) > 22 and get("container-fps", 0) < 26'';
+                profile-restore = "copy";
+                vf = "fps=fps=3*source_fps";
               };
             };
           };
