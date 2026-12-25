@@ -51,9 +51,12 @@ in
         writeQueueSize = 2048;
       };
     };
-    hush.templates."mediamtx.env".content = ''
-      MTX_WEBRTCADDITIONALHOSTS=${config.hush.secrets.publicip}
-    '';
+    hush.templates."mediamtx.env" = {
+      content = ''
+        MTX_WEBRTCADDITIONALHOSTS=${config.hush.secrets.publicip}
+      '';
+      restartUnits = [ "mediamtx" ];
+    };
     systemd.services.mediamtx.serviceConfig.EnvironmentFile = config.hush.templates."mediamtx.env".path;
   };
 }

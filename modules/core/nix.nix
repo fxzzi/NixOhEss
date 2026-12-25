@@ -6,10 +6,7 @@
 }:
 {
   config = {
-    hush.secrets.nix-access-tokens = {
-      file = "${../../secrets/nix-access-tokens.age}";
-      owner = config.cfg.core.username;
-    };
+    hush.secrets.nix-access-tokens.file = "${../../secrets/nix-access-tokens.age}";
 
     nix = {
       # `!include` silently skips the file if it is missing

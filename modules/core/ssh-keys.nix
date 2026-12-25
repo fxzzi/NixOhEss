@@ -1,6 +1,11 @@
 { lib, config, ... }:
 let
-  inherit (lib) mkIf mkMerge listToAttrs;
+  inherit (lib)
+    genAttrs'
+    mkIf
+    mkMerge
+    nameValuePair
+    ;
   inherit (config.cfg.core) username;
   inherit (config.hj) directory;
 
@@ -18,24 +23,15 @@ mkMerge [
     '';
   }
   (mkIf (username == "faaris") {
-    hush.secrets = listToAttrs (
-      map (key: {
-        name = "ssh-${key}";
-        value = {
-          file = "${../../secrets/ssh/${key}.age}";
-          path = "${directory}/.ssh/${key}";
-          # ssh refuses private keys readable by anyone else
-          owner = username;
-          group = "users";
-          mode = "600";
-        };
-      }) keys
+    hush.secrets = genAttrs' keys (
+      key:
+      nameValuePair "ssh/${key}" {
+        file = "${../../secrets/ssh/${key}.age}";
+        path = "${directory}/.ssh/${key}";
+      }
     );
-    hj.files = listToAttrs (
-      map (key: {
-        name = ".ssh/${key}.pub";
-        value.source = ../../secrets/ssh/${key}.pub;
-      }) keys
+    hj.files = genAttrs' keys (
+      key: nameValuePair ".ssh/${key}.pub" { source = ../../secrets/ssh/${key}.pub; }
     );
   })
 ]
