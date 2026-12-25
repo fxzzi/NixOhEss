@@ -26,6 +26,8 @@ patches = [
   "https://github.com/NixOS/nixpkgs/pull/606584",
   # nixd: pin to llvmPackages_21 to fix the build
   "https://github.com/NixOS/nixpkgs/pull/606829",
+  # fuzzel: 1.15.0 -> 1.15.1
+  "https://github.com/NixOS/nixpkgs/pull/604638",
 ]
 [inputs.systems]
 url = "github:nix-systems/x86_64-linux"
@@ -55,8 +57,6 @@ url = "github:NotAShelf/nvf"
 url = "github:NotAShelf/rags"
 [inputs.beer]
 url = "raf:beer"
-[inputs.chroma]
-url = "raf:chroma"
 [inputs.hush]
 url = "raf:hush"
 

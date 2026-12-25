@@ -5,7 +5,6 @@
     "aquamarine": "github:hyprwm/aquamarine",
     "azzipkgs": "gitlab:fazzi/azzipkgs",
     "beer": "git+ssh://git@git.notashelf.dev:33/notashelf/beer",
-    "chroma": "git+ssh://git@git.notashelf.dev:33/notashelf/chroma",
     "clankerpatches": "https://github.com/fxzzi/open-gpu-kernel-modules/compare/vulkan...621.73.07-clankerpatches.patch",
     "creamlinux": "github:fxzzi/creamlinux-installer/old-main",
     "disblock-origin": "git+https://codeberg.org/AllPurposeMat/Disblock-Origin",
@@ -86,14 +85,6 @@
     "rev": "0c72a35b4d8e35cfe3ea909b082b9c8efe7cd14f",
     "narHash": "sha256-QY/+Zxu4jcOTjMOR9O1v22dFyp/ARGU4i/IvaNWjvY4=",
     "lastModified": 1797610339
-  },
-  "chroma": {
-    "type": "git",
-    "url": "ssh://git@git.notashelf.dev:33/notashelf/chroma",
-    "ref": "HEAD",
-    "rev": "9f9f11310990933eab6f306b2a3a3fd861dc47b3",
-    "narHash": "sha256-NAddcevvYDFFR22xPGr0mciz0NW5QAoMg5rUrgNnLuA=",
-    "lastModified": 1795864981
   },
   "clankerpatches": {
     "type": "fixed",
@@ -263,8 +254,8 @@
     "narHash": "sha256-nb8H538OcYWve6GeqPcM8HzoQ0l0fCMwBp6xk1e0bmU=",
     "lastModified": 1798086939,
     "patched": {
-      "path": "/nix/store/n7m6s6niifzwf1bfv659fv988l8mr4hs-source",
-      "narHash": "sha256-NGv3cXsEdR9H4sI8voBDlZTSDa925m8CXbMd4vtibW0=",
+      "path": "/nix/store/szcr60gpij62ckm29cgn9r6pvxri0xvh-source",
+      "narHash": "sha256-M6b3k3tx6BHRGLhM0s2PA1tR1ggIytVqomWWJ6kCXpc=",
       "lastModified": 1798086939,
       "patches": [
         {
@@ -287,9 +278,16 @@
           "file": "patches/nixpkgs/pr-606829.patch",
           "sha256": "715e768298f27d176fa53268c263f75411ce3ddd322129ad4301b781c7393df6",
           "head": "147dcafcd236bb70fbdd7a3c763fd767abff8650"
+        },
+        {
+          "source": "https://github.com/NixOS/nixpkgs/pull/604638",
+          "url": "https://github.com/NixOS/nixpkgs/pull/604638",
+          "file": "patches/nixpkgs/pr-604638.patch",
+          "sha256": "9e5901ccab88d1c00807bb0aab47bc8541f4a7b86f55fb8c66e332fefaceb8e9",
+          "head": "653c295a585cbaf81b81fe18f5f1b716c2599460"
         }
       ],
-      "diff": "7106cb9f8f98c4e01f23a9fd38370490d644b3ba9c4940c2dbe8664babcb19e7"
+      "diff": "370c4bf02fcedc4027135965b4956dd9229ef07d36986b91307c2a55e76f9c1f"
     }
   },
   "nvf": {

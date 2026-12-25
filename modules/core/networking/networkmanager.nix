@@ -20,7 +20,6 @@ in
         wifi = {
           powersave = config.cfg.core.isLaptop;
         };
-        dns = "systemd-resolved";
         plugins = [
           pkgs.networkmanager-openvpn
         ];

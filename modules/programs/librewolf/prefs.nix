@@ -97,9 +97,10 @@ let
     "network.trr.uri" = "https://cloudflare-dns.com/dns-query";
     "network.trr.custom_uri" = "https://cloudflare-dns.com/dns-query";
   };
-  attrsToLines = f: attrs: concatMapAttrsStringSep "\n" f attrs;
   # lockPref here means the options will show grayed out in ff.
-  jsPrefs = attrsToLines (name: value: "lockPref(\"${name}\", ${toJSON value});") prefs;
+  jsPrefs = concatMapAttrsStringSep "\n" (
+    name: value: "lockPref(\"${name}\", ${toJSON value});"
+  ) prefs;
 in
 {
   # internal option so we can apply these prefs in the other file
