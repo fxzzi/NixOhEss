@@ -5,7 +5,7 @@
   ...
 }:
 let
-  inherit (lib) mkEnableOption getExe mkIf;
+  inherit (lib) mkEnableOption mkIf;
   cfg = config.cfg.programs.ncmpcpp;
 in
 {
@@ -52,7 +52,7 @@ in
       };
     };
     environment.shellAliases = {
-      ncm = getExe pkgs.ncmpcpp;
+      ncm = "ncmpcpp";
     };
   };
 }
