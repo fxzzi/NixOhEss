@@ -97,7 +97,7 @@ diff --git a/hyprtester/src/tests/main/layer.cpp b/hyprtester/src/tests/main/lay
 diff --git a/scripts/layering-baseline.txt b/scripts/layering-baseline.txt
 --- a/scripts/layering-baseline.txt
 +++ b/scripts/layering-baseline.txt
-@@ -206,6 +206,7 @@
+@@ -199,6 +199,7 @@
  src/output/Monitor.hpp -> src/render/Texture.hpp
  src/output/MonitorColorController.cpp -> src/fullscreen/FullscreenController.hpp
  src/output/MonitorColorController.cpp -> src/notification/NotificationOverlay.hpp
@@ -105,6 +105,46 @@ diff --git a/scripts/layering-baseline.txt b/scripts/layering-baseline.txt
  src/output/MonitorFrameScheduler.cpp -> src/Compositor.hpp
  src/output/MonitorFrameScheduler.cpp -> src/render/Renderer.hpp
  src/output/MonitorFrameScheduler.hpp -> src/render/SyncFDManager.hpp
+diff --git a/src/Compositor.cpp b/src/Compositor.cpp
+--- a/src/Compositor.cpp
++++ b/src/Compositor.cpp
+@@ -109,7 +109,7 @@
+ static int handleCritSignal(int signo, void* data) {
+     LOG(Log::DEBUG, "Hyprland received signal {}", signo);
+ 
+-    if (signo == SIGTERM || signo == SIGINT || signo == SIGKILL) {
++    if (signo == SIGTERM || signo == SIGINT || signo == SIGHUP || signo == SIGKILL) {
+         // run hyprland.shutdown hooks
+         if (!Core::compositor()->m_isShuttingDown)
+             Event::bus()->m_events.exit.emit();
+@@ -329,6 +329,7 @@
+ 
+     // register crit signal handler
+     m_critSigSource = wl_event_loop_add_signal(m_wlEventLoop, SIGTERM, handleCritSignal, nullptr);
++    m_hupSigSource  = wl_event_loop_add_signal(m_wlEventLoop, SIGHUP, handleCritSignal, nullptr);
+ 
+     if (!Env::envEnabled("HYPRLAND_NO_CRASHREPORTER")) {
+         for (const auto& s : UNRECOVERABLE_SIGNALS) {
+@@ -668,6 +669,8 @@
+ 
+     if (m_critSigSource)
+         wl_event_source_remove(m_critSigSource);
++    if (m_hupSigSource)
++        wl_event_source_remove(m_hupSigSource);
+ 
+     // this frees all wayland resources, including sockets
+     wl_display_destroy(m_wlDisplay);
+diff --git a/src/Compositor.hpp b/src/Compositor.hpp
+--- a/src/Compositor.hpp
++++ b/src/Compositor.hpp
+@@ -101,6 +101,7 @@
+ 
+         uint64_t                       m_hyprlandPID    = 0;
+         wl_event_source*               m_critSigSource  = nullptr;
++        wl_event_source*               m_hupSigSource   = nullptr;
+         rlimit                         m_originalNofile = {};
+         Hyprutils::OS::CFileDescriptor m_watchdogWriteFd;
+ 
 diff --git a/src/actions/Actions.cpp b/src/actions/Actions.cpp
 --- a/src/actions/Actions.cpp
 +++ b/src/actions/Actions.cpp
@@ -133,6 +173,18 @@ diff --git a/src/config/lua/bindings/LuaBindingsConfigRules.cpp b/src/config/lua
           [](ILuaConfigValue* v, CMonitorRuleParser& p) {
               p.rule().m_sdrEotf = NTransferFunction::fromString(*sc<const Config::STRING*>(v->data()));
               return true;
+diff --git a/src/config/lua/objects/LuaMonitor.cpp b/src/config/lua/objects/LuaMonitor.cpp
+--- a/src/config/lua/objects/LuaMonitor.cpp
++++ b/src/config/lua/objects/LuaMonitor.cpp
+@@ -211,7 +211,7 @@
+     } else if (key == "focused")
+         lua_pushboolean(L, mon == Desktop::focusState()->monitor());
+     else if (key == "cm")
+-        lua_pushstring(L, NCMType::toString(mon->m_cmType).c_str());
++        lua_pushstring(L, NCMType::toString(mon->m_activeCMType).c_str());
+     else if (key == "reserved") {
+         lua_newtable(L);
+         lua_pushnumber(L, mon->m_reservedArea.top());
 diff --git a/src/config/shared/monitor/MonitorRule.hpp b/src/config/shared/monitor/MonitorRule.hpp
 --- a/src/config/shared/monitor/MonitorRule.hpp
 +++ b/src/config/shared/monitor/MonitorRule.hpp
@@ -436,6 +488,27 @@ diff --git a/src/input/PointerConstraintController.cpp b/src/input/PointerConstr
  
      // A window rule confines to the window, not to whichever child currently
      // has pointer focus. Native constraints still take precedence on entry.
+diff --git a/src/ipc/s1/Commands.cpp b/src/ipc/s1/Commands.cpp
+--- a/src/ipc/s1/Commands.cpp
++++ b/src/ipc/s1/Commands.cpp
+@@ -330,7 +330,7 @@
+             tf(!m->m_enabled),
+             NFormatUtils::drmFormatToString(m->m_output->state->state().drmFormat),
+             m->m_mirrorOf ? std::format("{}", m->m_mirrorOf->m_id) : "none",
+-            availableModesForOutput(m, format), (NCMType::toString(m->m_cmType)), (m->m_sdrBrightness), (m->m_sdrSaturation), (m->m_sdrMinLuminance), (m->m_sdrMaxLuminance),
++            availableModesForOutput(m, format), (NCMType::toString(m->m_activeCMType)), (m->m_sdrBrightness), (m->m_sdrSaturation), (m->m_sdrMinLuminance), (m->m_sdrMaxLuminance),
+             tf(!m->shouldUseSoftwareCursors()),
+             StringUtils::backendStr(m->m_output->getBackend()->type()),
+             tf(m->m_output->parsedEDID.hdrMetadata.has_value()),
+@@ -380,7 +380,7 @@
+             !m->m_enabled,
+             NFormatUtils::drmFormatToString(m->m_output->state->state().drmFormat),
+             m->m_mirrorOf ? std::format("{}", m->m_mirrorOf->m_id) : "none",
+-            availableModesForOutput(m, format), (NCMType::toString(m->m_cmType)), (m->m_sdrBrightness), (m->m_sdrSaturation), (m->m_sdrMinLuminance), (m->m_sdrMaxLuminance),
++            availableModesForOutput(m, format), (NCMType::toString(m->m_activeCMType)), (m->m_sdrBrightness), (m->m_sdrSaturation), (m->m_sdrMinLuminance), (m->m_sdrMaxLuminance),
+             (!m->shouldUseSoftwareCursors()),
+             StringUtils::backendStr(m->m_output->getBackend()->type()),
+             yn(m->m_output->parsedEDID.hdrMetadata.has_value()),
 diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 --- a/src/output/Monitor.cpp
 +++ b/src/output/Monitor.cpp
@@ -480,7 +553,26 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  
          default: UNREACHABLE();
      }
-@@ -644,6 +647,7 @@
+@@ -491,6 +494,8 @@
+ }
+ 
+ void CMonitor::applyCMType(NCMType::eCMType cmType, NTransferFunction::eTF cmSdrEotf) {
++    m_activeCMType = cmType;
++
+     // SDR presets must not carry EDID HDR metadata, or clients see headroom an SDR transfer function can't encode
+     const bool                                                        hdrPreset           = cmType == NCMType::CM_HDR || cmType == NCMType::CM_HDR_EDID;
+     auto                                                              oldImageDescription = m_imageDescription;
+@@ -623,7 +628,8 @@
+             }
+ 
+             // an ICC overrides the preset
+-            m_cmType = NCMType::CM_SRGB;
++            m_cmType       = NCMType::CM_SRGB;
++            m_activeCMType = NCMType::CM_SRGB;
+             onImageDescriptionChanged();
+         }
+     }
+@@ -644,6 +650,7 @@
      updateMatrix();
  
      m_damage.setSize(m_transformedSize);
@@ -488,7 +580,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  
      setMirror(m_activeMonitorRule.m_mirrorOf);
  
-@@ -1057,11 +1061,19 @@
+@@ -1057,11 +1064,19 @@
  }
  
  void CMonitor::addDamage(const pixman_region32_t* rg) {
@@ -509,7 +601,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  }
  
  void CMonitor::addDamage(const CRegion& rg) {
-@@ -1069,14 +1081,22 @@
+@@ -1069,14 +1084,22 @@
  }
  
  void CMonitor::addDamage(const CBox& box) {
@@ -533,7 +625,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  }
  
  bool CMonitor::shouldSkipScheduleFrameOnMouseEvent() {
-@@ -1679,27 +1699,21 @@
+@@ -1679,27 +1702,21 @@
          return reasons;
      }
  
@@ -548,18 +640,18 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  
 -    if (m_activeSpecialWorkspace) {
 -        reasons |= SC_SPECIAL;
--        if (!full)
--            return reasons;
--    }
--
--    if (Notification::overlay()->hasAny()) {
--        reasons |= SC_NOTIFICATION;
 +    if (PWORKSPACE->m_renderOffset->value() != Vector2D{}) {
 +        reasons |= SC_OFFSET;
          if (!full)
              return reasons;
      }
  
+-    if (Notification::overlay()->hasAny()) {
+-        reasons |= SC_NOTIFICATION;
+-        if (!full)
+-            return reasons;
+-    }
+-
 -    if (ErrorOverlay::overlay()->active() && Desktop::focusState()->monitor() == m_self) {
 -        reasons |= SC_ERRORBAR;
 +    // Monitor considers only FSMODE_FULLSCREEN as FS
@@ -568,7 +660,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
          if (!full)
              return reasons;
      }
-@@ -1710,25 +1724,7 @@
+@@ -1710,25 +1727,7 @@
              return reasons;
      }
  
@@ -595,7 +687,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  
      if (!PCANDIDATE) {
          reasons |= SC_CANDIDATE;
-@@ -1748,41 +1744,67 @@
+@@ -1748,41 +1747,67 @@
              return reasons;
      }
  
@@ -605,14 +697,10 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 +    if (!Render::renderer()->shouldUseOverlay(m_self.lock(), PWORKSPACE, true)) {
 +        if (m_activeSpecialWorkspace) {
 +            reasons |= SC_SPECIAL;
-             if (!full)
-                 return reasons;
-         }
--    }
- 
--    for (auto const& fadeout : Desktop::fadingOutState()->fadeouts()) {
--        if (!fadeout || fadeout->monitor() != m_self || fadeout->plane() < Desktop::eFadeoutPlane::FADEOUT_PLANE_WINDOW_OVER_FULLSCREEN)
--            continue;
++            if (!full)
++                return reasons;
++        }
++
 +        if (Notification::overlay()->hasAny()) {
 +            reasons |= SC_NOTIFICATION;
 +            if (!full)
@@ -621,6 +709,16 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 +
 +        if (ErrorOverlay::overlay()->active() && Desktop::focusState()->monitor() == m_self) {
 +            reasons |= SC_ERRORBAR;
+             if (!full)
+                 return reasons;
+         }
+-    }
+ 
+-    for (auto const& fadeout : Desktop::fadingOutState()->fadeouts()) {
+-        if (!fadeout || fadeout->monitor() != m_self || fadeout->plane() < Desktop::eFadeoutPlane::FADEOUT_PLANE_WINDOW_OVER_FULLSCREEN)
+-            continue;
++        if (PROTO::data->dndActive()) {
++            reasons |= SC_DND;
 +            if (!full)
 +                return reasons;
 +        }
@@ -629,15 +727,6 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 -        if (!full)
 -            return reasons;
 -    }
-+        if (PROTO::data->dndActive()) {
-+            reasons |= SC_DND;
-+            if (!full)
-+                return reasons;
-+        }
- 
--    for (auto const& w : Desktop::windowState()->windows()) {
--        if (w == PCANDIDATE || !w->mapped() || !w->acceptsInput() || !w->alphaNonZero())
--            continue;
 +        for (auto const& overlayls : m_layerSurfaceLayers[ZWLR_LAYER_SHELL_V1_LAYER_OVERLAY]) {
 +            if (overlayls->alpha()[LS_ALPHA_FADE]->goal() != 0.F) {
 +                reasons |= SC_OVERLAYS;
@@ -645,7 +734,10 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 +                    return reasons;
 +            }
 +        }
-+
+ 
+-    for (auto const& w : Desktop::windowState()->windows()) {
+-        if (w == PCANDIDATE || !w->mapped() || !w->acceptsInput() || !w->alphaNonZero())
+-            continue;
 +        for (auto const& fadeout : Desktop::fadingOutState()->fadeouts()) {
 +            if (!fadeout || fadeout->monitor() != m_self || fadeout->plane() < Desktop::eFadeoutPlane::FADEOUT_PLANE_WINDOW_OVER_FULLSCREEN)
 +                continue;
@@ -664,10 +756,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 +        for (auto const& w : Desktop::windowState()->windows()) {
 +            if (w == PCANDIDATE || !w->mapped() || !w->acceptsInput() || !w->alphaNonZero())
 +                continue;
- 
--        reasons |= SC_WORKSPACES;
--        if (!full)
--            return reasons;
++
 +            if (w->m_workspace == PCANDIDATE->m_workspace && w->isFloating() && w->isAllowedOverFullscreen() && w->presentation().intersectsMonitor(m_self.lock())) {
 +                reasons |= SC_FLOAT;
 +                if (!full)
@@ -678,7 +767,10 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 +        for (auto const& ws : State::Workspace::state()->workspaces()) {
 +            if (ws->m_alpha->value() <= 0.F || ws->type() != Workspace::eWorkspaceType::SPECIAL || ws->m_monitor != m_self)
 +                continue;
-+
+ 
+-        reasons |= SC_WORKSPACES;
+-        if (!full)
+-            return reasons;
 +            reasons |= SC_WORKSPACES;
 +            if (!full)
 +                return reasons;
@@ -686,7 +778,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
      }
  
      // check if it did not open any subsurfaces or shit
-@@ -1802,7 +1824,7 @@
+@@ -1802,7 +1827,7 @@
      if (isSolitaryBlocked())
          return;
  
@@ -695,7 +787,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  }
  
  uint8_t CMonitor::isTearingBlocked(bool full) {
-@@ -2005,15 +2027,16 @@
+@@ -2005,15 +2030,16 @@
          PSURFACE->presentFeedback(Time::steadyNow(), m_self.lock());
          PROTO::presentation->tagQueued(m_self.lock(), 0, m_tearingState.activelyTearing, m_vrrActive);
  
@@ -716,7 +808,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
                  m_lastScanout.reset();
                  return false;
              }
-@@ -2141,6 +2164,8 @@
+@@ -2141,6 +2167,8 @@
  }
  
  void CMonitor::handleDSleave() {
@@ -725,7 +817,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
      LOG(Log::DEBUG, "Left a direct scanout.");
      m_lastScanout.reset();
      m_colorController->invalidate(); // recalc fs settings
-@@ -2153,6 +2178,8 @@
+@@ -2153,6 +2181,8 @@
      m_drmFormat   = m_prevDrmFormat;
      m_blurFBDirty = true;
      m_damage.damageEntire();
@@ -734,7 +826,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  
      // if swapchain in DS is an 8-bit format whilst we are configured for 10-bit, we may see a visible flicker
      // when leaving DS. Update the swapchain format here before any further rendering to avoid that
-@@ -2649,11 +2676,11 @@
+@@ -2649,11 +2679,11 @@
      return m_owner->m_output->test();
  }
  
@@ -748,7 +840,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
      const auto& STATE   = m_owner->m_output->state->state();
      const auto& MODE    = STATE.mode ? STATE.mode : STATE.customMode;
      if (!MODE) {
-@@ -2661,16 +2688,28 @@
+@@ -2661,16 +2691,28 @@
          return true;
      }
  
@@ -799,11 +891,12 @@ diff --git a/src/output/Monitor.hpp b/src/output/Monitor.hpp
  
          SP<Aquamarine::IOutput>     m_output;
          float                       m_refreshRate     = 60; // Hz
-@@ -111,7 +113,7 @@
+@@ -111,7 +113,8 @@
          bool                        m_vrrActive        = false; // this can be TRUE even if VRR is not active in the case that this display does not support it.
          bool                        m_enabled10bit     = false; // as above, this can be TRUE even if 10 bit failed.
          NCMType::eCMType            m_cmType           = NCMType::CM_SRGB;
 -        NTransferFunction::eTF      m_sdrEotf          = NTransferFunction::TF_DEFAULT;
++        NCMType::eCMType            m_activeCMType     = NCMType::CM_SRGB;
 +        NTransferFunction::eTF      m_sdrEotf          = NTransferFunction::TF_AUTO;
          float                       m_sdrSaturation    = 1.0f;
          float                       m_sdrBrightness    = 1.0f;
@@ -1834,6 +1927,33 @@ diff --git a/src/render/types.hpp b/src/render/types.hpp
      };
  
      struct SRenderOptions {
+diff --git a/start/src/main.cpp b/start/src/main.cpp
+--- a/start/src/main.cpp
++++ b/start/src/main.cpp
+@@ -1,3 +1,4 @@
++#include <atomic>
+ #include <csignal>
+ #include <cstring>
+ #include <print>
+@@ -27,7 +28,9 @@
+ 
+ //
+ static void onSignal(int sig) {
+-    if (!g_instance)
++    static std::atomic<bool> exiting = false;
++
++    if (!g_instance || exiting.exchange(true))
+         return;
+ 
+     g_instance->forceQuit();
+@@ -53,6 +56,7 @@
+ 
+     terminateChildOnSignal(SIGTERM);
+     terminateChildOnSignal(SIGINT);
++    terminateChildOnSignal(SIGHUP);
+ 
+     int startArgv = -1;
+ 
 diff --git a/tests/pointer/CursorBufferSize.cpp b/tests/pointer/CursorBufferSize.cpp
 new file mode 100644
 --- /dev/null

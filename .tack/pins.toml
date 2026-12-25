@@ -84,6 +84,10 @@ patches = [
   "https://github.com/hyprwm/Hyprland/pull/17318",
   # surface: take viewport offset into account for damage
   "https://github.com/hyprwm/Hyprland/pull/17323",
+  # hyprctl: show actually active cm
+  "https://github.com/hyprwm/Hyprland/pull/17328",
+  # compositor: exit cleanly on SIGHUP
+  "https://github.com/hyprwm/Hyprland/pull/17330",
 ]
 
 [inputs.niqspkgs]

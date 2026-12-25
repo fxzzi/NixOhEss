@@ -1,0 +1,70 @@
+diff --git a/src/config/lua/objects/LuaMonitor.cpp b/src/config/lua/objects/LuaMonitor.cpp
+index f0dc3770649..3cc61d2abc2 100644
+--- a/src/config/lua/objects/LuaMonitor.cpp
++++ b/src/config/lua/objects/LuaMonitor.cpp
+@@ -211,7 +211,7 @@ static int monitorIndex(lua_State* L) {
+     } else if (key == "focused")
+         lua_pushboolean(L, mon == Desktop::focusState()->monitor());
+     else if (key == "cm")
+-        lua_pushstring(L, NCMType::toString(mon->m_cmType).c_str());
++        lua_pushstring(L, NCMType::toString(mon->m_activeCMType).c_str());
+     else if (key == "reserved") {
+         lua_newtable(L);
+         lua_pushnumber(L, mon->m_reservedArea.top());
+diff --git a/src/ipc/s1/Commands.cpp b/src/ipc/s1/Commands.cpp
+index f831ad88307..e35d32742b6 100644
+--- a/src/ipc/s1/Commands.cpp
++++ b/src/ipc/s1/Commands.cpp
+@@ -330,7 +330,7 @@ std::string CCommandFormatter::getMonitorData(PHLMONITOR m, eHyprCtlOutputFormat
+             tf(!m->m_enabled),
+             NFormatUtils::drmFormatToString(m->m_output->state->state().drmFormat),
+             m->m_mirrorOf ? std::format("{}", m->m_mirrorOf->m_id) : "none",
+-            availableModesForOutput(m, format), (NCMType::toString(m->m_cmType)), (m->m_sdrBrightness), (m->m_sdrSaturation), (m->m_sdrMinLuminance), (m->m_sdrMaxLuminance),
++            availableModesForOutput(m, format), (NCMType::toString(m->m_activeCMType)), (m->m_sdrBrightness), (m->m_sdrSaturation), (m->m_sdrMinLuminance), (m->m_sdrMaxLuminance),
+             tf(!m->shouldUseSoftwareCursors()),
+             StringUtils::backendStr(m->m_output->getBackend()->type()),
+             tf(m->m_output->parsedEDID.hdrMetadata.has_value()),
+@@ -380,7 +380,7 @@ std::string CCommandFormatter::getMonitorData(PHLMONITOR m, eHyprCtlOutputFormat
+             !m->m_enabled,
+             NFormatUtils::drmFormatToString(m->m_output->state->state().drmFormat),
+             m->m_mirrorOf ? std::format("{}", m->m_mirrorOf->m_id) : "none",
+-            availableModesForOutput(m, format), (NCMType::toString(m->m_cmType)), (m->m_sdrBrightness), (m->m_sdrSaturation), (m->m_sdrMinLuminance), (m->m_sdrMaxLuminance),
++            availableModesForOutput(m, format), (NCMType::toString(m->m_activeCMType)), (m->m_sdrBrightness), (m->m_sdrSaturation), (m->m_sdrMinLuminance), (m->m_sdrMaxLuminance),
+             (!m->shouldUseSoftwareCursors()),
+             StringUtils::backendStr(m->m_output->getBackend()->type()),
+             yn(m->m_output->parsedEDID.hdrMetadata.has_value()),
+diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
+index ef8196986e9..ee0c5c6f94a 100644
+--- a/src/output/Monitor.cpp
++++ b/src/output/Monitor.cpp
+@@ -491,6 +491,8 @@ static NColorManagement::eTransferFunction chooseTF(NTransferFunction::eTF tf) {
+ }
+ 
+ void CMonitor::applyCMType(NCMType::eCMType cmType, NTransferFunction::eTF cmSdrEotf) {
++    m_activeCMType = cmType;
++
+     // SDR presets must not carry EDID HDR metadata, or clients see headroom an SDR transfer function can't encode
+     const bool                                                        hdrPreset           = cmType == NCMType::CM_HDR || cmType == NCMType::CM_HDR_EDID;
+     auto                                                              oldImageDescription = m_imageDescription;
+@@ -623,7 +625,8 @@ bool CMonitor::applyMonitorRuleSoft(Config::CMonitorRule&& pMonitorRule) {
+             }
+ 
+             // an ICC overrides the preset
+-            m_cmType = NCMType::CM_SRGB;
++            m_cmType       = NCMType::CM_SRGB;
++            m_activeCMType = NCMType::CM_SRGB;
+             onImageDescriptionChanged();
+         }
+     }
+diff --git a/src/output/Monitor.hpp b/src/output/Monitor.hpp
+index 876c1ba30bd..a06347ccda8 100644
+--- a/src/output/Monitor.hpp
++++ b/src/output/Monitor.hpp
+@@ -111,6 +111,7 @@ namespace Monitor {
+         bool                        m_vrrActive        = false; // this can be TRUE even if VRR is not active in the case that this display does not support it.
+         bool                        m_enabled10bit     = false; // as above, this can be TRUE even if 10 bit failed.
+         NCMType::eCMType            m_cmType           = NCMType::CM_SRGB;
++        NCMType::eCMType            m_activeCMType     = NCMType::CM_SRGB;
+         NTransferFunction::eTF      m_sdrEotf          = NTransferFunction::TF_AUTO;
+         float                       m_sdrSaturation    = 1.0f;
+         float                       m_sdrBrightness    = 1.0f;
