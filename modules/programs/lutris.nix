@@ -5,7 +5,7 @@
   ...
 }:
 let
-  inherit (lib) mkEnableOption mkIf optionalAttrs;
+  inherit (lib) mkEnableOption mkIf;
   cfg = config.cfg.programs.lutris;
 in
 {
@@ -25,13 +25,14 @@ in
         "lutris/system.yml" = {
           generator = lib.generators.toYAML { };
           value = {
-            system =
-              optionalAttrs config.cfg.programs.obs-studio.enable {
-                env.OBS_VKCAPTURE = "1";
-              }
-              // optionalAttrs config.cfg.programs.mangohud.enable {
-                mangohud = true;
+            system = {
+              env = {
+                # so that game window classes are set to `steam_app_lutris`
+                GAMEID = "umu-lutris";
+                OBS_VKCAPTURE = mkIf config.cfg.programs.obs-studio.enable "1";
               };
+              mangohud = config.cfg.programs.mangohud.enable;
+            };
           };
         };
         "lutris/runners/wine.yml" = {
@@ -42,10 +43,8 @@ in
               esync = false;
               fsync = false;
               fsr = false;
-            }
-            // optionalAttrs config.cfg.programs.proton.enable {
               # picked up from Steam/compatibilitytools.d
-              version = "GE-Proton";
+              version = mkIf config.cfg.programs.proton.enable "GE-Proton";
             };
           };
         };

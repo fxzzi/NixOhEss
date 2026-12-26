@@ -1,7 +1,6 @@
 -- emulators and similar apps that should be tagged as games, but not forced fullscreen
 for _, match in ipairs({
 	{ class = "info.cemu.Cemu" },
-	{ class = "org.eden_emu.eden" },
 	{ class = "dev.eden_emu.eden" },
 	{ class = "dolphin-emu" },
 	{ initial_title = "PCSX2 v.*" },
@@ -14,15 +13,13 @@ for _, match in ipairs({
 	{ xdg_tag = "proton-game" }, -- proton w/ wine-wayland sets this
 	{ class = "steam_app_.*" }, -- umu / proton xwayland set this
 	{ class = "com.libretro.RetroArch" },
-	{ class = ".*_linux" }, -- 32-bit source
-	{ class = ".*_linux64" }, -- 64-bit source
+	{ class = ".*_linux(64)?" }, -- source, 32/64-bit
 	{ class = ".*.x86_64" }, -- native sdl games
 	{ class = "momentum" }, -- momentum mod
 	{ class = "cs2" },
 	{ class = "org-prismlauncher-EntryPoint" }, -- legacy mc
 	{ class = "minecraft" }, -- gregtech:nh ?
-	{ initial_title = "Minecraft\\* .*" }, -- mc up to v26.1
-	{ initial_title = "Minecraft .*" }, -- v26.2-26.3 mc
+	{ initial_title = "Minecraft\\*? .*" }, -- mc up to v26.3
 	{ class = "com.mojang.minecraft" }, -- v26.3+
 	{ class = "osu!" },
 	{ class = "gamescope" },
@@ -36,7 +33,6 @@ for _, match in ipairs({
 	{ class = "dotnet", initial_title = "Terraria: .*" },
 	{ initial_title = "Clustertruck" },
 	{ class = "dev.magicbean.Longshot" },
-	{ class = "victory.exe" },
 }) do
 	hl.window_rule({ match = match, tag = "+game", fullscreen = true })
 	hl.window_rule({ match = match, tag = "+confine" })
