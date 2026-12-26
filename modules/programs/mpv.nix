@@ -64,10 +64,9 @@ in
                 profile-restore = "copy";
                 # apply the mastering DRC embedded in (E-)AC-3
                 ad-lavc-ac3drc = 1;
-                # `<` renormalises gains to avoid clipping; channels missing from the layout are ignored
                 af = concatStringsSep "," [
-                  "lavfi=[pan=stereo|FL<0.6*FC+0.35*FL+0.35*SL+0.35*BL+0.1*LFE|FR<0.6*FC+0.35*FR+0.35*SR+0.35*BR+0.1*LFE]"
-                  "lavfi=[acompressor=threshold=-24dB:ratio=3:attack=10:release=250:makeup=4dB]"
+                  "lavfi=[pan=stereo|FL=FC+0.6*FL+0.6*SL+0.6*BL+0.2*LFE|FR=FC+0.6*FR+0.6*SR+0.6*BR+0.2*LFE]"
+                  "lavfi=[acompressor=threshold=-24dB:ratio=3:attack=10:release=250:makeup=6dB]"
                   "lavfi=[alimiter=limit=0.95:level=disabled]"
                 ];
               };
