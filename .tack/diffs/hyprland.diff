@@ -303,7 +303,15 @@ diff --git a/src/helpers/Format.cpp b/src/helpers/Format.cpp
 diff --git a/src/helpers/TransferFunction.cpp b/src/helpers/TransferFunction.cpp
 --- a/src/helpers/TransferFunction.cpp
 +++ b/src/helpers/TransferFunction.cpp
-@@ -13,7 +13,7 @@
+@@ -6,32 +6,24 @@
+ 
+ using namespace NTransferFunction;
+ 
+-static std::unordered_map<std::string, eTF> const table = {{"default", TF_DEFAULT}, {"0", TF_DEFAULT},       {"auto", TF_AUTO}, {"srgb", TF_SRGB},
+-                                                           {"3", TF_SRGB},          {"gamma22", TF_GAMMA22}, {"1", TF_GAMMA22}, {"gamma22force", TF_FORCED_GAMMA22},
+-                                                           {"2", TF_FORCED_GAMMA22}};
++static std::unordered_map<std::string, eTF> const table = {{"auto", TF_AUTO}, {"srgb", TF_SRGB}, {"gamma22", TF_GAMMA22}};
+ 
  eTF                                               NTransferFunction::fromString(const std::string tfName) {
      auto it = table.find(tfName);
      if (it == table.end())
@@ -312,19 +320,21 @@ diff --git a/src/helpers/TransferFunction.cpp b/src/helpers/TransferFunction.cpp
      return it->second;
  }
  
-@@ -25,13 +25,16 @@
-     return "";
+-std::string NTransferFunction::toString(eTF tf) {
+-    for (const auto& [key, value] : table) {
+-        if (value == tf)
+-            return key;
+-    }
+-    return "";
++// auto is only for monitor rules, to follow this option
++static eTF fromGlobalString(const std::string& tfName) {
++    return fromString(tfName) == TF_SRGB ? TF_SRGB : TF_GAMMA22;
  }
  
 -eTF NTransferFunction::fromConfig(bool useICC) {
 -    if (useICC)
 -        return TF_SRGB;
-+// auto is only for monitor rules, to follow this option
-+static eTF fromGlobalString(const std::string& tfName) {
-+    const auto TF = fromString(tfName);
-+    return TF == TF_AUTO ? TF_GAMMA22 : TF;
-+}
- 
+-
 +eTF NTransferFunction::fromConfig() {
      static auto PSDREOTF = CConfigValue<Config::STRING>("render:cm_sdr_eotf");
 -    static auto sdrEOTF  = NTransferFunction::fromString(*PSDREOTF);
@@ -337,24 +347,45 @@ diff --git a/src/helpers/TransferFunction.cpp b/src/helpers/TransferFunction.cpp
 diff --git a/src/helpers/TransferFunction.hpp b/src/helpers/TransferFunction.hpp
 --- a/src/helpers/TransferFunction.hpp
 +++ b/src/helpers/TransferFunction.hpp
-@@ -15,5 +15,5 @@
-     eTF         fromString(const std::string tfName);
-     std::string toString(eTF tf);
+@@ -5,15 +5,12 @@
+ 
+ namespace NTransferFunction {
+     enum eTF : uint8_t {
+-        TF_DEFAULT        = 0,
+-        TF_AUTO           = 1,
+-        TF_SRGB           = 2,
+-        TF_GAMMA22        = 3,
+-        TF_FORCED_GAMMA22 = 4,
++        TF_AUTO    = 0,
++        TF_SRGB    = 1,
++        TF_GAMMA22 = 2,
+     };
+ 
+-    eTF         fromString(const std::string tfName);
+-    std::string toString(eTF tf);
++    eTF fromString(const std::string tfName);
  
 -    eTF         fromConfig(bool useICC = false);
-+    eTF         fromConfig();
++    eTF fromConfig();
  }
 diff --git a/src/helpers/cm/ColorManagement.cpp b/src/helpers/cm/ColorManagement.cpp
 --- a/src/helpers/cm/ColorManagement.cpp
 +++ b/src/helpers/cm/ColorManagement.cpp
-@@ -545,7 +545,6 @@
+@@ -543,13 +543,5 @@
+ }
+ 
  PImageDescription NColorManagement::getDefaultImageDescription() {
-     const auto TF = fromConfig();
-     switch (TF) {
+-    const auto TF = fromConfig();
+-    switch (TF) {
 -        case TF_AUTO:
-         case TF_GAMMA22:
-         case TF_FORCED_GAMMA22: return DEFAULT_GAMMA22_IMAGE_DESCRIPTION;
-         case TF_DEFAULT:
+-        case TF_GAMMA22:
+-        case TF_FORCED_GAMMA22: return DEFAULT_GAMMA22_IMAGE_DESCRIPTION;
+-        case TF_DEFAULT:
+-        case TF_SRGB: return DEFAULT_SRGB_IMAGE_DESCRIPTION;
+-        default: UNREACHABLE();
+-    }
++    return fromConfig() == TF_SRGB ? DEFAULT_SRGB_IMAGE_DESCRIPTION : DEFAULT_GAMMA22_IMAGE_DESCRIPTION;
+ }
 diff --git a/src/input/InputManager.cpp b/src/input/InputManager.cpp
 --- a/src/input/InputManager.cpp
 +++ b/src/input/InputManager.cpp
@@ -540,8 +571,14 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  
      LOG(Log::DEBUG, "Added new monitor with name {} at {:j0} with size {:j0}, pointer {:x}", m_name, m_position, m_pixelSize, rc<uintptr_t>(m_output.get()));
  
-@@ -480,11 +487,7 @@
-         case NTransferFunction::TF_DEFAULT:
+@@ -475,16 +482,10 @@
+     const auto sdrEOTF = NTransferFunction::fromConfig();
+ 
+     switch (tf) {
+-        case NTransferFunction::TF_GAMMA22:
+-        case NTransferFunction::TF_FORCED_GAMMA22: return NColorManagement::CM_TRANSFER_FUNCTION_GAMMA22;
+-        case NTransferFunction::TF_DEFAULT:
++        case NTransferFunction::TF_GAMMA22: return NColorManagement::CM_TRANSFER_FUNCTION_GAMMA22;
          case NTransferFunction::TF_SRGB: return NColorManagement::CM_TRANSFER_FUNCTION_SRGB;
  
 -        case NTransferFunction::TF_AUTO: // use global setting
@@ -553,7 +590,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  
          default: UNREACHABLE();
      }
-@@ -491,6 +494,8 @@
+@@ -491,6 +492,8 @@
  }
  
  void CMonitor::applyCMType(NCMType::eCMType cmType, NTransferFunction::eTF cmSdrEotf) {
@@ -562,7 +599,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
      // SDR presets must not carry EDID HDR metadata, or clients see headroom an SDR transfer function can't encode
      const bool                                                        hdrPreset           = cmType == NCMType::CM_HDR || cmType == NCMType::CM_HDR_EDID;
      auto                                                              oldImageDescription = m_imageDescription;
-@@ -623,7 +628,8 @@
+@@ -623,7 +626,8 @@
              }
  
              // an ICC overrides the preset
@@ -572,7 +609,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
              onImageDescriptionChanged();
          }
      }
-@@ -644,6 +650,7 @@
+@@ -644,6 +648,7 @@
      updateMatrix();
  
      m_damage.setSize(m_transformedSize);
@@ -580,7 +617,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  
      setMirror(m_activeMonitorRule.m_mirrorOf);
  
-@@ -1057,11 +1064,19 @@
+@@ -1057,11 +1062,19 @@
  }
  
  void CMonitor::addDamage(const pixman_region32_t* rg) {
@@ -601,7 +638,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  }
  
  void CMonitor::addDamage(const CRegion& rg) {
-@@ -1069,14 +1084,22 @@
+@@ -1069,14 +1082,22 @@
  }
  
  void CMonitor::addDamage(const CBox& box) {
@@ -625,7 +662,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  }
  
  bool CMonitor::shouldSkipScheduleFrameOnMouseEvent() {
-@@ -1679,27 +1702,21 @@
+@@ -1679,27 +1700,21 @@
          return reasons;
      }
  
@@ -640,18 +677,18 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  
 -    if (m_activeSpecialWorkspace) {
 -        reasons |= SC_SPECIAL;
+-        if (!full)
+-            return reasons;
+-    }
+-
+-    if (Notification::overlay()->hasAny()) {
+-        reasons |= SC_NOTIFICATION;
 +    if (PWORKSPACE->m_renderOffset->value() != Vector2D{}) {
 +        reasons |= SC_OFFSET;
          if (!full)
              return reasons;
      }
  
--    if (Notification::overlay()->hasAny()) {
--        reasons |= SC_NOTIFICATION;
--        if (!full)
--            return reasons;
--    }
--
 -    if (ErrorOverlay::overlay()->active() && Desktop::focusState()->monitor() == m_self) {
 -        reasons |= SC_ERRORBAR;
 +    // Monitor considers only FSMODE_FULLSCREEN as FS
@@ -660,7 +697,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
          if (!full)
              return reasons;
      }
-@@ -1710,25 +1727,7 @@
+@@ -1710,25 +1725,7 @@
              return reasons;
      }
  
@@ -687,7 +724,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  
      if (!PCANDIDATE) {
          reasons |= SC_CANDIDATE;
-@@ -1748,41 +1747,67 @@
+@@ -1748,41 +1745,67 @@
              return reasons;
      }
  
@@ -697,18 +734,6 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 +    if (!Render::renderer()->shouldUseOverlay(m_self.lock(), PWORKSPACE, true)) {
 +        if (m_activeSpecialWorkspace) {
 +            reasons |= SC_SPECIAL;
-+            if (!full)
-+                return reasons;
-+        }
-+
-+        if (Notification::overlay()->hasAny()) {
-+            reasons |= SC_NOTIFICATION;
-+            if (!full)
-+                return reasons;
-+        }
-+
-+        if (ErrorOverlay::overlay()->active() && Desktop::focusState()->monitor() == m_self) {
-+            reasons |= SC_ERRORBAR;
              if (!full)
                  return reasons;
          }
@@ -717,8 +742,8 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 -    for (auto const& fadeout : Desktop::fadingOutState()->fadeouts()) {
 -        if (!fadeout || fadeout->monitor() != m_self || fadeout->plane() < Desktop::eFadeoutPlane::FADEOUT_PLANE_WINDOW_OVER_FULLSCREEN)
 -            continue;
-+        if (PROTO::data->dndActive()) {
-+            reasons |= SC_DND;
++        if (Notification::overlay()->hasAny()) {
++            reasons |= SC_NOTIFICATION;
 +            if (!full)
 +                return reasons;
 +        }
@@ -727,6 +752,23 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 -        if (!full)
 -            return reasons;
 -    }
++        if (ErrorOverlay::overlay()->active() && Desktop::focusState()->monitor() == m_self) {
++            reasons |= SC_ERRORBAR;
++            if (!full)
++                return reasons;
++        }
+ 
+-    for (auto const& w : Desktop::windowState()->windows()) {
+-        if (w == PCANDIDATE || !w->mapped() || !w->acceptsInput() || !w->alphaNonZero())
+-            continue;
++        if (PROTO::data->dndActive()) {
++            reasons |= SC_DND;
++            if (!full)
++                return reasons;
++        }
+ 
+-        if (w->m_workspace == PCANDIDATE->m_workspace && w->isFloating() && w->isAllowedOverFullscreen() && w->presentation().intersectsMonitor(m_self.lock())) {
+-            reasons |= SC_FLOAT;
 +        for (auto const& overlayls : m_layerSurfaceLayers[ZWLR_LAYER_SHELL_V1_LAYER_OVERLAY]) {
 +            if (overlayls->alpha()[LS_ALPHA_FADE]->goal() != 0.F) {
 +                reasons |= SC_OVERLAYS;
@@ -734,16 +776,11 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 +                    return reasons;
 +            }
 +        }
- 
--    for (auto const& w : Desktop::windowState()->windows()) {
--        if (w == PCANDIDATE || !w->mapped() || !w->acceptsInput() || !w->alphaNonZero())
--            continue;
++
 +        for (auto const& fadeout : Desktop::fadingOutState()->fadeouts()) {
 +            if (!fadeout || fadeout->monitor() != m_self || fadeout->plane() < Desktop::eFadeoutPlane::FADEOUT_PLANE_WINDOW_OVER_FULLSCREEN)
 +                continue;
- 
--        if (w->m_workspace == PCANDIDATE->m_workspace && w->isFloating() && w->isAllowedOverFullscreen() && w->presentation().intersectsMonitor(m_self.lock())) {
--            reasons |= SC_FLOAT;
++
 +            reasons |= SC_FADEOUT;
              if (!full)
                  return reasons;
@@ -763,14 +800,14 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 +                    return reasons;
 +            }
 +        }
-+
-+        for (auto const& ws : State::Workspace::state()->workspaces()) {
-+            if (ws->m_alpha->value() <= 0.F || ws->type() != Workspace::eWorkspaceType::SPECIAL || ws->m_monitor != m_self)
-+                continue;
  
 -        reasons |= SC_WORKSPACES;
 -        if (!full)
 -            return reasons;
++        for (auto const& ws : State::Workspace::state()->workspaces()) {
++            if (ws->m_alpha->value() <= 0.F || ws->type() != Workspace::eWorkspaceType::SPECIAL || ws->m_monitor != m_self)
++                continue;
++
 +            reasons |= SC_WORKSPACES;
 +            if (!full)
 +                return reasons;
@@ -778,7 +815,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
      }
  
      // check if it did not open any subsurfaces or shit
-@@ -1802,7 +1827,7 @@
+@@ -1802,7 +1825,7 @@
      if (isSolitaryBlocked())
          return;
  
@@ -787,7 +824,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  }
  
  uint8_t CMonitor::isTearingBlocked(bool full) {
-@@ -2005,15 +2030,16 @@
+@@ -2005,15 +2028,16 @@
          PSURFACE->presentFeedback(Time::steadyNow(), m_self.lock());
          PROTO::presentation->tagQueued(m_self.lock(), 0, m_tearingState.activelyTearing, m_vrrActive);
  
@@ -808,7 +845,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
                  m_lastScanout.reset();
                  return false;
              }
-@@ -2141,6 +2167,8 @@
+@@ -2141,6 +2165,8 @@
  }
  
  void CMonitor::handleDSleave() {
@@ -817,7 +854,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
      LOG(Log::DEBUG, "Left a direct scanout.");
      m_lastScanout.reset();
      m_colorController->invalidate(); // recalc fs settings
-@@ -2153,6 +2181,8 @@
+@@ -2153,6 +2179,8 @@
      m_drmFormat   = m_prevDrmFormat;
      m_blurFBDirty = true;
      m_damage.damageEntire();
@@ -826,7 +863,18 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  
      // if swapchain in DS is an 8-bit format whilst we are configured for 10-bit, we may see a visible flicker
      // when leaving DS. Update the swapchain format here before any further rendering to avoid that
-@@ -2649,11 +2679,11 @@
+@@ -2463,10 +2491,7 @@
+ 
+ static bool isCompatibleTF(eTransferFunction sourceTF, eTransferFunction targetTF) {
+     static auto PNONSHADER = CConfigValue<Config::INTEGER>("render:non_shader_cm");
+-    const auto  sdrEOTF    = NTransferFunction::fromConfig();
+     return sourceTF == targetTF                                                                                                         // same
+-        || (sdrEOTF == NTransferFunction::TF_FORCED_GAMMA22 && sourceTF == NColorManagement::CM_TRANSFER_FUNCTION_SRGB                  // forced source gamma22 to output gamma22
+-            && targetTF == NColorManagement::CM_TRANSFER_FUNCTION_GAMMA22)                                                              //
+         || (*PNONSHADER == CM_NS_ONDEMAND                                                                                               // FIXME incorrect but good enough for DS
+             && (sourceTF == NColorManagement::CM_TRANSFER_FUNCTION_GAMMA22 || sourceTF == NColorManagement::CM_TRANSFER_FUNCTION_SRGB)  //
+             && (targetTF == NColorManagement::CM_TRANSFER_FUNCTION_GAMMA22 || targetTF == NColorManagement::CM_TRANSFER_FUNCTION_SRGB)) //
+@@ -2649,11 +2674,11 @@
      return m_owner->m_output->test();
  }
  
@@ -840,7 +888,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
      const auto& STATE   = m_owner->m_output->state->state();
      const auto& MODE    = STATE.mode ? STATE.mode : STATE.customMode;
      if (!MODE) {
-@@ -2661,16 +2691,28 @@
+@@ -2661,16 +2686,28 @@
          return true;
      }
  
@@ -860,14 +908,14 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
      options.size    = MODE->pixelSize;
 -    return m_owner->m_output->swapchain->reconfigure(options);
 +    return swapchain->reconfigure(options);
- }
++}
 +
 +bool CMonitorState::updateSwapchain() {
 +    if (!m_owner->m_output)
 +        return false;
 +
 +    return updateSwapchain(m_owner->m_output->swapchain);
-+}
+ }
 +
  void CMonitorState::applyModeWithSwapchain(const SP<Aquamarine::SOutputMode>& mode) {
      m_owner->m_output->state->setMode(mode);
@@ -1409,13 +1457,6 @@ diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
  
 -        addPassElement(ctx, makeUnique<CRectPassElement>(data));
 -    }
--
--    if UNLIKELY (mode == eSceneMode::MONITOR && pMonitor->m_specialBlur->value() != 0.F) {
--        CRectPassElement::SRectData data;
--        data.box   = {translate.x, translate.y, pMonitor->m_transformedSize.x * scale, pMonitor->m_transformedSize.y * scale};
--        data.color = CHyprColor(0, 0, 0, 0);
--        data.blur  = true;
--        data.blurA = pMonitor->m_specialBlur->value();
 +        if UNLIKELY (mode == eSceneMode::MONITOR && pMonitor->m_specialBlur->value() != 0.F) {
 +            CRectPassElement::SRectData data;
 +            data.box   = {translate.x, translate.y, pMonitor->m_transformedSize.x * scale, pMonitor->m_transformedSize.y * scale};
@@ -1423,11 +1464,18 @@ diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
 +            data.blur  = true;
 +            data.blurA = pMonitor->m_specialBlur->value();
  
--        addPassElement(ctx, makeUnique<CRectPassElement>(data));
--    }
+-    if UNLIKELY (mode == eSceneMode::MONITOR && pMonitor->m_specialBlur->value() != 0.F) {
+-        CRectPassElement::SRectData data;
+-        data.box   = {translate.x, translate.y, pMonitor->m_transformedSize.x * scale, pMonitor->m_transformedSize.y * scale};
+-        data.color = CHyprColor(0, 0, 0, 0);
+-        data.blur  = true;
+-        data.blurA = pMonitor->m_specialBlur->value();
 +            addPassElement(ctx, makeUnique<CRectPassElement>(data));
 +        }
  
+-        addPassElement(ctx, makeUnique<CRectPassElement>(data));
+-    }
+-
 -    // special
 -    if (mode == eSceneMode::MONITOR) {
 -        for (auto const& ws : State::Workspace::state()->workspaces()) {
@@ -1646,7 +1694,29 @@ diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
      finishRender();
  }
  
-@@ -2114,6 +2219,7 @@
+@@ -1979,17 +2084,12 @@
+ 
+     if (shouldUseSurface && ctx.m_data.surface.valid() &&
+         (imageDescription->value().transferFunction == CM_TRANSFER_FUNCTION_GAMMA22 || imageDescription->value().transferFunction == CM_TRANSFER_FUNCTION_SRGB)) {
+-        if (ctx.m_data.surface->m_colorManagement.valid()) {
+-            if (sdrEOTF == NTransferFunction::TF_FORCED_GAMMA22 && imageDescription->value().transferFunction == NColorManagement::eTransferFunction::CM_TRANSFER_FUNCTION_SRGB)
+-                srcTF = NColorManagement::eTransferFunction::CM_TRANSFER_FUNCTION_GAMMA22;
+-            else
+-                srcTF = imageDescription->value().transferFunction;
+-        } else if (sdrEOTF == NTransferFunction::TF_SRGB)
++        if (ctx.m_data.surface->m_colorManagement.valid())
++            srcTF = imageDescription->value().transferFunction;
++        else if (sdrEOTF == NTransferFunction::TF_SRGB)
+             srcTF = NColorManagement::eTransferFunction::CM_TRANSFER_FUNCTION_SRGB;
+-        else if (sdrEOTF == NTransferFunction::TF_GAMMA22 || sdrEOTF == NTransferFunction::TF_FORCED_GAMMA22)
+-            srcTF = NColorManagement::eTransferFunction::CM_TRANSFER_FUNCTION_GAMMA22;
+         else
+-            srcTF = imageDescription->value().transferFunction;
++            srcTF = NColorManagement::eTransferFunction::CM_TRANSFER_FUNCTION_GAMMA22;
+     } else
+         srcTF = imageDescription->value().transferFunction;
+ 
+@@ -2114,6 +2214,7 @@
      static auto                                  PDAMAGEBLINK        = CConfigValue<Config::BOOL>("debug:damage_blink");
      static auto                                  PSOLDAMAGE          = CConfigValue<Config::BOOL>("debug:render_solitary_wo_damage");
      static auto                                  PVFR                = CConfigValue<Config::BOOL>("debug:vfr");
@@ -1654,7 +1724,7 @@ diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
  
      static int                                   damageBlinkCleanup = 0; // because double-buffered
  
-@@ -2160,7 +2266,7 @@
+@@ -2160,7 +2261,7 @@
  
      // needsFrame can be cleared by commits that didnt consume our damage like a
      // commit while a pageflip was in flight, so pending damage must keep the frame alive.
@@ -1663,7 +1733,7 @@ diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
          return;
  
      if (!pMonitor->m_commitCoordinator->canBeginFrame()) {
-@@ -2179,9 +2285,47 @@
+@@ -2179,9 +2280,47 @@
      if (pMonitor->m_output->state->state().presentationMode != presentationMode)
          pMonitor->m_output->state->setPresentationMode(presentationMode);
  
@@ -1711,7 +1781,7 @@ diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
              return;
          } else if (!pMonitor->m_lastScanout.expired() || pMonitor->m_directScanoutIsActive)
              pMonitor->handleDSleave();
-@@ -2189,8 +2333,6 @@
+@@ -2189,8 +2328,6 @@
  
      Event::bus()->m_events.render.pre.emit(pMonitor);
  
@@ -1720,7 +1790,7 @@ diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
      if (!shouldRenderMonitor(pMonitor) && damageBlinkCleanup == 0)
          return;
  
-@@ -2213,32 +2355,6 @@
+@@ -2213,32 +2350,6 @@
  
      TRACY_GPU_ZONE("Render");
  
@@ -1753,7 +1823,7 @@ diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
      std::optional<Monitor::CDamageRing::CTransaction> damageTransaction;
      if (!beginRender(pMonitor, damage, RENDER_MODE_NORMAL, {}, nullptr, false, renderOptions, &damageTransaction)) {
          LOG(Log::ERR, "renderer: couldn't beginRender()!");
-@@ -2275,7 +2391,7 @@
+@@ -2275,7 +2386,7 @@
                       RENDER_PASS_MAIN /* solitary = no popups */);
      else if (!finalDamage.empty()) {
          const bool    IS_MIRROR = pMonitor->isMirror();
@@ -1762,7 +1832,7 @@ diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
          scene.draw(ctx, NOW);
  
          if (IS_MIRROR)
-@@ -2334,6 +2450,18 @@
+@@ -2334,6 +2445,18 @@
  
      TRACY_GPU_COLLECT;
  
@@ -1781,7 +1851,7 @@ diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
      CRegion    frameDamage{renderResult.finalDamage};
  
      const auto TRANSFORM = Math::invertTransform(pMonitor->m_transform);
-@@ -2400,7 +2528,7 @@
+@@ -2400,7 +2523,7 @@
      return ok;
  }
  
@@ -1790,7 +1860,7 @@ diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
      Vector2D translate = {geometry.x, geometry.y};
      float    scale     = sc<float>(geometry.width) / pMonitor->m_transformedSize.x;
  
-@@ -2412,7 +2540,7 @@
+@@ -2412,7 +2535,7 @@
          translate = Vector2D{};
      }
  
@@ -1954,6 +2024,55 @@ diff --git a/start/src/main.cpp b/start/src/main.cpp
  
      int startArgv = -1;
  
+diff --git a/tests/helpers/TransferFunction.cpp b/tests/helpers/TransferFunction.cpp
+--- a/tests/helpers/TransferFunction.cpp
++++ b/tests/helpers/TransferFunction.cpp
+@@ -5,39 +5,16 @@
+ using namespace NTransferFunction;
+ 
+ TEST(Helpers, transferFunctionFromStringNamed) {
+-    EXPECT_EQ(fromString("default"), TF_DEFAULT);
+     EXPECT_EQ(fromString("auto"), TF_AUTO);
+     EXPECT_EQ(fromString("srgb"), TF_SRGB);
+     EXPECT_EQ(fromString("gamma22"), TF_GAMMA22);
+-    EXPECT_EQ(fromString("gamma22force"), TF_FORCED_GAMMA22);
+-}
+-
+-TEST(Helpers, transferFunctionFromStringNumeric) {
+-    EXPECT_EQ(fromString("0"), TF_DEFAULT);
+-    EXPECT_EQ(fromString("1"), TF_GAMMA22);
+-    EXPECT_EQ(fromString("2"), TF_FORCED_GAMMA22);
+-    EXPECT_EQ(fromString("3"), TF_SRGB);
+ }
+ 
+ TEST(Helpers, transferFunctionFromStringInvalid) {
+-    EXPECT_EQ(fromString(""), TF_DEFAULT);
+-    EXPECT_EQ(fromString("invalid"), TF_DEFAULT);
+-    EXPECT_EQ(fromString("SRGB"), TF_DEFAULT);
+-    EXPECT_EQ(fromString("Gamma22"), TF_DEFAULT);
+-}
+-
+-TEST(Helpers, transferFunctionToString) {
+-    EXPECT_FALSE(toString(TF_DEFAULT).empty());
+-    EXPECT_FALSE(toString(TF_AUTO).empty());
+-    EXPECT_FALSE(toString(TF_SRGB).empty());
+-    EXPECT_FALSE(toString(TF_GAMMA22).empty());
+-    EXPECT_FALSE(toString(TF_FORCED_GAMMA22).empty());
+-}
+-
+-TEST(Helpers, transferFunctionRoundTrip) {
+-    EXPECT_EQ(fromString(toString(TF_DEFAULT)), TF_DEFAULT);
+-    EXPECT_EQ(fromString(toString(TF_AUTO)), TF_AUTO);
+-    EXPECT_EQ(fromString(toString(TF_SRGB)), TF_SRGB);
+-    EXPECT_EQ(fromString(toString(TF_GAMMA22)), TF_GAMMA22);
+-    EXPECT_EQ(fromString(toString(TF_FORCED_GAMMA22)), TF_FORCED_GAMMA22);
++    EXPECT_EQ(fromString(""), TF_GAMMA22);
++    EXPECT_EQ(fromString("invalid"), TF_GAMMA22);
++    EXPECT_EQ(fromString("SRGB"), TF_GAMMA22);
++    EXPECT_EQ(fromString("default"), TF_GAMMA22);
++    EXPECT_EQ(fromString("gamma22force"), TF_GAMMA22);
++    EXPECT_EQ(fromString("3"), TF_GAMMA22);
+ }
 diff --git a/tests/pointer/CursorBufferSize.cpp b/tests/pointer/CursorBufferSize.cpp
 new file mode 100644
 --- /dev/null
