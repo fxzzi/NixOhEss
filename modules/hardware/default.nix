@@ -2,7 +2,6 @@
   config = {
     # enable microcode updates n stuff
     hardware.enableRedistributableFirmware = true;
-    services.fwupd.enable = true;
 
     # disable debounce in libinput, so you can click fast :D
     environment.etc."libinput/local-overrides.quirks".text = ''
