@@ -29,6 +29,8 @@ patches = [
   "https://github.com/NixOS/nixpkgs/pull/607337",
   # librewolf-bin-unwrapped: 162.0-1 -> 162.0.1-1
   "https://github.com/NixOS/nixpkgs/pull/607082",
+  # proton-ge-bin: GE-Proton11-19 -> GE-Proton11-20
+  "patches/nixpkgs/proton-ge-bin-11-20.patch",
 ]
 [inputs.systems]
 url = "github:nix-systems/x86_64-linux"

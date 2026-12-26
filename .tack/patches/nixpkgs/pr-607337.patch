@@ -11,7 +11,7 @@ index 441beb7bba8d5a..6949bd6e59fe2d 100644
      "zzip"
      "nfs"
 diff --git a/pkgs/by-name/mp/mpd/package.nix b/pkgs/by-name/mp/mpd/package.nix
-index 3e6b26ddedbe6f..28c2b48604a875 100644
+index 3e6b26ddedbe6f..6dd9a0555a8761 100644
 --- a/pkgs/by-name/mp/mpd/package.nix
 +++ b/pkgs/by-name/mp/mpd/package.nix
 @@ -13,7 +13,6 @@
@@ -40,9 +40,10 @@ index 3e6b26ddedbe6f..28c2b48604a875 100644
    src = fetchFromGitHub {
      owner = "MusicPlayerDaemon";
      repo = "MPD";
-     rev = "v${finalAttrs.version}";
+-    rev = "v${finalAttrs.version}";
 -    sha256 = "sha256-+Beui0eOdXrtdK4uCO34Kat/YCZlArgMHB7FxxLNC9g=";
-+    sha256 = "sha256-EFybEhmYS4olM5Mmy5QQztdAQxjecrZ5uJDUbrKA3GE=";
++    tag = "v${finalAttrs.version}";
++    hash = "sha256-EFybEhmYS4olM5Mmy5QQztdAQxjecrZ5uJDUbrKA3GE=";
    };
  
    buildInputs = [

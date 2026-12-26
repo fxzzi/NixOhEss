@@ -816,9 +816,10 @@ diff --git a/pkgs/by-name/mp/mpd/package.nix b/pkgs/by-name/mp/mpd/package.nix
    src = fetchFromGitHub {
      owner = "MusicPlayerDaemon";
      repo = "MPD";
-     rev = "v${finalAttrs.version}";
+-    rev = "v${finalAttrs.version}";
 -    sha256 = "sha256-+Beui0eOdXrtdK4uCO34Kat/YCZlArgMHB7FxxLNC9g=";
-+    sha256 = "sha256-EFybEhmYS4olM5Mmy5QQztdAQxjecrZ5uJDUbrKA3GE=";
++    tag = "v${finalAttrs.version}";
++    hash = "sha256-EFybEhmYS4olM5Mmy5QQztdAQxjecrZ5uJDUbrKA3GE=";
    };
  
    buildInputs = [
@@ -916,3 +917,24 @@ new file mode 100644
 +    mainProgram = "ncro";
 +  };
 +})
+diff --git a/pkgs/by-name/pr/proton-ge-bin/package.nix b/pkgs/by-name/pr/proton-ge-bin/package.nix
+--- a/pkgs/by-name/pr/proton-ge-bin/package.nix
++++ b/pkgs/by-name/pr/proton-ge-bin/package.nix
+@@ -15,7 +15,7 @@
+   steamDisplayName = "GE-Proton";
+ 
+   pname = "proton-ge-bin";
+-  version = "GE-Proton11-19";
++  version = "GE-Proton11-20";
+ 
+   variants = {
+     "x86_64-linux" = {
+@@ -22,7 +22,7 @@
+       toolName = "${finalAttrs.version}-x86_64";
+       src = fetchzip {
+         url = "https://github.com/GloriousEggroll/proton-ge-custom/releases/download/${finalAttrs.version}/${finalAttrs.version}-x86_64.tar.gz";
+-        hash = "sha256-Q4C1QvTd1Smnn4cisDpKZkmldcCVGdcdCBLLwsbTXr0=";
++        hash = "sha256-uc5/ZGYB2IMo8oVQbzygurX/45JOjYEogs2dVX9Cq0c=";
+       };
+     };
+     "aarch64-linux" = {

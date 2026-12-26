@@ -1,0 +1,19 @@
+--- a/pkgs/by-name/pr/proton-ge-bin/package.nix	2026-12-26 02:59:38.562519218 +0000
++++ b/pkgs/by-name/pr/proton-ge-bin/package.nix	2026-12-26 02:59:38.564781146 +0000
+@@ -15,14 +15,14 @@
+   steamDisplayName = "GE-Proton";
+ 
+   pname = "proton-ge-bin";
+-  version = "GE-Proton11-19";
++  version = "GE-Proton11-20";
+ 
+   variants = {
+     "x86_64-linux" = {
+       toolName = "${finalAttrs.version}-x86_64";
+       src = fetchzip {
+         url = "https://github.com/GloriousEggroll/proton-ge-custom/releases/download/${finalAttrs.version}/${finalAttrs.version}-x86_64.tar.gz";
+-        hash = "sha256-Q4C1QvTd1Smnn4cisDpKZkmldcCVGdcdCBLLwsbTXr0=";
++        hash = "sha256-uc5/ZGYB2IMo8oVQbzygurX/45JOjYEogs2dVX9Cq0c=";
+       };
+     };
+     "aarch64-linux" = {
