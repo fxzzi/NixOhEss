@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   inputs,
   ...
 }:
@@ -19,11 +20,13 @@ in
       graphics = {
         enable = true;
         enable32Bit = true;
+        extraPackages = [ pkgs.azzipkgs.vulkan-vaapi-driver ];
       };
       nvidia = {
         open = true;
         powerManagement.enable = true;
         nvidiaSettings = false; # useless on wayland still
+        videoAcceleration = false; # replaced by vulkan-vaapi-driver
         branch = "bleeding_edge"; # newest of latest and beta
         # NOTE: if a new nvidia driver isn't in nixpkgs yet, use below
         package = config.boot.kernelPackages.nvidiaPackages.mkDriver {
@@ -76,6 +79,9 @@ in
 
     environment = {
       sessionVariables = {
+        # use vulkan-vaapi-driver
+        LIBVA_DRIVER_NAME = "vulkan";
+
         # increase max size to xGB
         __GL_SHADER_DISK_CACHE_SIZE = 24 * 1024 * 1024 * 1024;
         # clean up ~
