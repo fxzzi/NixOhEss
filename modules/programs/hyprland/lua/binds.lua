@@ -1,5 +1,3 @@
-local bin = nix.bin
-
 local function bind(keys, action, opts)
 	hl.bind(table.concat(keys, " + "), action, opts)
 end
@@ -7,7 +5,7 @@ end
 local mainMod = "SUPER"
 
 -- annotate the image in clipboard
-bind({ mainMod, "A" }, hl.dsp.exec_raw("wl-paste | " .. bin.swappy .. " -f -"))
+bind({ mainMod, "A" }, hl.dsp.exec_raw("wl-paste | swappy -f -"))
 
 -- binds for apps
 bind({ mainMod, "F" }, hl.dsp.exec_raw("thunar"))
@@ -24,10 +22,10 @@ bind({ mainMod, "N" }, function()
 	sunset = not sunset
 	hl.exec_cmd("hyprctl hyprsunset " .. (sunset and "temperature 3000" or "identity"))
 end)
-bind({ mainMod, "R" }, hl.dsp.exec_raw(bin.randomWall))
+bind({ mainMod, "R" }, hl.dsp.exec_raw("random-wall"))
 bind(
 	{ mainMod, "SHIFT", "R" },
-	hl.dsp.exec_raw("hyprctl reload && " .. bin.dunstify .. " 'Hyprland' 'Reloaded Successfully.'")
+	hl.dsp.exec_raw("hyprctl reload && dunstify 'Hyprland' 'Reloaded Successfully.'")
 )
 bind({ mainMod, "K" }, hl.dsp.exec_raw("hyprctl kill"))
 bind({ mainMod, "J" }, hl.dsp.exec_raw("ags -t wall-picker"))
@@ -40,7 +38,7 @@ bind(
 )
 
 -- media controls
-local playerctl = bin.playerctl .. " -p mpd,%any "
+local playerctl = "playerctl -p mpd,%any "
 bind({ "XF86AudioPrev" }, hl.dsp.exec_raw(playerctl .. "previous"))
 bind({ "XF86AudioPlay" }, hl.dsp.exec_raw(playerctl .. "play-pause"))
 bind({ "XF86AudioNext" }, hl.dsp.exec_raw(playerctl .. "next"))
@@ -103,15 +101,16 @@ for _, a in ipairs({
 	{ { "XF86AudioMicMute" }, "mic toggle" },
 	{ { mainMod, "SHIFT", "M" }, "mic toggle" },
 }) do
-	bind(a[1], hl.dsp.exec_raw(bin.audio .. " " .. a[2]), { locked = true, repeating = true })
+	bind(a[1], hl.dsp.exec_raw("audio " .. a[2]), { locked = true, repeating = true })
 end
 
 -- brightness binds
+local brightness = nix.isLaptop and "brightness-laptop " or "brightness "
 for _, b in ipairs({
 	{ "XF86MonBrightnessUp", "up" },
 	{ "XF86MonBrightnessDown", "down" },
 }) do
-	bind({ b[1] }, hl.dsp.exec_raw(bin.brightness .. " " .. b[2] .. " 5"), { locked = true, repeating = true })
+	bind({ b[1] }, hl.dsp.exec_raw(brightness .. b[2] .. " 5"), { locked = true, repeating = true })
 end
 
 -- mouse binds

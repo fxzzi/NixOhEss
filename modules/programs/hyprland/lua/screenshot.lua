@@ -1,6 +1,5 @@
-local bin = nix.bin
-local grim = bin.grim .. " -t png -l 3 "
-local slurp = bin.slurp .. [[ -b "#0a0a0a99" -s "#FFFFFF03" -c "$(cat ~/.cache/wallust/accent.txt)" -w 2]]
+local grim = "grim -t png -l 3 "
+local slurp = [[slurp -b "#0a0a0a99" -s "#FFFFFF03" -c "$(cat ~/.cache/wallust/accent.txt)" -w 2]]
 
 -- `capture` is a command that writes to "$file"
 local function shoot(capture)
@@ -8,9 +7,9 @@ local function shoot(capture)
 		"mkdir -p ~/Pictures/Screenshots",
 		os.date('export file="$HOME/Pictures/Screenshots/Screenshot from %y.%m.%d %H:%M:%S.png"'),
 		capture,
-		bin.wlCopy .. ' < "$file" || exit', -- no file if cancelled
-		bin.dunstify .. [[ -a screenshot -r 9998 -i "$file" Screenshot "Copied to clipboard"]],
-		bin.canberra .. " -i camera-shutter",
+		'wl-copy < "$file" || exit', -- no file if cancelled
+		[[dunstify -a screenshot -r 9998 -i "$file" Screenshot "Copied to clipboard"]],
+		"canberra-gtk-play -i camera-shutter",
 	}, "\n"))
 end
 
@@ -30,6 +29,6 @@ end)
 
 for _, keys in ipairs({ "SHIFT + Print", "SUPER + SHIFT + S" }) do
 	hl.bind(keys, function()
-		shoot("pgrep -x still || " .. bin.still .. " -c '" .. slurp .. " | " .. grim .. [[-g - "$file"']])
+		shoot("pgrep -x still || still -c '" .. slurp .. " | " .. grim .. [[-g - "$file"']])
 	end)
 end

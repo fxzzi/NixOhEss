@@ -9,8 +9,6 @@
 let
   inherit (lib)
     generators
-    getExe
-    getExe'
     mkEnableOption
     mkOption
     mkIf
@@ -30,24 +28,6 @@ let
     monitors = {
       default = cfg.defaultMonitor;
       secondary = cfg.secondaryMonitor; # nil in lua if unset
-    };
-    bin = {
-      grim = getExe pkgs.grim;
-      slurp = getExe pkgs.slurp;
-      still = getExe pkgs.still;
-      wlCopy = getExe' pkgs.wl-clipboard "wl-copy";
-      canberra = getExe' pkgs.libcanberra-gtk3 "canberra-gtk-play";
-      audio = getExe azzipkgs.audio;
-      brightness =
-        if config.cfg.core.isLaptop then
-          getExe azzipkgs.brightness-laptop # uses brightnessctl
-        else
-          getExe azzipkgs.brightness; # uses hyprsunset instead
-      playerctl = getExe pkgs.playerctl;
-      swappy = getExe pkgs.swappy;
-      xrandr = getExe pkgs.xrandr;
-      randomWall = getExe selfPkgs.random-wall;
-      dunstify = getExe' pkgs.dunst "dunstify";
     };
   };
 in
@@ -81,6 +61,19 @@ in
       package = hyprlandSet.hyprland;
       portalPackage = hyprlandSet.xdg-desktop-portal-hyprland;
     };
+    hj.packages = [
+      pkgs.grim
+      pkgs.slurp
+      pkgs.still
+      pkgs.libcanberra-gtk3
+      pkgs.playerctl
+      pkgs.swappy
+      pkgs.xrandr
+      azzipkgs.audio
+      # laptop uses brightnessctl, desktop uses hyprsunset
+      (if config.cfg.core.isLaptop then azzipkgs.brightness-laptop else azzipkgs.brightness)
+      selfPkgs.random-wall
+    ];
     hj.xdg.config.files = {
       "hypr/hyprland.lua".text = # lua
         ''

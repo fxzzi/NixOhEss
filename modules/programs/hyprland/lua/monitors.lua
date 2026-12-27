@@ -9,7 +9,7 @@ hl.monitor({
 if nix.monitors.secondary then
 	-- set primary monitor for xwayland apps too.
 	hl.on("monitor.layout_changed", function()
-		hl.exec_cmd(nix.bin.xrandr .. " --output " .. nix.monitors.default .. " --primary")
+		hl.exec_cmd("xrandr --output " .. nix.monitors.default .. " --primary")
 	end)
 
 	-- set workspaces to alternate between monitors when there are 2 monitors.
