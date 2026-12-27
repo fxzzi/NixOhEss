@@ -5,7 +5,12 @@
   ...
 }:
 let
-  inherit (lib) mkEnableOption mkIf mapAttrs;
+  inherit (lib)
+    mkEnableOption
+    mkIf
+    mapAttrs
+    optionalAttrs
+    ;
 
   extensions = {
     "uBlock0@raymondhill.net" = "ublock-origin";
@@ -27,6 +32,12 @@ let
         private_browsing = true;
       }) extensions;
       SearchSuggestEnabled = false;
+      DNSOverHTTPS = {
+        Enabled = true;
+        ProviderURL = "https://cloudflare-dns.com/dns-query";
+        Fallback = true; # allow falling back to system DNS
+        Locked = true;
+      };
       SearchEngines = {
         PreventInstalls = true;
         Add = [
@@ -46,6 +57,12 @@ let
           "Startpage"
         ];
         Default = "Google";
+      };
+    }
+    // optionalAttrs config.cfg.programs.startpage.enable {
+      Homepage = {
+        URL = config.cfg.programs.startpage.page;
+        Locked = true;
       };
     };
   };

@@ -12,10 +12,6 @@ let
     ;
   inherit (builtins) toJSON;
   prefs = {
-    # Set home page
-    "browser.startup.homepage" =
-      if config.cfg.programs.startpage.enable then config.cfg.programs.startpage.page else "about:home";
-
     # don't firefox sync the homepage, stops it overwriting on windows.
     "services.sync.prefs.sync.browser.startup.homepage" = !config.cfg.programs.startpage.enable;
 
@@ -72,7 +68,6 @@ let
     "browser.tabs.inTitlebar" = 0;
 
     # enable compact ui
-    "browser.compactmode.show" = true;
     "browser.uidensity" = 1;
 
     # allow theming
@@ -81,21 +76,12 @@ let
     # by default ff hides "http(s)://" in the URL bar. why??
     "browser.urlbar.trimURLs" = false;
 
-    # enable browser data backups
-    "browser.backup.scheduled.enabled" = true;
-    "browser.backup.location" = "${config.hj.directory}/Documents/Restore LibreWolf";
-
     # nova looks like crap
     "browser.nova.enabled" = false;
 
     # enable webrender-compositor, can help with power usage
     # FIXME: enable unconditionally once hyprland 0.58.0
     "gfx.webrender.compositor.force-enabled" = config.cfg.programs.hyprland.useGit;
-
-    # DNS over HTTPS
-    "network.trr.mode" = 2; # 2: allows fallback to system DNS
-    "network.trr.uri" = "https://cloudflare-dns.com/dns-query";
-    "network.trr.custom_uri" = "https://cloudflare-dns.com/dns-query";
   };
   # lockPref here means the options will show grayed out in ff.
   jsPrefs = concatMapAttrsStringSep "\n" (
