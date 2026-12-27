@@ -114,7 +114,10 @@
         secondaryMonitor = "DP-2";
         useGit = true;
         hlConfig = {
-          render.async_commit = true;
+          render = {
+            async_commit = true;
+            direct_scanout = 1;
+          };
         };
         extraConfig = # lua
           ''

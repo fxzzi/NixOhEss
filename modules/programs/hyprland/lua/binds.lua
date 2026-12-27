@@ -6,12 +6,6 @@ end
 
 local mainMod = "SUPER"
 
--- screenshot script
-bind({ "Print" }, hl.dsp.exec_raw(bin.screenshot .. " --monitor"))
-bind({ "SHIFT", "Print" }, hl.dsp.exec_raw(bin.screenshot .. " --selection"))
-bind({ mainMod, "SHIFT", "S" }, hl.dsp.exec_raw(bin.screenshot .. " --selection"))
-bind({ mainMod, "Print" }, hl.dsp.exec_raw(bin.screenshot .. " --active"))
-
 -- annotate the image in clipboard
 bind({ mainMod, "A" }, hl.dsp.exec_raw("wl-paste | " .. bin.swappy .. " -f -"))
 
@@ -25,7 +19,11 @@ bind({ mainMod, "D" }, hl.dsp.exec_raw("pkill fuzzel || fuzzel"))
 bind({ mainMod, "SHIFT", "E" }, hl.dsp.exec_raw("ags -t power-menu"))
 bind({ "CTRL", "SHIFT", "Escape" }, hl.dsp.exec_raw("xdg-terminal-exec btm"))
 -- extra schtuff
-bind({ mainMod, "N" }, hl.dsp.exec_raw(bin.sunset .. " 3000"))
+local sunset = false
+bind({ mainMod, "N" }, function()
+	sunset = not sunset
+	hl.exec_cmd("hyprctl hyprsunset " .. (sunset and "temperature 3000" or "identity"))
+end)
 bind({ mainMod, "R" }, hl.dsp.exec_raw(bin.randomWall))
 bind(
 	{ mainMod, "SHIFT", "R" },

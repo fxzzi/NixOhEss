@@ -17,18 +17,12 @@ names = ["nixpkgs-ci", "flake-compat", "pre-commit-hooks"]
 
 # core
 [inputs.nixpkgs]
-url = "channel:nixos-unstable"
+url = "channel:nixos-unstable-small"
 patches = [
   # ncro: init at 2.4.0; init module
   "https://github.com/NixOS/nixpkgs/pull/533027",
-  # lact: 0.10.1 -> 0.10.2, modernize, cleanup
-  "https://github.com/NixOS/nixpkgs/pull/606584",
   # fuzzel: 1.15.0 -> 1.15.1
   "https://github.com/NixOS/nixpkgs/pull/604638",
-  # mpd: 0.24.20 -> 0.25.3
-  "https://github.com/NixOS/nixpkgs/pull/607337",
-  # librewolf-bin-unwrapped: 162.0-1 -> 162.0.1-1
-  "https://github.com/NixOS/nixpkgs/pull/607082",
   # proton-ge-bin: GE-Proton11-19 -> GE-Proton11-20
   "patches/nixpkgs/proton-ge-bin-11-20.patch",
 ]

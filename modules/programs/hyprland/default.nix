@@ -32,7 +32,11 @@ let
       secondary = cfg.secondaryMonitor; # nil in lua if unset
     };
     bin = {
-      screenshot = getExe azzipkgs.screenshot;
+      grim = getExe pkgs.grim;
+      slurp = getExe pkgs.slurp;
+      still = getExe pkgs.still;
+      wlCopy = getExe' pkgs.wl-clipboard "wl-copy";
+      canberra = getExe' pkgs.libcanberra-gtk3 "canberra-gtk-play";
       audio = getExe azzipkgs.audio;
       brightness =
         if config.cfg.core.isLaptop then
@@ -42,7 +46,6 @@ let
       playerctl = getExe pkgs.playerctl;
       swappy = getExe pkgs.swappy;
       xrandr = getExe pkgs.xrandr;
-      sunset = getExe azzipkgs.sunset;
       randomWall = getExe selfPkgs.random-wall;
       dunstify = getExe' pkgs.dunst "dunstify";
     };
