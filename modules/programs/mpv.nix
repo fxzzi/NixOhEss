@@ -9,7 +9,6 @@ let
     mkEnableOption
     mkIf
     generators
-    optionalAttrs
     concatStringsSep
     ;
 
@@ -69,14 +68,6 @@ in
                   "lavfi=[acompressor=threshold=-24dB:ratio=3:attack=10:release=250:makeup=6dB]"
                   "lavfi=[alimiter=limit=0.95:level=disabled]"
                 ];
-              };
-            }
-            // optionalAttrs vrr {
-              # repeat low fps video 3x (24fps -> 72hz) to stay above the VRR minimum
-              low-fps-vrr = {
-                profile-cond = ''get("container-fps", 0) > 22 and get("container-fps", 0) < 26'';
-                profile-restore = "copy";
-                vf = "fps=fps=3*source_fps";
               };
             };
           };

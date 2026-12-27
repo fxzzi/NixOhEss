@@ -57,6 +57,8 @@ in
             # use lowest multiplier for VRR
             # stay at 1x until the frame rate falls below the VRR minimum
             vrr_lfc_lowest_multiplier = 1;
+            # time repeated frames in hardware, evens out low fps VRR
+            vrr_lfc_hw_timer = 1;
           };
         };
       };
