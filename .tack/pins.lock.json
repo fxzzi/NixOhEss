@@ -243,12 +243,12 @@
     "type": "github",
     "owner": "4evy",
     "repo": "nixcord",
-    "rev": "e4b0061b763ff643a7b5321b332ff0df086d93fa",
-    "narHash": "sha256-Z9M8B2EY80cJ3zogCZXkzbBi5MObuY6mwC2m2v+ed9A=",
-    "lastModified": 1798390200,
+    "rev": "e712ee2725ae51c36c6ce7eab7f150e9688da136",
+    "narHash": "sha256-mJrv5NmqWAFBdN2AP9DQwMjke6J/n/gB92Jr+rFr3GU=",
+    "lastModified": 1798393253,
     "archive": {
-      "hash": "sha256-t5bnwSngF3siB8qCeEV073ZNG2TdEbAud/xnW/GJLIM=",
-      "outHash": "sha256-sBa53nnYU63eiizy1sPFKnfsqoSyqsz2WTccjIT2N/A="
+      "hash": "sha256-OgC7GYHOFZN+f9V9gGcQe3bZNH/baMinlh1drwFuNfA=",
+      "outHash": "sha256-Ia4VUlba+1BT+S8rlxZWHzJa0H0LESau5hdhL8kt/tE="
     },
     "public": true
   },
@@ -299,9 +299,9 @@
     "type": "github",
     "owner": "NotAShelf",
     "repo": "nvf",
-    "rev": "f702b79b736cbd4b6ded0e5773816b31ee3b8497",
-    "narHash": "sha256-ZMfTu2P+/XtNMAPgB/A9r5xpQk3aRqEtuAwZ6QbcX2M=",
-    "lastModified": 1798389783,
+    "rev": "9eaf345dcd2cea0cdc7d56112d145e84427e7ac6",
+    "narHash": "sha256-ymuXf17TIk0b+JUAj6qxiD42R4ledBO60tS54ZoxWz8=",
+    "lastModified": 1798392053,
     "public": true
   },
   "obs-kmscap": {

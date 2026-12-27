@@ -52,7 +52,6 @@
       adb.enable = true;
       mangohud = {
         enable = true;
-        enableSessionWide = true;
         refreshRate = 170;
       };
       lutris.enable = true;

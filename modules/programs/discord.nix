@@ -37,6 +37,10 @@ let
   ]
   ++ optionals (!config.cfg.core.smoothScroll) [
     "--disable-smooth-scrolling"
+  ]
+  ++ optionals config.cfg.hardware.nvidia.enable [
+    # vulkan-vaapi-driver cannot load in the gpu sandbox
+    "--disable-gpu-sandbox"
   ];
 
   # Use the below variables to create a list of fonts which can

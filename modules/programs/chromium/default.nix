@@ -44,6 +44,10 @@ let
   ]
   ++ optionals (!config.cfg.core.smoothScroll) [
     "--disable-smooth-scrolling"
+  ]
+  ++ optionals config.cfg.hardware.nvidia.enable [
+    # vulkan-vaapi-driver cannot load in the gpu sandbox
+    "--disable-gpu-sandbox"
   ];
 
   wootility = pkgs.makeDesktopItem {
@@ -83,17 +87,21 @@ in
     mchose-m-hub.enable = mkEnableOption "mchose-m-hub";
     via.enable = mkEnableOption "via";
   };
-  config = {
-    hj = mkIf cfg.enable {
-      packages = [
-        (pkgs.ungoogled-chromium.override {
-          inherit commandLineArgs;
-        })
-        (mkIf cfg.wootility.enable wootility)
-        (mkIf cfg.scyrox-s-center.enable scyrox-s-center)
-        (mkIf cfg.mchose-m-hub.enable mchose-m-hub)
-        (mkIf cfg.via.enable via)
-      ];
+  config = mkIf cfg.enable {
+    programs.chromium = {
+      enable = true;
+      # hide the --disable-gpu-sandbox warning bar
+      extraOpts.CommandLineFlagSecurityWarningsEnabled = false;
     };
+    hj.packages = [
+      (pkgs.ungoogled-chromium.override {
+        inherit commandLineArgs;
+      })
+      (mkIf cfg.wootility.enable wootility)
+      (mkIf cfg.scyrox-s-center.enable scyrox-s-center)
+      (mkIf cfg.mchose-m-hub.enable mchose-m-hub)
+      (mkIf cfg.via.enable via)
+    ];
+
   };
 }

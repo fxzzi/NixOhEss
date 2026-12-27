@@ -65,7 +65,6 @@
       };
       mangohud = {
         enable = true;
-        enableSessionWide = true;
         refreshRate = 280;
       };
 
