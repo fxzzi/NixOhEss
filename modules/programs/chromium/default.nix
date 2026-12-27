@@ -9,6 +9,7 @@ let
     mkEnableOption
     mkIf
     optionals
+    optionalAttrs
     concatStringsSep
     ;
   cfg = config.cfg.programs.chromium;
@@ -32,13 +33,6 @@ let
     "--enable-experimental-web-platform-features"
     # allow installing ungoogled-chromium webstore stuff
     "--extension-mime-request-handling=always-prompt-for-install"
-    # stop begging to be the default browser dude, you ain't firefox
-    "--no-default-browser-check"
-  ]
-  ++ optionals config.cfg.programs.startpage.enable [
-    "--custom-ntp=${config.cfg.programs.startpage.page}"
-  ]
-  ++ [
     "--enable-features=${concatStringsSep "," enableFeatures}"
     "--disable-features=${concatStringsSep "," disableFeatures}"
   ]
@@ -90,8 +84,15 @@ in
   config = mkIf cfg.enable {
     programs.chromium = {
       enable = true;
-      # hide the --disable-gpu-sandbox warning bar
-      extraOpts.CommandLineFlagSecurityWarningsEnabled = false;
+      extraOpts = {
+        # hide the --disable-gpu-sandbox warning bar
+        CommandLineFlagSecurityWarningsEnabled = false;
+        # stop begging to be the default browser dude, you ain't firefox
+        DefaultBrowserSettingEnabled = false;
+      }
+      // optionalAttrs config.cfg.programs.startpage.enable {
+        NewTabPageLocation = config.cfg.programs.startpage.page;
+      };
     };
     hj.packages = [
       (pkgs.ungoogled-chromium.override {
