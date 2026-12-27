@@ -2,12 +2,14 @@
   inputs,
   config,
   lib,
+  pkgs,
   hostName,
   ...
 }:
 let
-  inherit (lib) mkEnableOption mkIf;
+  inherit (lib) mkEnableOption mkIf mkLuaInline;
   cfg = config.cfg.programs.nvf;
+  wallust = config.cfg.programs.wallust.enable;
   flake = ''(builtins.getFlake "${config.programs.nh.flake}")'';
 in
 {
@@ -20,6 +22,29 @@ in
     };
     xdg.mime.defaultApplications = {
       "text/*" = "org.neovim.nvim.desktop";
+    };
+    hj.xdg.config.files."wallust/wallust.toml" = mkIf wallust {
+      value.templates.nvim = {
+        target = "~/.cache/wallust/nvim.lua";
+        template = pkgs.writeText "nvim.lua" ''
+          return {
+            text = "{{foreground}}",
+            subtext1 = "{{foreground | darken(0.1)}}",
+            subtext0 = "{{foreground | darken(0.2)}}",
+            overlay2 = "{{foreground | darken(0.3)}}",
+            overlay1 = "{{foreground | darken(0.4)}}",
+            overlay0 = "{{foreground | darken(0.5)}}",
+            surface2 = "{{background | lighten(0.3)}}",
+            surface1 = "{{background | lighten(0.2)}}",
+            surface0 = "{{background | lighten(0.1)}}",
+            base = "{{background}}",
+            mantle = "{{background}}",
+            crust = "{{background}}",
+            blue = "{{color12}}",
+            mauve = "{{color13}}",
+          }
+        '';
+      };
     };
     programs.nvf = {
       enable = true;
@@ -42,6 +67,19 @@ in
             -- Remove "disable mouse" entries from the context menu
             vim.cmd.aunmenu([[PopUp.How-to\ disable\ mouse]])
             vim.cmd.aunmenu("PopUp.-2-")
+          '';
+          # reload colours when wallust changes them
+          luaConfigRC.wallust = mkIf wallust ''
+            local wallust_dir = vim.fn.expand("~/.cache/wallust")
+            vim.uv.new_fs_event():start(wallust_dir, {}, function(_, file)
+              if file ~= "nvim.lua" then return end
+              vim.defer_fn(function()
+                local ctp = require("catppuccin")
+                ctp.options.color_overrides.mocha = dofile(wallust_dir .. "/nvim.lua")
+                ctp.setup(ctp.options)
+                vim.cmd.colorscheme("catppuccin")
+              end, 100)
+            end)
           '';
 
           # lsp
@@ -109,9 +147,31 @@ in
           # looks
           theme = {
             enable = true;
-            name = "catppuccin";
-            style = "mocha";
-            transparent = true;
+            default = "catppuccin";
+            themes.catppuccin = {
+              enable = true;
+              setupOpts = {
+                flavour = "mocha";
+                transparent_background = true;
+                # float.transparent = true;
+                color_overrides.mocha = mkIf wallust (mkLuaInline ''
+                  (function()
+                    local ok, colors = pcall(dofile, vim.fn.expand("~/.cache/wallust/nvim.lua"))
+                    return ok and colors or {}
+                  end)()
+                '');
+              };
+            };
+            catppuccin.integrations = {
+              bufferline.enable = true;
+              fidget.enable = true;
+              gitsigns.enable = true;
+              leap.enable = true;
+              navic.enable = true;
+              noice.enable = true;
+              telescope.enable = true;
+              which_key.enable = true;
+            };
           };
           statusline.lualine = {
             enable = true;
