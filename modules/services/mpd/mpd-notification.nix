@@ -34,7 +34,7 @@ in
         serviceConfig = {
           Type = "notify";
           Restart = "on-failure";
-          ExecStart = "${getExe pkgs.mpd-notification}";
+          ExecStart = getExe pkgs.mpd-notification;
         };
         restartTriggers = [
           config.hj.xdg.config.files."mpd-notification.conf".source

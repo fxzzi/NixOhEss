@@ -53,7 +53,7 @@ in
             ];
             input-field = [
               {
-                monitor = "${land.defaultMonitor}";
+                monitor = land.defaultMonitor;
                 size = "350, 45";
                 outline_thickness = 2;
                 dots_size = 0.25; # Scale of input-field height, 0.2 - 0.8
@@ -74,7 +74,7 @@ in
 
             label = [
               {
-                monitor = "${land.defaultMonitor}";
+                monitor = land.defaultMonitor;
                 text = ''cmd[update:1000] echo "$(date +"%H:%M:%S")"'';
                 color = "0xffc8d3f5";
                 font_size = 72;
@@ -86,7 +86,7 @@ in
                 valign = "center";
               }
               {
-                monitor = "${land.defaultMonitor}";
+                monitor = land.defaultMonitor;
                 text = ''cmd[update:18000000] echo "$(date +'%A, %-d %B')"'';
                 color = "0xffc8d3f5";
                 font_size = 24;
@@ -98,7 +98,7 @@ in
                 valign = "center";
               }
               {
-                monitor = "${land.defaultMonitor}";
+                monitor = land.defaultMonitor;
                 text = "";
                 color = "0xffc8d3f5";
                 font_size = 42;

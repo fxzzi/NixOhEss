@@ -15,7 +15,7 @@ in
       packages = with pkgs; [
         (symlinkJoin {
           name = "bottom";
-          paths = [ pkgs.bottom ];
+          paths = [ bottom ];
           postBuild = ''
             unlink $out/share/applications/bottom.desktop
           '';

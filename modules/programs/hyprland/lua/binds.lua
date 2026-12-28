@@ -23,10 +23,7 @@ bind({ mainMod, "N" }, function()
 	hl.exec_cmd("hyprctl hyprsunset " .. (sunset and "temperature 3000" or "identity"))
 end)
 bind({ mainMod, "R" }, hl.dsp.exec_raw("random-wall"))
-bind(
-	{ mainMod, "SHIFT", "R" },
-	hl.dsp.exec_raw("hyprctl reload && dunstify 'Hyprland' 'Reloaded Successfully.'")
-)
+bind({ mainMod, "SHIFT", "R" }, hl.dsp.exec_raw("hyprctl reload && dunstify 'Hyprland' 'Reloaded Successfully.'"))
 bind({ mainMod, "K" }, hl.dsp.exec_raw("hyprctl kill"))
 bind({ mainMod, "J" }, hl.dsp.exec_raw("ags -t wall-picker"))
 bind({ mainMod, "L" }, hl.dsp.exec_raw("loginctl lock-session"))

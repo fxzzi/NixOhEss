@@ -147,7 +147,7 @@ in
         serviceConfig = {
           Type = "dbus";
           BusName = "org.freedesktop.Notifications";
-          ExecStart = "${getExe pkgs.dunst}";
+          ExecStart = getExe pkgs.dunst;
           ExecReload = "${getExe' pkgs.dunst "dunstctl"} reload";
         };
         restartTriggers = [ pkgs.dunst ];
