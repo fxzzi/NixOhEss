@@ -5,12 +5,10 @@
   ...
 }:
 let
-  inherit (lib) mkEnableOption mkIf;
-  cfg = config.cfg.services.xdph;
+  inherit (lib) mkIf;
 in
 {
-  options.cfg.services.xdph.enable = mkEnableOption "configuring xdg-desktop-portal-hyprland";
-  config = mkIf cfg.enable {
+  config = mkIf config.cfg.programs.hyprland.enable {
     xdg = {
       # seems to help steam wanting to use chromium for some reason
       portal.xdgOpenUsePortal = true;

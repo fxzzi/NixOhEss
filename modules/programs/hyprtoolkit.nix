@@ -6,16 +6,11 @@
   ...
 }:
 let
-  inherit (lib) mkEnableOption mkIf;
-  cfg = config.cfg.programs.hyprtoolkit;
+  inherit (lib) mkIf;
+  cfg = config.cfg.programs;
 in
 {
-  options.cfg.programs.hyprtoolkit.enable =
-    mkEnableOption "theming hyprtoolkit apps with wallust"
-    // {
-      default = config.cfg.programs.hyprland.enable;
-    };
-  config = mkIf (cfg.enable && config.cfg.programs.wallust.enable) {
+  config = mkIf (cfg.hyprland.enable && cfg.wallust.enable) {
     hj.xdg.config.files."wallust/wallust.toml".value.templates.hyprtoolkit = {
       template = pkgs.writeText "hyprtoolkit.conf" (
         self.lib.generators.toHyprlang { } {

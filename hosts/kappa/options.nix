@@ -43,7 +43,6 @@
       };
       hyprpaper.enable = true;
       hyprsunset.enable = true;
-      xdph.enable = true;
       dunst.enable = true;
       greetd.enable = true;
       printing.enable = true;

@@ -31,7 +31,6 @@
         suspendTimeout = 0;
       };
       hyprpaper.enable = true;
-      xdph.enable = true;
       dunst.enable = true;
       greetd.enable = true;
 
