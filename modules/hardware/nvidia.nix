@@ -6,7 +6,12 @@
   ...
 }:
 let
-  inherit (lib) mkEnableOption mkIf concatStringsSep;
+  inherit (lib)
+    mkEnableOption
+    mkIf
+    concatMap
+    concatStringsSep
+    ;
   cfg = config.cfg.hardware.nvidia;
 in
 {
@@ -111,7 +116,7 @@ in
             ];
             # the rules aren't regex, so also add a wrapped variant
             # of each program to the list.
-            names = lib.concatMap (n: [
+            names = concatMap (n: [
               n
               ".${n}-wrapped"
             ]) apps;

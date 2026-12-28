@@ -62,14 +62,11 @@ in
       decoration = {
         rounding = 6;
         shadow = {
-          enabled = true;
           range = 10;
-          render_power = 3;
           color = "rgba(00000073)";
           color_inactive = "rgba(00000040)";
         };
         blur = {
-          enabled = true;
           size = 5;
           passes = 3;
           noise = 0.1;
@@ -117,9 +114,6 @@ in
         mouse_move_focuses_monitor = 0;
         # Focuses windows which ask for activation
         focus_on_activate = 1;
-        enable_swallow = 0;
-        # gui apps executed by beer will swallow it
-        swallow_regex = "dev.notashelf.beer";
         vrr = 2; # only apply VRR in fullscreen
         # screencopy_force_8b = false;
         # by default, ANR dialog shows up way too aggressively.
@@ -140,10 +134,8 @@ in
         no_donation_nag = 1;
       };
       dwindle.preserve_split = true; # You probably want this
-      debug = {
-        # make sure to uncomment when debugging
-        # disable_logs = false;
-      };
+      # uncomment when debugging
+      # debug.disable_logs = false;
     };
   };
 }

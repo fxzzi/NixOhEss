@@ -1,4 +1,7 @@
 {
+  services.lact.enable = true;
+  hardware.opentabletdriver.enable = true;
+
   cfg = {
     core = {
       username = "kunzoz";
@@ -6,7 +9,6 @@
       networkmanager.enable = true;
     };
     services = {
-      lact.enable = true;
       ags.enable = true;
       kdeconnect.enable = true;
       stash.enable = true;
@@ -39,7 +41,6 @@
       amdgpu.enable = true;
       # scanning.enable = true;
       zenergy.enable = true;
-      opentabletdriver.enable = true;
     };
     programs = {
       osu.enable = true;
@@ -67,9 +68,7 @@
         enable = true;
         waywall.enable = true;
       };
-      proton = {
-        enable = true;
-      };
+      proton.enable = true;
       mpv.enable = true;
       obs-studio.enable = true;
       thunar = {
@@ -77,9 +76,7 @@
         view = "Details"; # weirdo...
       };
       discord.enable = true;
-      librewolf = {
-        enable = true;
-      };
+      librewolf.enable = true;
       chromium = {
         enable = true;
         via.enable = true;

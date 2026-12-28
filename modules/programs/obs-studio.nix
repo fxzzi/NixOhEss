@@ -11,9 +11,7 @@ let
   obs-kmscap = inputs.obs-kmscap.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
 {
-  options.cfg.programs.obs-studio = {
-    enable = mkEnableOption "obs-studio";
-  };
+  options.cfg.programs.obs-studio.enable = mkEnableOption "obs-studio";
   config = mkIf cfg.enable {
     programs.obs-studio = {
       enable = true;

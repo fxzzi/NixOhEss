@@ -1,12 +1,13 @@
 { config, pkgs, ... }: {
+  services.lact.enable = true;
+  hardware.opentabletdriver.enable = true;
+
   cfg = {
     core = {
-      kernel.type = "latest";
       smoothScroll = false;
       limine.timeout = 0.25;
     };
     hardware = {
-      opentabletdriver.enable = true;
       nvidia.enable = true;
       zenergy.enable = true;
       v4l2.enable = true;
@@ -16,7 +17,6 @@
     services = {
       ags.enable = true;
       # kdeconnect.enable = true;
-      lact.enable = true;
       stash.enable = true;
       mullvad.enable = true;
       gcr-ssh-agent.enable = true;

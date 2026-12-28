@@ -10,9 +10,7 @@ let
   cfg = config.cfg.programs.steam;
 in
 {
-  options.cfg.programs.steam = {
-    enable = mkEnableOption "steam";
-  };
+  options.cfg.programs.steam.enable = mkEnableOption "steam";
   imports = [ "${inputs.nix-gaming}/modules/platformOptimizations.nix" ];
   config = mkIf cfg.enable {
     programs.steam = {

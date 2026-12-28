@@ -5,7 +5,12 @@
   ...
 }:
 let
-  inherit (lib) mkEnableOption mkIf getExe';
+  inherit (lib)
+    mkEnableOption
+    mkForce
+    mkIf
+    getExe'
+    ;
   cfg = config.cfg.services.syncthing;
   systemctl = getExe' config.systemd.package "systemctl";
 in
@@ -49,8 +54,8 @@ in
     };
     # Delay syncthing to after boot, to speed up boot
     systemd.services.syncthing-init = {
-      wantedBy = lib.mkForce [ "default.target" ];
-      after = lib.mkForce [
+      wantedBy = mkForce [ "default.target" ];
+      after = mkForce [
         "syncthing.service"
         "default.target"
       ];

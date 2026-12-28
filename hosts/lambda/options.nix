@@ -52,12 +52,8 @@
         enable = true;
         minimizeToTray = false;
       };
-      librewolf = {
-        enable = true;
-      };
-      chromium = {
-        enable = true;
-      };
+      librewolf.enable = true;
+      chromium.enable = true;
       startpage.enable = true;
       fastfetch = {
         enable = true;

@@ -68,9 +68,7 @@ let
   };
 in
 {
-  options.cfg.programs.librewolf = {
-    enable = mkEnableOption "librewolf";
-  };
+  options.cfg.programs.librewolf.enable = mkEnableOption "librewolf";
   config = mkIf cfg.enable {
     hj.packages = [ librewolf ];
 

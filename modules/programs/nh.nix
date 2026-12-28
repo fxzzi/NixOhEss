@@ -16,7 +16,6 @@ in
       flake = "${config.hj.directory}/.config/nixos";
       clean = {
         enable = true;
-        dates = "weekly";
         # it only needs to keep what can be shown in the bootloader
         extraArgs = "--keep ${toString config.boot.loader.limine.maxGenerations}";
       };
