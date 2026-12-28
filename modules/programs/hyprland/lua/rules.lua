@@ -30,24 +30,27 @@ hl.window_rule({ match = { class = "atril" }, idle_inhibit = "focus" })
 hl.window_rule({ match = { class = "dev.notashelf.beer" }, idle_inhibit = "fullscreen", no_vrr = true })
 hl.window_rule({ match = { class = "org.gnome.Loupe" }, no_vrr = true })
 
--- ignore maximize requests from apps. You'll probably like this.
-hl.window_rule({ match = { class = ".*" }, suppress_event = "maximize" })
-
--- dialogs
-hl.window_rule({ match = { title = "File Operation Progress.*" }, float = true })
-hl.window_rule({ match = { title = "Confirm to replace files.*" }, float = true })
-hl.window_rule({ match = { title = "Select a File.*" }, float = true })
-hl.window_rule({ match = { title = "Save As.*" }, float = true })
-hl.window_rule({ match = { title = "Rename.*" }, float = true })
-hl.window_rule({ match = { class = "xdg-desktop-portal-gtk" }, float = true })
-hl.window_rule({ match = { class = "org.gnome.FileRoller", title = "Extract.*" }, float = true })
-
 -- apply to everything
 hl.window_rule({
 	match = { class = ".*" },
+	-- ignore maximize requests from apps. You'll probably like this.
+	suppress_event = "maximize",
 	-- thank god this can be disabled
 	no_xdg_drags = true,
 })
+
+-- dialogs
+for _, match in ipairs({
+	{ title = "File Operation Progress.*" },
+	{ title = "Confirm to replace files.*" },
+	{ title = "Select a File.*" },
+	{ title = "Save As.*" },
+	{ title = "Rename.*" },
+	{ class = "xdg-desktop-portal-gtk" },
+	{ class = "org.gnome.FileRoller", title = "Extract.*" },
+}) do
+	hl.window_rule({ match = match, float = true })
+end
 
 -- disable blur for slow apps
 hl.window_rule({ match = { class = "steam" }, no_blur = true })

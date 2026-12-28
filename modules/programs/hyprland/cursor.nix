@@ -8,14 +8,16 @@
 let
   inherit (lib) mkIf gvariant;
   cfg = config.programs.hyprland;
+  theme = "Bibata-Original-Classic";
+  size = 24;
 in
 {
   config = mkIf cfg.enable {
     environment.sessionVariables = {
       HYPRCURSOR_THEME = "Bibata-original";
-      HYPRCURSOR_SIZE = 24;
-      XCURSOR_THEME = "Bibata-Original-Classic";
-      XCURSOR_SIZE = 24;
+      HYPRCURSOR_SIZE = size;
+      XCURSOR_THEME = theme;
+      XCURSOR_SIZE = size;
       # as a list makes this append to instead of overwrite.
       XCURSOR_PATH = [ "${pkgs.bibata-cursors}/share/icons" ];
     };
@@ -26,7 +28,7 @@ in
         data.files."icons/default/index.theme" = {
           generator = lib.generators.toINI { };
           value = {
-            "Icon Theme".Inherits = "Bibata-Original-Classic";
+            "Icon Theme".Inherits = theme;
           };
         };
       };
@@ -42,8 +44,8 @@ in
         lockAll = true;
         settings = {
           "org/gnome/desktop/interface" = {
-            cursor-theme = "Bibata-Original-Classic";
-            cursor-size = gvariant.mkInt32 24;
+            cursor-theme = theme;
+            cursor-size = gvariant.mkInt32 size;
           };
         };
       }

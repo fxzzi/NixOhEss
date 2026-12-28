@@ -2,43 +2,44 @@ local function bind(keys, action, opts)
 	hl.bind(table.concat(keys, " + "), action, opts)
 end
 
+local exec = hl.dsp.exec_raw
 local mainMod = "SUPER"
 
 -- annotate the image in clipboard
-bind({ mainMod, "A" }, hl.dsp.exec_raw("wl-paste | swappy -f -"))
+bind({ mainMod, "A" }, exec("wl-paste | swappy -f -"))
 
 -- binds for apps
-bind({ mainMod, "F" }, hl.dsp.exec_raw("thunar"))
-bind({ mainMod, "T" }, hl.dsp.exec_raw("xdg-terminal-exec"))
-bind({ mainMod, "B" }, hl.dsp.exec_raw("librewolf"))
-bind({ mainMod, "SHIFT", "P" }, hl.dsp.exec_raw("librewolf --private-window"))
-bind({ mainMod, "W" }, hl.dsp.exec_raw("Discord"))
-bind({ mainMod, "D" }, hl.dsp.exec_raw("pkill fuzzel || fuzzel"))
-bind({ mainMod, "SHIFT", "E" }, hl.dsp.exec_raw("ags -t power-menu"))
-bind({ "CTRL", "SHIFT", "Escape" }, hl.dsp.exec_raw("xdg-terminal-exec btm"))
+bind({ mainMod, "F" }, exec("thunar"))
+bind({ mainMod, "T" }, exec("xdg-terminal-exec"))
+bind({ mainMod, "B" }, exec("librewolf"))
+bind({ mainMod, "SHIFT", "P" }, exec("librewolf --private-window"))
+bind({ mainMod, "W" }, exec("Discord"))
+bind({ mainMod, "D" }, exec("pkill fuzzel || fuzzel"))
+bind({ mainMod, "SHIFT", "E" }, exec("ags -t power-menu"))
+bind({ "CTRL", "SHIFT", "Escape" }, exec("xdg-terminal-exec btm"))
 -- extra schtuff
 local sunset = false
 bind({ mainMod, "N" }, function()
 	sunset = not sunset
 	hl.exec_cmd("hyprctl hyprsunset " .. (sunset and "temperature 3000" or "identity"))
 end)
-bind({ mainMod, "R" }, hl.dsp.exec_raw("random-wall"))
-bind({ mainMod, "SHIFT", "R" }, hl.dsp.exec_raw("hyprctl reload && dunstify 'Hyprland' 'Reloaded Successfully.'"))
-bind({ mainMod, "K" }, hl.dsp.exec_raw("hyprctl kill"))
-bind({ mainMod, "J" }, hl.dsp.exec_raw("ags -t wall-picker"))
-bind({ mainMod, "L" }, hl.dsp.exec_raw("loginctl lock-session"))
+bind({ mainMod, "R" }, exec("random-wall"))
+bind({ mainMod, "SHIFT", "R" }, exec("hyprctl reload && dunstify 'Hyprland' 'Reloaded Successfully.'"))
+bind({ mainMod, "K" }, exec("hyprctl kill"))
+bind({ mainMod, "J" }, exec("ags -t wall-picker"))
+bind({ mainMod, "L" }, exec("loginctl lock-session"))
 bind(
 	{ mainMod, "V" },
-	hl.dsp.exec_raw(
+	exec(
 		[[pkill fuzzel || (sel=$(stash list | fuzzel --width 75 --dmenu --with-nth 2 -p ' ') && [ -n "$sel" ] && printf '%s' "$sel" | stash decode | wl-copy)]]
 	)
 )
 
 -- media controls
 local playerctl = "playerctl -p mpd,%any "
-bind({ "XF86AudioPrev" }, hl.dsp.exec_raw(playerctl .. "previous"))
-bind({ "XF86AudioPlay" }, hl.dsp.exec_raw(playerctl .. "play-pause"))
-bind({ "XF86AudioNext" }, hl.dsp.exec_raw(playerctl .. "next"))
+bind({ "XF86AudioPrev" }, exec(playerctl .. "previous"))
+bind({ "XF86AudioPlay" }, exec(playerctl .. "play-pause"))
+bind({ "XF86AudioNext" }, exec(playerctl .. "next"))
 
 -- shortcuts for OBS
 bind({ "CTRL", "SHIFT", "grave" }, hl.dsp.global("com.obsproject.Studio:_toggle_recording"))
@@ -51,13 +52,9 @@ bind({ mainMod, "Tab" }, hl.dsp.window.float({ action = "toggle" }))
 bind({ mainMod, "P" }, hl.dsp.window.pseudo())
 bind({ mainMod, "S" }, hl.dsp.layout("togglesplit"))
 
--- focus
+-- focus and move
 for _, dir in ipairs({ "left", "right", "up", "down" }) do
 	bind({ mainMod, dir }, hl.dsp.focus({ direction = dir }))
-end
-
--- move
-for _, dir in ipairs({ "left", "right", "up", "down" }) do
 	bind({ mainMod, "SHIFT", dir }, hl.dsp.window.move({ direction = dir }))
 end
 
@@ -98,7 +95,7 @@ for _, a in ipairs({
 	{ { "XF86AudioMicMute" }, "mic toggle" },
 	{ { mainMod, "SHIFT", "M" }, "mic toggle" },
 }) do
-	bind(a[1], hl.dsp.exec_raw("audio " .. a[2]), { locked = true, repeating = true })
+	bind(a[1], exec("audio " .. a[2]), { locked = true, repeating = true })
 end
 
 -- brightness binds
@@ -107,7 +104,7 @@ for _, b in ipairs({
 	{ "XF86MonBrightnessUp", "up" },
 	{ "XF86MonBrightnessDown", "down" },
 }) do
-	bind({ b[1] }, hl.dsp.exec_raw(brightness .. b[2] .. " 5"), { locked = true, repeating = true })
+	bind({ b[1] }, exec(brightness .. b[2] .. " 5"), { locked = true, repeating = true })
 end
 
 -- mouse binds
