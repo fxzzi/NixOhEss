@@ -702,3 +702,12 @@ diff --git a/pkgs/by-name/pr/proton-ge-bin/package.nix b/pkgs/by-name/pr/proton-
        };
      };
      "aarch64-linux" = {
+@@ -29,7 +29,7 @@
+       toolName = "${finalAttrs.version}-aarch64";
+       src = fetchzip {
+         url = "https://github.com/GloriousEggroll/proton-ge-custom/releases/download/${finalAttrs.version}/${finalAttrs.version}-aarch64.tar.gz";
+-        hash = "sha256-ouaWPnqo3nh3UQ06e6D3r8tMUFfWSuk4qrTekMjVDfk=";
++        hash = "sha256-FYxnTJ9+ScaJ60n6HIi8unTJl/F5W/Adn6Lr7lP75D0=";
+       };
+     };
+   };
