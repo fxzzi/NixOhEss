@@ -10,35 +10,8 @@ let
     mkEnableOption
     mkIf
     concatStringsSep
-    optionals
     ;
   cfg = config.cfg.programs.discord;
-
-  disableFeatures = [
-    # stop allowing chromium / electron to adjust your mic gain
-    "WebRtcAllowInputVolumeAdjustment"
-  ];
-  enableFeatures = [
-    # vaapi info: https://chromium.googlesource.com/chromium/src/+/refs/heads/main/docs/gpu/vaapi.md
-    "AcceleratedVideoDecodeLinuxGL"
-    "AcceleratedVideoDecodeLinuxZeroCopyGL"
-    "AcceleratedVideoEncoder"
-    "VaapiOnNvidiaGPUs"
-    "WaylandLinuxDrmSyncobj" # fix flickering on nvidia
-    "MiddleClickAutoscroll"
-  ];
-
-  commandLineArgs = [
-    "--enable-features=${concatStringsSep "," enableFeatures}"
-    "--disable-features=${concatStringsSep "," disableFeatures}"
-  ]
-  ++ optionals (!config.cfg.core.smoothScroll) [
-    "--disable-smooth-scrolling"
-  ]
-  ++ optionals config.cfg.hardware.nvidia.enable [
-    # vulkan-vaapi-driver cannot load in the gpu sandbox
-    "--disable-gpu-sandbox"
-  ];
 
   # Use the below variables to create a list of fonts which can
   # be used in openasar quickcss.
@@ -160,7 +133,7 @@ in
       };
       packages = [
         (pkgs.callPackage "${inputs.nixcord}/pkgs/discord" {
-          inherit commandLineArgs;
+          commandLineArgs = config.cfg.programs.chromium.commonArgs;
           withTTS = false;
           withOpenASAR = true;
           withEquicord = true;

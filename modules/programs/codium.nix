@@ -9,6 +9,7 @@ let
     mkEnableOption
     mkIf
     mkForce
+    concatStringsSep
     ;
   cfg = config.cfg.programs.codium;
 in
@@ -20,7 +21,9 @@ in
 
   config = mkIf cfg.enable {
     hj.packages = [
-      pkgs.vscodium-fhs
+      (pkgs.vscodium.override {
+        commandLineArgs = concatStringsSep " " config.cfg.programs.chromium.commonArgs;
+      }).fhs
     ];
     environment.sessionVariables = mkIf cfg.defaultEditor {
       EDITOR = mkForce "codium";

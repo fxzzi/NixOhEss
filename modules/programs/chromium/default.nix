@@ -8,9 +8,11 @@ let
   inherit (lib)
     mkEnableOption
     mkIf
+    mkOption
     optionals
     optionalAttrs
     concatStringsSep
+    types
     ;
   cfg = config.cfg.programs.chromium;
 
@@ -28,50 +30,16 @@ let
     "MiddleClickAutoscroll"
   ];
 
-  commandLineArgs = [
-    # hdr, wcg
-    "--enable-experimental-web-platform-features"
-    # allow installing ungoogled-chromium webstore stuff
-    "--extension-mime-request-handling=always-prompt-for-install"
-    "--enable-features=${concatStringsSep "," enableFeatures}"
-    "--disable-features=${concatStringsSep "," disableFeatures}"
-  ]
-  ++ optionals (!config.cfg.core.smoothScroll) [
-    "--disable-smooth-scrolling"
-  ]
-  ++ optionals config.cfg.hardware.nvidia.enable [
-    # vulkan-vaapi-driver cannot load in the gpu sandbox
-    "--disable-gpu-sandbox"
-  ];
-
-  wootility = pkgs.makeDesktopItem {
-    name = "wootility";
-    desktopName = "Wootility Web";
-    exec = "chromium --app=https://beta.wootility.io/ %U";
-    terminal = false;
-    icon = ./icons/wootility-web.svg;
-  };
-  scyrox-s-center = pkgs.makeDesktopItem {
-    name = "scyrox-s-center";
-    desktopName = "Scyrox S-center";
-    exec = "chromium --app=https://www.scyrox.net/ %U";
-    terminal = false;
-    icon = ./icons/scyrox-s-center.svg;
-  };
-  mchose-m-hub = pkgs.makeDesktopItem {
-    name = "mchose-m-hub";
-    desktopName = "MCHOSE M HUB";
-    exec = "chromium --app=https://www.mchose.com.cn/ %U";
-    terminal = false;
-    icon = ./icons/mchose-m-hub.svg;
-  };
-  via = pkgs.makeDesktopItem {
-    name = "via";
-    desktopName = "VIA";
-    exec = "chromium --app=https://usevia.app/ %U";
-    terminal = false;
-    icon = ./icons/via.svg;
-  };
+  webApp =
+    name: desktopName: url:
+    mkIf cfg.${name}.enable (
+      pkgs.makeDesktopItem {
+        inherit name desktopName;
+        exec = "chromium --app=${url} %U";
+        terminal = false;
+        icon = ./icons/${name}.svg;
+      }
+    );
 in
 {
   options.cfg.programs.chromium = {
@@ -80,6 +48,22 @@ in
     scyrox-s-center.enable = mkEnableOption "scyrox-s-center";
     mchose-m-hub.enable = mkEnableOption "mchose-m-hub";
     via.enable = mkEnableOption "via";
+    # also used by discord and codium
+    commonArgs = mkOption {
+      type = types.listOf types.str;
+      internal = true;
+      default = [
+        "--enable-features=${concatStringsSep "," enableFeatures}"
+        "--disable-features=${concatStringsSep "," disableFeatures}"
+      ]
+      ++ optionals (!config.cfg.core.smoothScroll) [
+        "--disable-smooth-scrolling"
+      ]
+      ++ optionals config.cfg.hardware.nvidia.enable [
+        # vulkan-vaapi-driver cannot load in the gpu sandbox
+        "--disable-gpu-sandbox"
+      ];
+    };
   };
   config = mkIf cfg.enable {
     programs.chromium = {
@@ -96,13 +80,18 @@ in
     };
     hj.packages = [
       (pkgs.ungoogled-chromium.override {
-        inherit commandLineArgs;
+        commandLineArgs = [
+          # hdr, wcg
+          "--enable-experimental-web-platform-features"
+          # allow installing ungoogled-chromium webstore stuff
+          "--extension-mime-request-handling=always-prompt-for-install"
+        ]
+        ++ cfg.commonArgs;
       })
-      (mkIf cfg.wootility.enable wootility)
-      (mkIf cfg.scyrox-s-center.enable scyrox-s-center)
-      (mkIf cfg.mchose-m-hub.enable mchose-m-hub)
-      (mkIf cfg.via.enable via)
+      (webApp "wootility" "Wootility Web" "https://beta.wootility.io/")
+      (webApp "scyrox-s-center" "Scyrox S-center" "https://www.scyrox.net/")
+      (webApp "mchose-m-hub" "MCHOSE M HUB" "https://www.mchose.com.cn/")
+      (webApp "via" "VIA" "https://usevia.app/")
     ];
-
   };
 }
