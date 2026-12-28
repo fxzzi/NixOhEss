@@ -89,8 +89,8 @@ let
 in
 {
   options.cfg.programs.discord = {
-    enable = mkEnableOption "discord";
-    minimizeToTray = mkEnableOption "Minimize to tray" // {
+    enable = mkEnableOption "Discord";
+    minimizeToTray = mkEnableOption "minimizing to tray" // {
       default = true;
     };
   };

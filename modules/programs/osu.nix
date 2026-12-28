@@ -40,7 +40,7 @@ let
   };
 in
 {
-  options.cfg.programs.osu.enable = mkEnableOption "osu!";
+  options.cfg.programs.osu.enable = mkEnableOption "osu!lazer";
 
   config = mkIf cfg.enable {
     environment.systemPackages = [ osu ];

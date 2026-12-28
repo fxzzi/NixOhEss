@@ -9,7 +9,7 @@ let
   cfg = config.cfg.services.mpd.notification;
 in
 {
-  options.cfg.services.mpd.notification.enable = mkEnableOption "mpd-notification";
+  options.cfg.services.mpd.notification.enable = mkEnableOption "song notifications for mpd";
   config = mkIf cfg.enable {
     hj = {
       xdg.config.files."mpd-notification.conf" = {

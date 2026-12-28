@@ -8,7 +8,7 @@ let
   cfg = config.cfg.services.stash;
 in
 {
-  options.cfg.services.stash.enable = mkEnableOption "stash";
+  options.cfg.services.stash.enable = mkEnableOption "the stash clipboard manager";
   config = mkIf cfg.enable {
     # provides wl-copy/wl-paste too
     services.stash-clipboard = {

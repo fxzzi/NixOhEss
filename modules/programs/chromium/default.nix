@@ -43,11 +43,11 @@ let
 in
 {
   options.cfg.programs.chromium = {
-    enable = mkEnableOption "chromium";
-    wootility.enable = mkEnableOption "wootility";
-    scyrox-s-center.enable = mkEnableOption "scyrox-s-center";
-    mchose-m-hub.enable = mkEnableOption "mchose-m-hub";
-    via.enable = mkEnableOption "via";
+    enable = mkEnableOption "ungoogled-chromium";
+    wootility.enable = mkEnableOption "the Wootility web app";
+    scyrox-s-center.enable = mkEnableOption "the Scyrox S-center web app";
+    mchose-m-hub.enable = mkEnableOption "the MCHOSE M HUB web app";
+    via.enable = mkEnableOption "the VIA web app";
     # also used by discord and codium
     commonArgs = mkOption {
       type = types.listOf types.str;

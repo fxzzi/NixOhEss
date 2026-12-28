@@ -9,7 +9,7 @@ let
   cfg = config.cfg.services.xdph;
 in
 {
-  options.cfg.services.xdph.enable = mkEnableOption "xdph";
+  options.cfg.services.xdph.enable = mkEnableOption "configuring xdg-desktop-portal-hyprland";
   config = mkIf cfg.enable {
     xdg = {
       # seems to help steam wanting to use chromium for some reason

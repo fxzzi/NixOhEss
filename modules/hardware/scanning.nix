@@ -9,7 +9,7 @@ let
   cfg = config.cfg.hardware.scanning;
 in
 {
-  options.cfg.hardware.scanning.enable = mkEnableOption "scanning";
+  options.cfg.hardware.scanning.enable = mkEnableOption "document scanning";
   config = mkIf cfg.enable {
     hardware.sane = {
       enable = true;

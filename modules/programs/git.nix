@@ -19,7 +19,7 @@ in
     name = mkOption {
       type = types.str;
       default = config.cfg.core.username;
-      description = "Sets your username for git.";
+      description = "Sets your name for git commits.";
     };
     email = mkOption {
       type = types.str;

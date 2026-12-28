@@ -17,7 +17,7 @@ let
 in
 {
   options.cfg.programs.thunar = {
-    enable = mkEnableOption "thunar";
+    enable = mkEnableOption "the Thunar file manager";
     bookmarks = mkOption {
       type = types.listOf types.str;
       default = [ ];

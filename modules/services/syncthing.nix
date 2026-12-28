@@ -15,7 +15,7 @@ let
   systemctl = getExe' config.systemd.package "systemctl";
 in
 {
-  options.cfg.services.syncthing.enable = mkEnableOption "syncthing";
+  options.cfg.services.syncthing.enable = mkEnableOption "Syncthing";
   config = mkIf cfg.enable {
     services.syncthing = {
       enable = true;

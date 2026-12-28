@@ -15,7 +15,7 @@ let
   cfg = config.cfg.hardware.nvidia;
 in
 {
-  options.cfg.hardware.nvidia.enable = mkEnableOption "nvidia";
+  options.cfg.hardware.nvidia.enable = mkEnableOption "NVIDIA GPU support";
 
   config = mkIf cfg.enable {
     nixpkgs.config.cudaSupport = true; # enable cuda support in packages which need it

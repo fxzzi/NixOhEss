@@ -14,7 +14,7 @@ let
   cfg = config.cfg.services.dunst;
 in
 {
-  options.cfg.services.dunst.enable = mkEnableOption "dunst";
+  options.cfg.services.dunst.enable = mkEnableOption "the dunst notification daemon";
   config = mkIf cfg.enable {
     hj = {
       packages = [

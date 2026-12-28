@@ -9,7 +9,7 @@ let
   cfg = config.cfg.programs.ncmpcpp;
 in
 {
-  options.cfg.programs.ncmpcpp.enable = mkEnableOption "ncmpcpp";
+  options.cfg.programs.ncmpcpp.enable = mkEnableOption "the ncmpcpp music player";
   config = mkIf cfg.enable {
     hj = {
       packages = [

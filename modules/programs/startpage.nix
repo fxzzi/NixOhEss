@@ -15,7 +15,7 @@ let
 in
 {
   options.cfg.programs.startpage = {
-    enable = mkEnableOption "startpage";
+    enable = mkEnableOption "the local browser startpage";
     user = mkOption {
       type = types.enum [
         "fazzi"

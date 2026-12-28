@@ -52,21 +52,21 @@ let
 in
 {
   options.cfg.services.pipewire.rnnoise = {
-    enable = mkEnableOption "rnnoise";
+    enable = mkEnableOption "microphone noise suppression with RNNoise";
     vadThreshold = mkOption {
-      type = types.int;
+      type = types.ints.between 0 100;
       default = 50;
-      description = "Set the rnnoise VAD threshold (%)";
+      description = "Voice detection threshold, in percent.";
     };
     vadGracePeriod = mkOption {
-      type = types.int;
+      type = types.ints.unsigned;
       default = 200;
-      description = "Set the rnnoise VAD grace period in milliseconds.";
+      description = "How long to stay unmuted after speech ends, in milliseconds.";
     };
     retroactiveVadGrace = mkOption {
-      type = types.int;
+      type = types.ints.unsigned;
       default = 0;
-      description = "Set the rnnoise retroactive VAD grace period in milliseconds.";
+      description = "How much audio to keep from before speech starts, in milliseconds.";
     };
   };
   config = {

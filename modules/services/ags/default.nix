@@ -27,7 +27,7 @@ let
   ];
 in
 {
-  options.cfg.services.ags.enable = mkEnableOption "ags";
+  options.cfg.services.ags.enable = mkEnableOption "the ags desktop shell";
   config = mkIf cfg.enable {
     hj = {
       packages = [

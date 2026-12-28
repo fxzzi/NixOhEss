@@ -21,7 +21,7 @@ let
       '';
 in
 {
-  options.cfg.services.greetd.enable = mkEnableOption "greetd";
+  options.cfg.services.greetd.enable = mkEnableOption "the greetd login manager";
   config = mkIf cfg.enable {
     services.greetd = {
       enable = true;

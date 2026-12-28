@@ -13,7 +13,7 @@ let
   flake = ''(builtins.getFlake "${config.programs.nh.flake}")'';
 in
 {
-  options.cfg.programs.nvf.enable = mkEnableOption "nvf";
+  options.cfg.programs.nvf.enable = mkEnableOption "Neovim";
   imports = [ inputs.nvf.nixosModules.default ];
   config = mkIf cfg.enable {
     environment.sessionVariables = {

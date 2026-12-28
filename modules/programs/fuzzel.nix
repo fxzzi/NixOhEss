@@ -10,10 +10,8 @@ let
 in
 {
   options.cfg.programs.fuzzel = {
-    enable = mkEnableOption "fuzzel";
-    disableCache = mkEnableOption "Disable fuzzel cache" // {
-      default = true;
-    };
+    enable = mkEnableOption "the fuzzel app launcher";
+    cache = mkEnableOption "sorting apps by how often they are used";
   };
   config = mkIf cfg.enable {
     hj = {
@@ -61,7 +59,7 @@ in
               placeholder = "Search...";
               dpi-aware = false;
               # by default fuzzel sorts by most frequent
-              cache = mkIf cfg.disableCache "/dev/null";
+              cache = mkIf (!cfg.cache) "/dev/null";
               include = mkIf config.cfg.programs.wallust.enable "~/.cache/wallust/colors_fuzzel.ini";
 
             };

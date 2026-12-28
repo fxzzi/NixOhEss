@@ -9,7 +9,7 @@ let
   cfg = config.cfg.services.ananicy;
 in
 {
-  options.cfg.services.ananicy.enable = mkEnableOption "ananicy";
+  options.cfg.services.ananicy.enable = mkEnableOption "the ananicy daemon";
   config = mkIf cfg.enable {
     services.ananicy = {
       enable = true;

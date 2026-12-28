@@ -10,7 +10,7 @@ let
   cfg = config.cfg.programs.wallust;
 in
 {
-  options.cfg.programs.wallust.enable = mkEnableOption "wallust";
+  options.cfg.programs.wallust.enable = mkEnableOption "wallust theming";
   config = mkIf cfg.enable {
     hj = {
       packages = [

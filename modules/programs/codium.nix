@@ -16,7 +16,7 @@ in
 {
   options.cfg.programs.codium = {
     enable = mkEnableOption "vscodium";
-    defaultEditor = mkEnableOption "Use vscodium as the default editor";
+    defaultEditor = mkEnableOption "vscodium as the default editor";
   };
 
   config = mkIf cfg.enable {

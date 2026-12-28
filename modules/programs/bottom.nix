@@ -9,7 +9,7 @@ let
   cfg = config.cfg.programs.bottom;
 in
 {
-  options.cfg.programs.bottom.enable = mkEnableOption "bottom";
+  options.cfg.programs.bottom.enable = mkEnableOption "the bottom system monitor";
   config = mkIf cfg.enable {
     hj = {
       packages = with pkgs; [

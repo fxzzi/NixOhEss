@@ -9,7 +9,7 @@ let
   cfg = config.cfg.programs.nh;
 in
 {
-  options.cfg.programs.nh.enable = mkEnableOption "nh";
+  options.cfg.programs.nh.enable = mkEnableOption "the nh Nix helper";
   config = mkIf cfg.enable {
     programs.nh = {
       enable = true;

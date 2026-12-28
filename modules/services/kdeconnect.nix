@@ -10,7 +10,7 @@ let
   cfg = config.cfg.services.kdeconnect;
 in
 {
-  options.cfg.services.kdeconnect.enable = mkEnableOption "kdeconnect";
+  options.cfg.services.kdeconnect.enable = mkEnableOption "KDE Connect";
   config = mkIf cfg.enable {
     programs.kdeconnect = {
       enable = true;

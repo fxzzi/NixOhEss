@@ -8,7 +8,7 @@ let
   cfg = config.cfg.hardware.amdgpu;
 in
 {
-  options.cfg.hardware.amdgpu.enable = mkEnableOption "amdgpu";
+  options.cfg.hardware.amdgpu.enable = mkEnableOption "AMD GPU support";
   config = mkIf cfg.enable {
     hardware = {
       amdgpu = {

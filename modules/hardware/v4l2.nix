@@ -8,7 +8,7 @@ let
   cfg = config.cfg.hardware.v4l2;
 in
 {
-  options.cfg.hardware.v4l2.enable = mkEnableOption "v4l2";
+  options.cfg.hardware.v4l2.enable = mkEnableOption "v4l2loopback virtual cameras";
   config = mkIf cfg.enable {
     boot = {
       kernelModules = [ "v4l2loopback" ];

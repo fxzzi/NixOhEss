@@ -22,7 +22,7 @@ let
 in
 {
   options.cfg.programs.proton = {
-    enable = mkEnableOption "proton";
+    enable = mkEnableOption "custom Proton builds";
     packages = mkOption {
       type = types.listOf types.package;
       default = [

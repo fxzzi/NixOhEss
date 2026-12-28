@@ -10,7 +10,7 @@ let
   cfg = config.cfg.services.hyprsunset;
 in
 {
-  options.cfg.services.hyprsunset.enable = mkEnableOption "hyprsunset";
+  options.cfg.services.hyprsunset.enable = mkEnableOption "the hyprsunset blue light filter";
   config = mkIf cfg.enable {
     hj = {
       packages = [

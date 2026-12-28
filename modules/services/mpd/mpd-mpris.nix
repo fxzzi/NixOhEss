@@ -10,7 +10,7 @@ let
   pkg = pkgs.mpd-mpris;
 in
 {
-  options.cfg.services.mpd.mpris.enable = mkEnableOption "mpd-mpris";
+  options.cfg.services.mpd.mpris.enable = mkEnableOption "MPRIS support for mpd";
   config = mkIf cfg.enable {
     hj.systemd.services.mpd-mpris = {
       description = "MPRIS bridge for MPD";

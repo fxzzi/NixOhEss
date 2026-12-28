@@ -11,7 +11,7 @@ let
   cfg = config.cfg.services.hyprpaper;
 in
 {
-  options.cfg.services.hyprpaper.enable = mkEnableOption "hyprpaper";
+  options.cfg.services.hyprpaper.enable = mkEnableOption "the hyprpaper wallpaper daemon";
   config = mkIf cfg.enable {
     hj = {
       xdg.data.files."walls".source = "${inputs.walls}/images"; # wallpapers

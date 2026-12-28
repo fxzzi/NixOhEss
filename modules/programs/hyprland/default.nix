@@ -37,22 +37,22 @@ in
     useGit = mkOption {
       type = types.bool;
       default = false;
-      description = "Use Hyprland from the flake.";
+      description = "Use the git version of Hyprland.";
     };
     defaultMonitor = mkOption {
       type = types.str;
       default = "DP-1";
-      description = "Sets the default monitor for hypr*";
+      description = "Sets the default monitor for Hyprland and hyprlock.";
     };
     secondaryMonitor = mkOption {
       type = types.nullOr types.str;
       default = null;
-      description = "Sets the secondary monitor for hypr*.";
+      description = "Sets the secondary monitor for Hyprland.";
     };
     extraConfig = mkOption {
       type = types.str;
       default = "";
-      description = "Extra lua configuration for Hyprland";
+      description = "Extra lua configuration for Hyprland.";
     };
   };
   config = mkIf cfg.enable {

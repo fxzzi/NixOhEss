@@ -17,7 +17,7 @@ in
   options.cfg.core.kernel.type = mkOption {
     type = types.enum (builtins.attrNames kernels);
     default = "latest";
-    description = "Selects which kernel to use";
+    description = "Selects which kernel to use.";
   };
   config = {
     boot = {

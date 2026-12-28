@@ -10,9 +10,11 @@ let
   cfg = config.cfg.programs.hyprtoolkit;
 in
 {
-  options.cfg.programs.hyprtoolkit.enable = mkEnableOption "hyprtoolkit theming" // {
-    default = config.cfg.programs.hyprland.enable;
-  };
+  options.cfg.programs.hyprtoolkit.enable =
+    mkEnableOption "theming hyprtoolkit apps with wallust"
+    // {
+      default = config.cfg.programs.hyprland.enable;
+    };
   config = mkIf (cfg.enable && config.cfg.programs.wallust.enable) {
     hj.xdg.config.files."wallust/wallust.toml".value.templates.hyprtoolkit = {
       template = pkgs.writeText "hyprtoolkit.conf" (

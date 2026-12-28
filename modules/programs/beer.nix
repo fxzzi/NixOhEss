@@ -18,7 +18,7 @@ let
   beer = inputs.beer.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
 {
-  options.cfg.programs.beer.enable = mkEnableOption "beer";
+  options.cfg.programs.beer.enable = mkEnableOption "the beer terminal";
   config = mkIf cfg.enable {
     hj = {
       packages = [ beer ];

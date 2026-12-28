@@ -35,10 +35,11 @@ in
     enable = mkEnableOption "MangoHud";
     enableSessionWide = mkEnableOption "MangoHud for all Vulkan apps";
     refreshRate = mkOption {
-      type = types.nullOr types.int;
+      type = types.nullOr types.ints.positive;
       default = null;
       description = ''
-        Games will be locked to a refresh rate slightly lower than this value.
+        The refresh rate of your monitor, which games will be locked to.
+        If VRR is enabled in Hyprland, the limit is set slightly lower.
         If this option is left at `null`, no FPS limit will be set.
       '';
     };

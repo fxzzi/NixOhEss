@@ -59,7 +59,7 @@
       wallust.enable = true;
       fuzzel = {
         enable = true;
-        disableCache = false;
+        cache = true;
       };
       beer.enable = true;
       nvf.enable = true;

@@ -9,7 +9,7 @@ let
   cfg = config.cfg.services.mpd.discord-rpc;
 in
 {
-  options.cfg.services.mpd.discord-rpc.enable = mkEnableOption "discord-rpc";
+  options.cfg.services.mpd.discord-rpc.enable = mkEnableOption "Discord rich presence for mpd";
   config = mkIf cfg.enable {
     hj = {
 

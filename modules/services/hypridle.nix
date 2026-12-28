@@ -19,23 +19,23 @@ let
 in
 {
   options.cfg.services.hypridle = {
-    enable = mkEnableOption "hypridle";
+    enable = mkEnableOption "the hypridle idle daemon";
     dpmsTimeout = mkOption {
-      type = types.int;
+      type = types.ints.unsigned;
       default = 300;
       description = ''
         Sets the time in seconds for your screen to turn off when idle.
         If you set this to 0, the screen won't turn off when idle.'';
     };
     lockTimeout = mkOption {
-      type = types.int;
+      type = types.ints.unsigned;
       default = 330;
       description = ''
         Sets the time in seconds for the PC to automatically lock when idle.
         If you set this to 0, the PC won't lock when idle.'';
     };
     suspendTimeout = mkOption {
-      type = types.int;
+      type = types.ints.unsigned;
       default = 360;
       description = ''
         Sets the time in seconds for the PC to automatically sleep when idle.

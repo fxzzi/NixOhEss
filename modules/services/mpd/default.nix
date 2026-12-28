@@ -14,7 +14,7 @@ let
   cfg = config.cfg.services.mpd;
 in
 {
-  options.cfg.services.mpd.enable = mkEnableOption "mpd";
+  options.cfg.services.mpd.enable = mkEnableOption "the mpd music server";
   config = mkIf cfg.enable {
     hj = {
       packages = [

@@ -19,7 +19,7 @@ in
 {
   options.cfg.programs.hyprland.hlConfig = mkOption {
     type = types.attrsOf (pkgs.formats.lua { }).type;
-    description = "Configuration passed to hl.config";
+    description = "Settings passed to `hl.config`.";
   };
   config = mkIf cfg.enable {
     # use mapAttrsRecursive here to make every attr in the config
