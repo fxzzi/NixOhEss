@@ -49,7 +49,7 @@ let
   # as it wouldn't render correctly, i.e. no bold text, text was squished.
   # Explicity listing the fonts however seems to have worked.
   font = config.fonts.fontconfig.defaultFonts;
-  wrapFonts = fonts: concatStringsSep ", " fonts;
+  wrapFonts = concatStringsSep ", ";
 
   primaryFont = wrapFonts (font.sansSerif ++ font.emoji);
   monoFont = wrapFonts (font.monospace ++ font.emoji);

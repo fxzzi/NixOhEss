@@ -34,7 +34,7 @@ in
     hj = {
       packages = [ pkgs.fastfetch ];
       xdg.config.files."fastfetch/images" = {
-        source = "${./images}";
+        source = ./images;
       };
       xdg.config.files."fastfetch/config.jsonc" = {
         generator = lib.generators.toJSON { };

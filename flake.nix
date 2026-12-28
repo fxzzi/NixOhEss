@@ -6,30 +6,27 @@
     let
       inputs = import ./.tack;
 
-      inherit (inputs.nixpkgs) lib;
-      inherit (lib) genAttrs packagesFromDirectoryRecursive callPackageWith;
+      inherit (inputs.nixpkgs) lib legacyPackages;
+      inherit (lib) genAttrs packagesFromDirectoryRecursive;
 
-      forAllSystems = genAttrs (import inputs.systems);
-      pkgsFor = system: inputs.nixpkgs.legacyPackages.${system};
+      forAllSystems = f: genAttrs (import inputs.systems) (system: f legacyPackages.${system});
     in
     {
       # our internal lib which has some generators and useful funcs
       lib = import ./lib { inherit lib; };
 
-      nixosConfigurations = import ./hosts {
-        inherit self inputs lib;
-      };
+      nixosConfigurations = import ./hosts { inherit self inputs lib; };
 
       packages = forAllSystems (
-        system:
+        pkgs:
         packagesFromDirectoryRecursive {
-          callPackage = callPackageWith ((pkgsFor system) // self.packages.${system});
+          inherit (pkgs) callPackage;
           directory = ./pkgs;
         }
       );
 
       hush.manifest = builtins.toJSON (import ./secrets/manifest.nix);
 
-      formatter = forAllSystems (system: (pkgsFor system).callPackage ./fmt.nix { });
+      formatter = forAllSystems (pkgs: pkgs.callPackage ./fmt.nix { });
     };
 }

@@ -4,27 +4,19 @@
   lib,
 }:
 let
-  inherit (lib)
-    attrNames
-    genAttrs
-    nixosSystem
-    filterAttrs
-    ;
-  inherit (builtins) readDir;
+  inherit (builtins) mapAttrs readDir;
+  inherit (lib) filterAttrs nixosSystem;
 
   # all dirs in ./ are considered hosts.
-  hostNames = attrNames (filterAttrs (_: v: v == "directory") (readDir ./.));
-
-  mkSystem =
-    hostName:
-    nixosSystem {
-      specialArgs = {
-        inherit self inputs hostName;
-      };
-      modules = self.lib.recursivelyImport [
-        ../modules
-        ./${hostName}
-      ];
-    };
+  hosts = filterAttrs (_: type: type == "directory") (readDir ./.);
 in
-genAttrs hostNames mkSystem
+mapAttrs (
+  hostName: _:
+  nixosSystem {
+    specialArgs = { inherit self inputs hostName; };
+    modules = self.lib.recursivelyImport [
+      ../modules
+      ./${hostName}
+    ];
+  }
+) hosts
