@@ -37,9 +37,9 @@ bind(
 
 -- media controls
 local playerctl = "playerctl -p mpd,%any "
-bind({ "XF86AudioPrev" }, exec(playerctl .. "previous"))
-bind({ "XF86AudioPlay" }, exec(playerctl .. "play-pause"))
-bind({ "XF86AudioNext" }, exec(playerctl .. "next"))
+bind({ "XF86AudioPrev" }, exec(playerctl .. "previous"), { locked = true })
+bind({ "XF86AudioPlay" }, exec(playerctl .. "play-pause"), { locked = true })
+bind({ "XF86AudioNext" }, exec(playerctl .. "next"), { locked = true })
 
 -- shortcuts for OBS
 bind({ "CTRL", "SHIFT", "grave" }, hl.dsp.global("com.obsproject.Studio:_toggle_recording"))
@@ -95,7 +95,7 @@ for _, a in ipairs({
 	{ { "XF86AudioMicMute" }, "mic toggle" },
 	{ { mainMod, "SHIFT", "M" }, "mic toggle" },
 }) do
-	bind(a[1], exec("audio " .. a[2]), { locked = true, repeating = true })
+	bind(a[1], exec("audio " .. a[2]), { locked = true, repeating = not a[2]:find("toggle") })
 end
 
 -- brightness binds
