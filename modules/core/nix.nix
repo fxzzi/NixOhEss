@@ -32,6 +32,7 @@
         auto-allocate-uids = true;
         auto-optimise-store = true; # save some storage space
         warn-dirty = false;
+        keep-going = true; # finish the other builds if one fails
         allow-import-from-derivation = false; # don't allow IFD, they're slow asf
         use-xdg-base-directories = true; # clean up ~
         allowed-users = [ "@wheel" ];
