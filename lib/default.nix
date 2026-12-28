@@ -3,6 +3,6 @@
 }:
 {
   generators = import ./generators { inherit lib; };
-  nixFilesInRecursive = import ./nixFilesInRecursive.nix lib;
+  recursivelyImport = import ./recursivelyImport.nix { inherit lib; };
   mkGraphicalService = import ./mkGraphicalService.nix lib;
 }
