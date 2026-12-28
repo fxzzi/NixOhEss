@@ -37,7 +37,6 @@
       ))
       pcsx2
       self.packages.${pkgs.stdenv.hostPlatform.system}.transcode
-      azzipkgs.flac2vorbis
       azzipkgs.flac2opus
     ];
   };

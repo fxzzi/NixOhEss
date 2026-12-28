@@ -74,9 +74,9 @@
     "type": "gitlab",
     "owner": "fazzi",
     "repo": "azzipkgs",
-    "rev": "6d3096df20bb10d5b1194d2eac95f4edccf3a29a",
-    "narHash": "sha256-XH2Ag0rkNh/5SaVS+ATwIYC9OByERIQmrUjJq+MAmS4=",
-    "lastModified": 1798395257
+    "rev": "58d84046aaeb8e74eb99c125b37aba8313890dd5",
+    "narHash": "sha256-M4OjYrW7uxmHxZi9Xo2rKneVKH4Nnw29UGKUKq7Fl30=",
+    "lastModified": 1798408085
   },
   "beer": {
     "type": "git",
@@ -230,12 +230,12 @@
     "type": "github",
     "owner": "fufexan",
     "repo": "nix-gaming",
-    "rev": "67791a6051b1a490ef4d1d8fbe15e4afa94f8621",
-    "narHash": "sha256-5uidjFEhWmoK/pi0Fy7kvBDGXDARggXzy4/8qxVHYOk=",
-    "lastModified": 1798347360,
+    "rev": "2a749984b35c470c9281566fa237b8b47e450436",
+    "narHash": "sha256-2BMnTA11njXu1dlx7ER7K3NVR+fJPdGQ9RPzY/Fclec=",
+    "lastModified": 1798436290,
     "archive": {
-      "hash": "sha256-xS58XkKFqwd3XjsbTB7Wk6XNWUayRK9xw0sJU71YS/A=",
-      "outHash": "sha256-9VWyY7hVZ2QROhDKAxyqx+zH6wnmQbzFjs/fAgwZlkc="
+      "hash": "sha256-HCsX67U3pNQn5BjV21Xr6usUF6EcCUuKEtuilRebKi4=",
+      "outHash": "sha256-dMoWDXNLgOLFHg+L9L7QArbhAEoxk4kRg0WRqvogLiQ="
     },
     "public": true
   },
@@ -243,12 +243,12 @@
     "type": "github",
     "owner": "4evy",
     "repo": "nixcord",
-    "rev": "e712ee2725ae51c36c6ce7eab7f150e9688da136",
-    "narHash": "sha256-mJrv5NmqWAFBdN2AP9DQwMjke6J/n/gB92Jr+rFr3GU=",
-    "lastModified": 1798393253,
+    "rev": "001a75c1bc6b5ed128498a854ad1b14690dc8474",
+    "narHash": "sha256-IrEfkyEX30op4/a4xXWQzrIQm0yiFH3tS8hp3CXG8wg=",
+    "lastModified": 1798454582,
     "archive": {
-      "hash": "sha256-OgC7GYHOFZN+f9V9gGcQe3bZNH/baMinlh1drwFuNfA=",
-      "outHash": "sha256-Ia4VUlba+1BT+S8rlxZWHzJa0H0LESau5hdhL8kt/tE="
+      "hash": "sha256-a5YTjMcyFKnG+wU+BhmU19D3Z6n8W3ZbZJTXqMT8wdc=",
+      "outHash": "sha256-OV6YEpK8qxWdoKFNhOFctXKLdCP1TJqjm4DhVitjA0Q="
     },
     "public": true
   },
@@ -263,14 +263,14 @@
   },
   "nixpkgs": {
     "type": "tarball",
-    "url": "https://releases.nixos.org/nixos/unstable-small/nixos-27.05pre1152530.237243f9ec85/nixexprs.tar.zst?lastModified=1798319334&rev=237243f9ec85d7912548d6419127433a1f81afc8",
-    "rev": "237243f9ec85d7912548d6419127433a1f81afc8",
-    "narHash": "sha256-TpjL61dc6J4lsLbTKOY+lGAlYZwzYpRUP2Ew48duSvw=",
-    "lastModified": 1798319334,
+    "url": "https://releases.nixos.org/nixos/unstable-small/nixos-27.05pre1153677.53b2ac5d564c/nixexprs.tar.zst?lastModified=1798441761&rev=53b2ac5d564ce2195d3db12e8a771f0e65a00fae",
+    "rev": "53b2ac5d564ce2195d3db12e8a771f0e65a00fae",
+    "narHash": "sha256-C4jJq5Rhu0AxxDgXMtsoKCXau0xpU57TDjj4VuKxH0Q=",
+    "lastModified": 1798441761,
     "patched": {
-      "path": "/nix/store/bn8awqgqfp0ikcfjwvq1s5lbh5kihdx1-source",
-      "narHash": "sha256-XuA3SlmgkbFmqgFF/9rfCk1jZeR7sMDijqfMPecK4RU=",
-      "lastModified": 1798319334,
+      "path": "/nix/store/kkrcznylpapxpk4kfza208jrjgv32czr-source",
+      "narHash": "sha256-66cEVl3sAHwxr3iPxf+yfIl7KtHAak0crjQilS4R8kw=",
+      "lastModified": 1798441761,
       "patches": [
         {
           "source": "https://github.com/NixOS/nixpkgs/pull/533027",
@@ -292,7 +292,7 @@
           "sha256": "94434664c90c2d24c19a92a6aee1dbcd61609c55e7fbfab34d848d00a60c3149"
         }
       ],
-      "diff": "7cf12ddce6f008741f9728d59cc5d5706092c8e3ddf3bfcedc340f24580e28d0"
+      "diff": "f9616812fb18f741b8825381bf9bf47526a2bc8c949fd07b693a6f22efe26641"
     }
   },
   "nvf": {

@@ -1,7 +1,7 @@
 diff --git a/nixos/modules/module-list.nix b/nixos/modules/module-list.nix
 --- a/nixos/modules/module-list.nix
 +++ b/nixos/modules/module-list.nix
-@@ -1382,6 +1382,7 @@
+@@ -1384,6 +1384,7 @@
    ./services/networking/nbd.nix
    ./services/networking/ncdns.nix
    ./services/networking/ncps.nix
