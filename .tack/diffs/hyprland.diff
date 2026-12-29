@@ -173,18 +173,6 @@ diff --git a/src/config/lua/bindings/LuaBindingsConfigRules.cpp b/src/config/lua
           [](ILuaConfigValue* v, CMonitorRuleParser& p) {
               p.rule().m_sdrEotf = NTransferFunction::fromString(*sc<const Config::STRING*>(v->data()));
               return true;
-diff --git a/src/config/lua/objects/LuaMonitor.cpp b/src/config/lua/objects/LuaMonitor.cpp
---- a/src/config/lua/objects/LuaMonitor.cpp
-+++ b/src/config/lua/objects/LuaMonitor.cpp
-@@ -211,7 +211,7 @@
-     } else if (key == "focused")
-         lua_pushboolean(L, mon == Desktop::focusState()->monitor());
-     else if (key == "cm")
--        lua_pushstring(L, NCMType::toString(mon->m_cmType).c_str());
-+        lua_pushstring(L, NCMType::toString(mon->m_activeCMType).c_str());
-     else if (key == "reserved") {
-         lua_newtable(L);
-         lua_pushnumber(L, mon->m_reservedArea.top());
 diff --git a/src/config/shared/monitor/MonitorRule.hpp b/src/config/shared/monitor/MonitorRule.hpp
 --- a/src/config/shared/monitor/MonitorRule.hpp
 +++ b/src/config/shared/monitor/MonitorRule.hpp
@@ -218,22 +206,6 @@ diff --git a/src/config/values/ConfigValues.cpp b/src/config/values/ConfigValues
  
          /*
           * cursor:
-diff --git a/src/desktop/view/WLSurface.cpp b/src/desktop/view/WLSurface.cpp
---- a/src/desktop/view/WLSurface.cpp
-+++ b/src/desktop/view/WLSurface.cpp
-@@ -104,8 +104,10 @@
-     CRegion damage = m_resource->m_current.accumulateBufferDamage();
-     damage.transform(Math::wlTransformToHyprutils(m_resource->m_current.transform), BUFSIZE.x, BUFSIZE.y);
- 
--    if (m_resource->m_current.viewport.hasSource)
--        damage.intersect(m_resource->m_current.viewport.source);
-+    if (m_resource->m_current.viewport.hasSource) {
-+        const auto SOURCE = m_resource->m_current.viewport.source.copy().scale(m_resource->m_current.scale);
-+        damage.intersect(SOURCE).translate(-SOURCE.pos());
-+    }
- 
-     // Convert buffer damage to logical coordinates
-     damage.scale(SURFSIZE / SCALEDSRCSIZE);
 diff --git a/src/desktop/view/window/Window.cpp b/src/desktop/view/window/Window.cpp
 --- a/src/desktop/view/window/Window.cpp
 +++ b/src/desktop/view/window/Window.cpp
@@ -519,27 +491,6 @@ diff --git a/src/input/PointerConstraintController.cpp b/src/input/PointerConstr
  
      // A window rule confines to the window, not to whichever child currently
      // has pointer focus. Native constraints still take precedence on entry.
-diff --git a/src/ipc/s1/Commands.cpp b/src/ipc/s1/Commands.cpp
---- a/src/ipc/s1/Commands.cpp
-+++ b/src/ipc/s1/Commands.cpp
-@@ -330,7 +330,7 @@
-             tf(!m->m_enabled),
-             NFormatUtils::drmFormatToString(m->m_output->state->state().drmFormat),
-             m->m_mirrorOf ? std::format("{}", m->m_mirrorOf->m_id) : "none",
--            availableModesForOutput(m, format), (NCMType::toString(m->m_cmType)), (m->m_sdrBrightness), (m->m_sdrSaturation), (m->m_sdrMinLuminance), (m->m_sdrMaxLuminance),
-+            availableModesForOutput(m, format), (NCMType::toString(m->m_activeCMType)), (m->m_sdrBrightness), (m->m_sdrSaturation), (m->m_sdrMinLuminance), (m->m_sdrMaxLuminance),
-             tf(!m->shouldUseSoftwareCursors()),
-             StringUtils::backendStr(m->m_output->getBackend()->type()),
-             tf(m->m_output->parsedEDID.hdrMetadata.has_value()),
-@@ -380,7 +380,7 @@
-             !m->m_enabled,
-             NFormatUtils::drmFormatToString(m->m_output->state->state().drmFormat),
-             m->m_mirrorOf ? std::format("{}", m->m_mirrorOf->m_id) : "none",
--            availableModesForOutput(m, format), (NCMType::toString(m->m_cmType)), (m->m_sdrBrightness), (m->m_sdrSaturation), (m->m_sdrMinLuminance), (m->m_sdrMaxLuminance),
-+            availableModesForOutput(m, format), (NCMType::toString(m->m_activeCMType)), (m->m_sdrBrightness), (m->m_sdrSaturation), (m->m_sdrMinLuminance), (m->m_sdrMaxLuminance),
-             (!m->shouldUseSoftwareCursors()),
-             StringUtils::backendStr(m->m_output->getBackend()->type()),
-             yn(m->m_output->parsedEDID.hdrMetadata.has_value()),
 diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 --- a/src/output/Monitor.cpp
 +++ b/src/output/Monitor.cpp
@@ -590,26 +541,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  
          default: UNREACHABLE();
      }
-@@ -491,6 +492,8 @@
- }
- 
- void CMonitor::applyCMType(NCMType::eCMType cmType, NTransferFunction::eTF cmSdrEotf) {
-+    m_activeCMType = cmType;
-+
-     // SDR presets must not carry EDID HDR metadata, or clients see headroom an SDR transfer function can't encode
-     const bool                                                        hdrPreset           = cmType == NCMType::CM_HDR || cmType == NCMType::CM_HDR_EDID;
-     auto                                                              oldImageDescription = m_imageDescription;
-@@ -623,7 +626,8 @@
-             }
- 
-             // an ICC overrides the preset
--            m_cmType = NCMType::CM_SRGB;
-+            m_cmType       = NCMType::CM_SRGB;
-+            m_activeCMType = NCMType::CM_SRGB;
-             onImageDescriptionChanged();
-         }
-     }
-@@ -644,6 +648,7 @@
+@@ -647,6 +648,7 @@
      updateMatrix();
  
      m_damage.setSize(m_transformedSize);
@@ -617,7 +549,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  
      setMirror(m_activeMonitorRule.m_mirrorOf);
  
-@@ -1057,11 +1062,19 @@
+@@ -1060,11 +1062,19 @@
  }
  
  void CMonitor::addDamage(const pixman_region32_t* rg) {
@@ -638,7 +570,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  }
  
  void CMonitor::addDamage(const CRegion& rg) {
-@@ -1069,14 +1082,22 @@
+@@ -1072,14 +1082,22 @@
  }
  
  void CMonitor::addDamage(const CBox& box) {
@@ -662,25 +594,25 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  }
  
  bool CMonitor::shouldSkipScheduleFrameOnMouseEvent() {
-@@ -1679,27 +1700,21 @@
+@@ -1682,27 +1700,21 @@
          return reasons;
      }
  
 -    // Monitor considers only FSMODE_FULLSCREEN as FS
 -    if (Fullscreen::controller()->getFullscreenModes(m_self.lock()).internal != Fullscreen::FSMODE_FULLSCREEN) {
 -        reasons |= SC_WINDOWED;
+-        if (!full)
+-            return reasons;
+-    }
+-
+-    if (m_activeSpecialWorkspace) {
+-        reasons |= SC_SPECIAL;
 +    if (PWORKSPACE->m_alpha->value() != 1.f) {
 +        reasons |= SC_ALPHA;
          if (!full)
              return reasons;
      }
  
--    if (m_activeSpecialWorkspace) {
--        reasons |= SC_SPECIAL;
--        if (!full)
--            return reasons;
--    }
--
 -    if (Notification::overlay()->hasAny()) {
 -        reasons |= SC_NOTIFICATION;
 +    if (PWORKSPACE->m_renderOffset->value() != Vector2D{}) {
@@ -697,7 +629,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
          if (!full)
              return reasons;
      }
-@@ -1710,25 +1725,7 @@
+@@ -1713,25 +1725,7 @@
              return reasons;
      }
  
@@ -724,7 +656,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  
      if (!PCANDIDATE) {
          reasons |= SC_CANDIDATE;
-@@ -1748,41 +1745,67 @@
+@@ -1751,41 +1745,67 @@
              return reasons;
      }
  
@@ -734,6 +666,18 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 +    if (!Render::renderer()->shouldUseOverlay(m_self.lock(), PWORKSPACE, true)) {
 +        if (m_activeSpecialWorkspace) {
 +            reasons |= SC_SPECIAL;
++            if (!full)
++                return reasons;
++        }
++
++        if (Notification::overlay()->hasAny()) {
++            reasons |= SC_NOTIFICATION;
++            if (!full)
++                return reasons;
++        }
++
++        if (ErrorOverlay::overlay()->active() && Desktop::focusState()->monitor() == m_self) {
++            reasons |= SC_ERRORBAR;
              if (!full)
                  return reasons;
          }
@@ -742,8 +686,8 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 -    for (auto const& fadeout : Desktop::fadingOutState()->fadeouts()) {
 -        if (!fadeout || fadeout->monitor() != m_self || fadeout->plane() < Desktop::eFadeoutPlane::FADEOUT_PLANE_WINDOW_OVER_FULLSCREEN)
 -            continue;
-+        if (Notification::overlay()->hasAny()) {
-+            reasons |= SC_NOTIFICATION;
++        if (PROTO::data->dndActive()) {
++            reasons |= SC_DND;
 +            if (!full)
 +                return reasons;
 +        }
@@ -752,23 +696,6 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 -        if (!full)
 -            return reasons;
 -    }
-+        if (ErrorOverlay::overlay()->active() && Desktop::focusState()->monitor() == m_self) {
-+            reasons |= SC_ERRORBAR;
-+            if (!full)
-+                return reasons;
-+        }
- 
--    for (auto const& w : Desktop::windowState()->windows()) {
--        if (w == PCANDIDATE || !w->mapped() || !w->acceptsInput() || !w->alphaNonZero())
--            continue;
-+        if (PROTO::data->dndActive()) {
-+            reasons |= SC_DND;
-+            if (!full)
-+                return reasons;
-+        }
- 
--        if (w->m_workspace == PCANDIDATE->m_workspace && w->isFloating() && w->isAllowedOverFullscreen() && w->presentation().intersectsMonitor(m_self.lock())) {
--            reasons |= SC_FLOAT;
 +        for (auto const& overlayls : m_layerSurfaceLayers[ZWLR_LAYER_SHELL_V1_LAYER_OVERLAY]) {
 +            if (overlayls->alpha()[LS_ALPHA_FADE]->goal() != 0.F) {
 +                reasons |= SC_OVERLAYS;
@@ -776,11 +703,16 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 +                    return reasons;
 +            }
 +        }
-+
+ 
+-    for (auto const& w : Desktop::windowState()->windows()) {
+-        if (w == PCANDIDATE || !w->mapped() || !w->acceptsInput() || !w->alphaNonZero())
+-            continue;
 +        for (auto const& fadeout : Desktop::fadingOutState()->fadeouts()) {
 +            if (!fadeout || fadeout->monitor() != m_self || fadeout->plane() < Desktop::eFadeoutPlane::FADEOUT_PLANE_WINDOW_OVER_FULLSCREEN)
 +                continue;
-+
+ 
+-        if (w->m_workspace == PCANDIDATE->m_workspace && w->isFloating() && w->isAllowedOverFullscreen() && w->presentation().intersectsMonitor(m_self.lock())) {
+-            reasons |= SC_FLOAT;
 +            reasons |= SC_FADEOUT;
              if (!full)
                  return reasons;
@@ -815,7 +747,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
      }
  
      // check if it did not open any subsurfaces or shit
-@@ -1802,7 +1825,7 @@
+@@ -1805,7 +1825,7 @@
      if (isSolitaryBlocked())
          return;
  
@@ -824,7 +756,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  }
  
  uint8_t CMonitor::isTearingBlocked(bool full) {
-@@ -2005,15 +2028,16 @@
+@@ -2008,15 +2028,16 @@
          PSURFACE->presentFeedback(Time::steadyNow(), m_self.lock());
          PROTO::presentation->tagQueued(m_self.lock(), 0, m_tearingState.activelyTearing, m_vrrActive);
  
@@ -845,7 +777,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
                  m_lastScanout.reset();
                  return false;
              }
-@@ -2141,6 +2165,8 @@
+@@ -2144,6 +2165,8 @@
  }
  
  void CMonitor::handleDSleave() {
@@ -854,7 +786,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
      LOG(Log::DEBUG, "Left a direct scanout.");
      m_lastScanout.reset();
      m_colorController->invalidate(); // recalc fs settings
-@@ -2153,6 +2179,8 @@
+@@ -2156,6 +2179,8 @@
      m_drmFormat   = m_prevDrmFormat;
      m_blurFBDirty = true;
      m_damage.damageEntire();
@@ -863,7 +795,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  
      // if swapchain in DS is an 8-bit format whilst we are configured for 10-bit, we may see a visible flicker
      // when leaving DS. Update the swapchain format here before any further rendering to avoid that
-@@ -2463,10 +2491,7 @@
+@@ -2466,10 +2491,7 @@
  
  static bool isCompatibleTF(eTransferFunction sourceTF, eTransferFunction targetTF) {
      static auto PNONSHADER = CConfigValue<Config::INTEGER>("render:non_shader_cm");
@@ -874,7 +806,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
          || (*PNONSHADER == CM_NS_ONDEMAND                                                                                               // FIXME incorrect but good enough for DS
              && (sourceTF == NColorManagement::CM_TRANSFER_FUNCTION_GAMMA22 || sourceTF == NColorManagement::CM_TRANSFER_FUNCTION_SRGB)  //
              && (targetTF == NColorManagement::CM_TRANSFER_FUNCTION_GAMMA22 || targetTF == NColorManagement::CM_TRANSFER_FUNCTION_SRGB)) //
-@@ -2649,11 +2674,11 @@
+@@ -2652,11 +2674,11 @@
      return m_owner->m_output->test();
  }
  
@@ -888,7 +820,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
      const auto& STATE   = m_owner->m_output->state->state();
      const auto& MODE    = STATE.mode ? STATE.mode : STATE.customMode;
      if (!MODE) {
-@@ -2661,16 +2686,28 @@
+@@ -2664,16 +2686,28 @@
          return true;
      }
  
@@ -908,14 +840,14 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
      options.size    = MODE->pixelSize;
 -    return m_owner->m_output->swapchain->reconfigure(options);
 +    return swapchain->reconfigure(options);
-+}
+ }
 +
 +bool CMonitorState::updateSwapchain() {
 +    if (!m_owner->m_output)
 +        return false;
 +
 +    return updateSwapchain(m_owner->m_output->swapchain);
- }
++}
 +
  void CMonitorState::applyModeWithSwapchain(const SP<Aquamarine::SOutputMode>& mode) {
      m_owner->m_output->state->setMode(mode);
@@ -939,12 +871,11 @@ diff --git a/src/output/Monitor.hpp b/src/output/Monitor.hpp
  
          SP<Aquamarine::IOutput>     m_output;
          float                       m_refreshRate     = 60; // Hz
-@@ -111,7 +113,8 @@
-         bool                        m_vrrActive        = false; // this can be TRUE even if VRR is not active in the case that this display does not support it.
+@@ -112,7 +114,7 @@
          bool                        m_enabled10bit     = false; // as above, this can be TRUE even if 10 bit failed.
          NCMType::eCMType            m_cmType           = NCMType::CM_SRGB;
+         NCMType::eCMType            m_activeCMType     = NCMType::CM_SRGB;
 -        NTransferFunction::eTF      m_sdrEotf          = NTransferFunction::TF_DEFAULT;
-+        NCMType::eCMType            m_activeCMType     = NCMType::CM_SRGB;
 +        NTransferFunction::eTF      m_sdrEotf          = NTransferFunction::TF_AUTO;
          float                       m_sdrSaturation    = 1.0f;
          float                       m_sdrBrightness    = 1.0f;
@@ -984,6 +915,18 @@ diff --git a/src/output/MonitorFrameScheduler.cpp b/src/output/MonitorFrameSched
              ml->scheduleFrame();
      });
  }
+diff --git a/src/output/MonitorResources.cpp b/src/output/MonitorResources.cpp
+--- a/src/output/MonitorResources.cpp
++++ b/src/output/MonitorResources.cpp
+@@ -160,7 +160,7 @@
+     if (TF == CM_TRANSFER_FUNCTION_GAMMA22 || TF == CM_TRANSFER_FUNCTION_SRGB)
+         return m_imageDescription;
+ 
+-    return DEFAULT_SRGB_IMAGE_DESCRIPTION;
++    return getDefaultImageDescription();
+ }
+ 
+ Vector2D CMonitorResources::mirrorFBDamageSize() const {
 diff --git a/src/pointer/PointerManager.cpp b/src/pointer/PointerManager.cpp
 --- a/src/pointer/PointerManager.cpp
 +++ b/src/pointer/PointerManager.cpp
@@ -1475,18 +1418,18 @@ diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
  
 -        addPassElement(ctx, makeUnique<CRectPassElement>(data));
 -    }
--
--    // special
--    if (mode == eSceneMode::MONITOR) {
--        for (auto const& ws : State::Workspace::state()->workspaces()) {
--            if (!ws || ws->m_alpha->value() <= 0.F || ws->type() != Workspace::eWorkspaceType::SPECIAL || ws->m_monitor != pMonitor)
--                continue;
 +        // special
 +        if (mode == eSceneMode::MONITOR) {
 +            for (auto const& ws : State::Workspace::state()->workspaces()) {
 +                if (!ws || ws->m_alpha->value() <= 0.F || ws->type() != Workspace::eWorkspaceType::SPECIAL || ws->m_monitor != pMonitor)
 +                    continue;
  
+-    // special
+-    if (mode == eSceneMode::MONITOR) {
+-        for (auto const& ws : State::Workspace::state()->workspaces()) {
+-            if (!ws || ws->m_alpha->value() <= 0.F || ws->type() != Workspace::eWorkspaceType::SPECIAL || ws->m_monitor != pMonitor)
+-                continue;
+-
 -            if (Fullscreen::controller()->getPresentedFullscreenWindow(ws.lock()))
 -                renderWorkspaceWindowsFullscreen(ctx, pMonitor, ws.lock(), time, mode);
 -            else
@@ -1570,15 +1513,15 @@ diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
 +                renderLayer(ctx, ls.lock(), pMonitor, time, true, false, mode != eSceneMode::MONITOR);
 +            }
          }
--    }
--    renderFadeouts(ctx, pMonitor, Desktop::FADEOUT_PLANE_POPUP, SHELL_WORKSPACE, mode);
 +        renderFadeouts(ctx, pMonitor, Desktop::FADEOUT_PLANE_POPUP, SHELL_WORKSPACE, mode);
- 
--    if (mode == eSceneMode::MONITOR)
--        renderDragIcon(ctx, pMonitor, time);
++
 +        if (mode == eSceneMode::MONITOR)
 +            renderDragIcon(ctx, pMonitor, time);
-+    }
+     }
+-    renderFadeouts(ctx, pMonitor, Desktop::FADEOUT_PLANE_POPUP, SHELL_WORKSPACE, mode);
+-
+-    if (mode == eSceneMode::MONITOR)
+-        renderDragIcon(ctx, pMonitor, time);
  }
  
  void IHyprRenderer::renderIME(CRenderContext& ctx, PHLMONITOR pMonitor, const Time::steady_tp& now, const CBox& geometry) {
@@ -1709,10 +1652,10 @@ diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
 +        else if (sdrEOTF == NTransferFunction::TF_SRGB)
              srcTF = NColorManagement::eTransferFunction::CM_TRANSFER_FUNCTION_SRGB;
 -        else if (sdrEOTF == NTransferFunction::TF_GAMMA22 || sdrEOTF == NTransferFunction::TF_FORCED_GAMMA22)
--            srcTF = NColorManagement::eTransferFunction::CM_TRANSFER_FUNCTION_GAMMA22;
-         else
++        else
+             srcTF = NColorManagement::eTransferFunction::CM_TRANSFER_FUNCTION_GAMMA22;
+-        else
 -            srcTF = imageDescription->value().transferFunction;
-+            srcTF = NColorManagement::eTransferFunction::CM_TRANSFER_FUNCTION_GAMMA22;
      } else
          srcTF = imageDescription->value().transferFunction;
  
@@ -1869,6 +1812,72 @@ diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
  }
  
  void IHyprRenderer::renderWorkspace(CRenderContext& ctx, PHLWORKSPACE workspace, const Time::steady_tp& now, eSceneMode mode) {
+@@ -2591,12 +2714,12 @@
+ 
+     if (!PFRAMEBUFFER->alloc(PMONITOR->m_transformedSize.x, PMONITOR->m_transformedSize.y, WORKSPACE ? DRM_FORMAT_ARGB8888 : snapshotFormat(PMONITOR)))
+         return nullptr;
+-    PFRAMEBUFFER->setImageDescription(WORKSPACE ? DEFAULT_SRGB_IMAGE_DESCRIPTION : PMONITOR->workBufferImageDescription());
++    PFRAMEBUFFER->setImageDescription(WORKSPACE ? getDefaultImageDescription() : PMONITOR->workBufferImageDescription());
+ 
+     SRenderOptions options;
+     if (WORKSPACE)
+         options.sceneResources = makeShared<CSceneResources>(createFB("workspace snapshot blur"),
+-                                                             SSceneBufferDescription{.format = DRM_FORMAT_ARGB8888, .imageDescription = DEFAULT_SRGB_IMAGE_DESCRIPTION});
++                                                             SSceneBufferDescription{.format = DRM_FORMAT_ARGB8888, .imageDescription = getDefaultImageDescription()});
+ 
+     if (!beginRender(PMONITOR, fakeDamage, RENDER_MODE_FULL_FAKE, nullptr, PFRAMEBUFFER, true, options))
+         return nullptr;
+@@ -2708,12 +2831,12 @@
+ 
+     if (!PFRAMEBUFFER->alloc(PMONITOR->m_transformedSize.x, PMONITOR->m_transformedSize.y, WORKSPACE ? DRM_FORMAT_ARGB8888 : snapshotFormat(PMONITOR)))
+         return nullptr;
+-    PFRAMEBUFFER->setImageDescription(WORKSPACE ? DEFAULT_SRGB_IMAGE_DESCRIPTION : PMONITOR->workBufferImageDescription());
++    PFRAMEBUFFER->setImageDescription(WORKSPACE ? getDefaultImageDescription() : PMONITOR->workBufferImageDescription());
+ 
+     SRenderOptions options;
+     if (WORKSPACE)
+         options.sceneResources = makeShared<CSceneResources>(createFB("workspace snapshot blur"),
+-                                                             SSceneBufferDescription{.format = DRM_FORMAT_ARGB8888, .imageDescription = DEFAULT_SRGB_IMAGE_DESCRIPTION});
++                                                             SSceneBufferDescription{.format = DRM_FORMAT_ARGB8888, .imageDescription = getDefaultImageDescription()});
+ 
+     if (!beginRender(PMONITOR, fakeDamage, RENDER_MODE_FULL_FAKE, nullptr, PFRAMEBUFFER, true, options))
+         return nullptr;
+@@ -2907,8 +3030,8 @@
+     return tex;
+ }
+ 
+-// color, target description, SDR min and max luminance, saturation, brightness
+-using ColorConversionKey = std::tuple<float, float, float, float, uint64_t, float, int, float, float>;
++// color, source and target description, SDR min and max luminance, saturation, brightness
++using ColorConversionKey = std::tuple<float, float, float, float, uint64_t, uint64_t, float, int, float, float>;
+ 
+ struct SColorConversionKeyHash {
+     size_t operator()(const ColorConversionKey& key) const {
+@@ -2945,18 +3068,21 @@
+     if (colorConversionCache.size() >= MAX_COLOR_CONVERSION_CACHE_SIZE)
+         colorConversionCache.clear();
+ 
++    const auto               SRC_DESCR       = getDefaultImageDescription();
+     const auto               PMONITOR        = ctx.m_data.pMonitor;
+     const float              SDRMINLUMINANCE = PMONITOR ? PMONITOR->m_sdrMinLuminance : -1.F;
+     const int                SDRMAXLUMINANCE = PMONITOR ? PMONITOR->m_sdrMaxLuminance : -1;
+     const ColorConversionKey key             = {
+-        color.r, color.g, color.b, color.a, DESCR->id(), SDRMINLUMINANCE, SDRMAXLUMINANCE, PMONITOR ? PMONITOR->m_sdrSaturation : 1.F, PMONITOR ? PMONITOR->m_sdrBrightness : 1.F,
++        color.r,         color.g,         color.b,         color.a,
++        SRC_DESCR->id(), DESCR->id(),     SDRMINLUMINANCE, SDRMAXLUMINANCE,
++        PMONITOR ? PMONITOR->m_sdrSaturation : 1.F, PMONITOR ? PMONITOR->m_sdrBrightness : 1.F,
+     };
+ 
+     if (const auto IT = colorConversionCache.find(key); IT != colorConversionCache.end())
+         return IT->second;
+ 
+-    const auto settings  = getCMSettings(ctx, DEFAULT_SRGB_IMAGE_DESCRIPTION, DESCR, nullptr, true, SDRMINLUMINANCE, SDRMAXLUMINANCE);
+-    const auto converted = convertColor(color, DEFAULT_SRGB_IMAGE_DESCRIPTION, DESCR, settings);
++    const auto settings  = getCMSettings(ctx, SRC_DESCR, DESCR, nullptr, true, SDRMINLUMINANCE, SDRMAXLUMINANCE);
++    const auto converted = convertColor(color, SRC_DESCR, DESCR, settings);
+     colorConversionCache.emplace(key, converted);
+ 
+     return converted;
 diff --git a/src/render/Renderer.hpp b/src/render/Renderer.hpp
 --- a/src/render/Renderer.hpp
 +++ b/src/render/Renderer.hpp
@@ -1997,6 +2006,18 @@ diff --git a/src/render/types.hpp b/src/render/types.hpp
      };
  
      struct SRenderOptions {
+diff --git a/src/screenshare/ScreenshareFrame.cpp b/src/screenshare/ScreenshareFrame.cpp
+--- a/src/screenshare/ScreenshareFrame.cpp
++++ b/src/screenshare/ScreenshareFrame.cpp
+@@ -465,7 +465,7 @@
+             m_session->m_sceneResources = makeShared<Render::CSceneResources>(Render::renderer()->createFB("workspace capture blur"),
+                                                                               Render::SSceneBufferDescription{
+                                                                                   .format           = DRM_FORMAT_ARGB8888,
+-                                                                                  .imageDescription = NColorManagement::DEFAULT_SRGB_IMAGE_DESCRIPTION,
++                                                                                  .imageDescription = NColorManagement::getDefaultImageDescription(),
+                                                                               });
+         options.sceneResources = m_session->m_sceneResources;
+     }
 diff --git a/start/src/main.cpp b/start/src/main.cpp
 --- a/start/src/main.cpp
 +++ b/start/src/main.cpp
@@ -2122,3 +2143,55 @@ new file mode 100644
 +    EXPECT_EQ(CPointerManager::hwCursorBufferSize({256, 256}, I915_HINTS, {0, 24}), std::nullopt);
 +    EXPECT_EQ(CPointerManager::hwCursorBufferSize({256, 256}, I915_HINTS, {257, 24}), std::nullopt);
 +}
+diff --git a/tests/protocols/WorkspaceCaptureSession.cpp b/tests/protocols/WorkspaceCaptureSession.cpp
+--- a/tests/protocols/WorkspaceCaptureSession.cpp
++++ b/tests/protocols/WorkspaceCaptureSession.cpp
+@@ -116,7 +116,7 @@
+   public:
+     explicit CSessionTestTexture(const Vector2D& size) {
+         m_size             = size;
+-        m_imageDescription = NColorManagement::DEFAULT_SRGB_IMAGE_DESCRIPTION;
++        m_imageDescription = NColorManagement::getDefaultImageDescription();
+     }
+     bool ok() override {
+         return true;
+@@ -393,7 +393,7 @@
+     }
+     void expectCaptureTarget(Render::CRenderContext& ctx) {
+         ASSERT_TRUE(ctx.m_data.outFB);
+-        EXPECT_EQ(ctx.m_data.outFB->imageDescription(), NColorManagement::DEFAULT_SRGB_IMAGE_DESCRIPTION);
++        EXPECT_EQ(ctx.m_data.outFB->imageDescription(), NColorManagement::getDefaultImageDescription());
+         EXPECT_EQ(ctx.m_data.outFB->m_drmFormat, DRM_FORMAT_ARGB8888);
+     }
+     void prepareTarget(Render::CRenderContext& ctx, PHLMONITOR monitor, CRegion& damage, SP<Render::IFramebuffer> fb, bool simple) {
+@@ -406,10 +406,10 @@
+         ASSERT_TRUE(ctx.sceneResources()->bufferDescription());
+         const auto& description = *ctx.sceneResources()->bufferDescription();
+         EXPECT_EQ(description.format, DRM_FORMAT_ARGB8888);
+-        EXPECT_EQ(description.imageDescription, NColorManagement::DEFAULT_SRGB_IMAGE_DESCRIPTION);
++        EXPECT_EQ(description.imageDescription, NColorManagement::getDefaultImageDescription());
+         ASSERT_TRUE(ctx.sceneResources()->blurFramebuffer());
+         EXPECT_EQ(ctx.sceneResources()->blurFramebuffer()->m_drmFormat, DRM_FORMAT_ARGB8888);
+-        EXPECT_EQ(ctx.sceneResources()->blurFramebuffer()->imageDescription(), NColorManagement::DEFAULT_SRGB_IMAGE_DESCRIPTION);
++        EXPECT_EQ(ctx.sceneResources()->blurFramebuffer()->imageDescription(), NColorManagement::getDefaultImageDescription());
+         m_resources.emplace_back(ctx.sceneResources());
+         ++m_begins;
+         // Keep output and working FB distinct so setting only currentFB's
+@@ -947,7 +947,7 @@
+     EXPECT_FALSE(Screenshare::mgr()->isOutputDSBlocked(m_monitor));
+ }
+ 
+-TEST_F(CWorkspaceCaptureFrameTest, DmaAndShmRetainSessionOwnedSRGBResourcesThroughDeferredEnd) {
++TEST_F(CWorkspaceCaptureFrameTest, DmaAndShmRetainSessionOwnedResourcesThroughDeferredEnd) {
+     auto first  = Screenshare::mgr()->newSession(m_client, source());
+     auto second = Screenshare::mgr()->newSession(m_client, source());
+     ASSERT_TRUE(first);
+@@ -1092,7 +1092,7 @@
+     SP<Render::IFramebuffer> popupSnapshot() {
+         auto snapshot = makeShared<CSessionTestSnapshotFramebuffer>();
+         EXPECT_TRUE(snapshot->alloc(m_monitor->m_transformedSize.x, m_monitor->m_transformedSize.y, DRM_FORMAT_ARGB8888));
+-        snapshot->setImageDescription(NColorManagement::DEFAULT_SRGB_IMAGE_DESCRIPTION);
++        snapshot->setImageDescription(NColorManagement::getDefaultImageDescription());
+         return snapshot;
+     }
+ 

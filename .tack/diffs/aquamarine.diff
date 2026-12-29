@@ -479,7 +479,7 @@ diff --git a/src/backend/drm/DRM.cpp b/src/backend/drm/DRM.cpp
  
      if (!drmFB || drmFB->dead) {
          backend->log(AQ_LOG_ERROR, "drm: Asynchronous commit buffer failed to import to KMS");
-@@ -2926,6 +2994,8 @@
+@@ -2928,6 +2996,8 @@
              }
          }
  
@@ -488,7 +488,7 @@ diff --git a/src/backend/drm/DRM.cpp b/src/backend/drm/DRM.cpp
          if (!drmFB) {
              backend->backend->log(AQ_LOG_ERROR, "drm: Buffer failed to import to KMS");
              return false;
-@@ -2998,6 +3068,7 @@
+@@ -3000,6 +3070,7 @@
              } else
                  swapchain->rollback();
          }
@@ -496,7 +496,7 @@ diff --git a/src/backend/drm/DRM.cpp b/src/backend/drm/DRM.cpp
      }
  
      // Re-send CTM when it changes, when preserving a non-identity CTM over a modeset,
-@@ -3502,6 +3573,40 @@
+@@ -3518,6 +3589,40 @@
      return connector->sched.frameScheduled();
  }
  
@@ -537,7 +537,7 @@ diff --git a/src/backend/drm/DRM.cpp b/src/backend/drm/DRM.cpp
  int Aquamarine::CDRMOutput::getConnectorID() {
      return connector->id;
  }
-@@ -3517,6 +3622,7 @@
+@@ -3533,6 +3638,7 @@
  
      // scheduled from inside a running frame, schedule it once the running frame is done.
      rescheduleListener = connector->sched.rescheduleNeeded.listen([this]() { scheduleFrame(AQ_SCHEDULE_NEEDS_FRAME); });

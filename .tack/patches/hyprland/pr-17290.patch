@@ -127,7 +127,7 @@ index fdb9f4349b9..a5304add9da 100644
 +    return fromConfig() == TF_SRGB ? DEFAULT_SRGB_IMAGE_DESCRIPTION : DEFAULT_GAMMA22_IMAGE_DESCRIPTION;
  }
 diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
-index ef8196986e9..e680c983530 100644
+index ee0c5c6f94a..6234a271a92 100644
 --- a/src/output/Monitor.cpp
 +++ b/src/output/Monitor.cpp
 @@ -475,16 +475,10 @@ static NColorManagement::eTransferFunction chooseTF(NTransferFunction::eTF tf) {
@@ -149,7 +149,7 @@ index ef8196986e9..e680c983530 100644
  
          default: UNREACHABLE();
      }
-@@ -2463,10 +2457,7 @@ bool CMonitor::needsCM() {
+@@ -2466,10 +2460,7 @@ bool CMonitor::needsCM() {
  
  static bool isCompatibleTF(eTransferFunction sourceTF, eTransferFunction targetTF) {
      static auto PNONSHADER = CConfigValue<Config::INTEGER>("render:non_shader_cm");
@@ -161,18 +161,31 @@ index ef8196986e9..e680c983530 100644
              && (sourceTF == NColorManagement::CM_TRANSFER_FUNCTION_GAMMA22 || sourceTF == NColorManagement::CM_TRANSFER_FUNCTION_SRGB)  //
              && (targetTF == NColorManagement::CM_TRANSFER_FUNCTION_GAMMA22 || targetTF == NColorManagement::CM_TRANSFER_FUNCTION_SRGB)) //
 diff --git a/src/output/Monitor.hpp b/src/output/Monitor.hpp
-index 876c1ba30bd..af4fe5cba93 100644
+index a06347ccda8..531c076978b 100644
 --- a/src/output/Monitor.hpp
 +++ b/src/output/Monitor.hpp
-@@ -111,7 +111,7 @@ namespace Monitor {
-         bool                        m_vrrActive        = false; // this can be TRUE even if VRR is not active in the case that this display does not support it.
+@@ -112,7 +112,7 @@ namespace Monitor {
          bool                        m_enabled10bit     = false; // as above, this can be TRUE even if 10 bit failed.
          NCMType::eCMType            m_cmType           = NCMType::CM_SRGB;
+         NCMType::eCMType            m_activeCMType     = NCMType::CM_SRGB;
 -        NTransferFunction::eTF      m_sdrEotf          = NTransferFunction::TF_DEFAULT;
 +        NTransferFunction::eTF      m_sdrEotf          = NTransferFunction::TF_AUTO;
          float                       m_sdrSaturation    = 1.0f;
          float                       m_sdrBrightness    = 1.0f;
          float                       m_sdrMinLuminance  = 0.2f;
+diff --git a/src/output/MonitorResources.cpp b/src/output/MonitorResources.cpp
+index 979a72e3bd9..9a10eea21eb 100644
+--- a/src/output/MonitorResources.cpp
++++ b/src/output/MonitorResources.cpp
+@@ -160,7 +160,7 @@ NColorManagement::PImageDescription CMonitorResources::getMirrorTexImageDescript
+     if (TF == CM_TRANSFER_FUNCTION_GAMMA22 || TF == CM_TRANSFER_FUNCTION_SRGB)
+         return m_imageDescription;
+ 
+-    return DEFAULT_SRGB_IMAGE_DESCRIPTION;
++    return getDefaultImageDescription();
+ }
+ 
+ Vector2D CMonitorResources::mirrorFBDamageSize() const {
 diff --git a/src/protocols/ColorManagement.cpp b/src/protocols/ColorManagement.cpp
 index b3630880984..8a210673d0c 100644
 --- a/src/protocols/ColorManagement.cpp
@@ -217,7 +230,7 @@ index b3630880984..8a210673d0c 100644
          }
  
 diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
-index cbb001725f5..2f9887ff056 100644
+index cbb001725f5..4e5154054da 100644
 --- a/src/render/Renderer.cpp
 +++ b/src/render/Renderer.cpp
 @@ -1979,17 +1979,12 @@ SCMSettings IHyprRenderer::getCMSettings(CRenderContext& ctx, const NColorManage
@@ -242,6 +255,85 @@ index cbb001725f5..2f9887ff056 100644
      } else
          srcTF = imageDescription->value().transferFunction;
  
+@@ -2591,12 +2586,12 @@ SP<IFramebuffer> IHyprRenderer::makeSnapshotFB(PHLWINDOW pWindow, eSceneMode mod
+ 
+     if (!PFRAMEBUFFER->alloc(PMONITOR->m_transformedSize.x, PMONITOR->m_transformedSize.y, WORKSPACE ? DRM_FORMAT_ARGB8888 : snapshotFormat(PMONITOR)))
+         return nullptr;
+-    PFRAMEBUFFER->setImageDescription(WORKSPACE ? DEFAULT_SRGB_IMAGE_DESCRIPTION : PMONITOR->workBufferImageDescription());
++    PFRAMEBUFFER->setImageDescription(WORKSPACE ? getDefaultImageDescription() : PMONITOR->workBufferImageDescription());
+ 
+     SRenderOptions options;
+     if (WORKSPACE)
+         options.sceneResources = makeShared<CSceneResources>(createFB("workspace snapshot blur"),
+-                                                             SSceneBufferDescription{.format = DRM_FORMAT_ARGB8888, .imageDescription = DEFAULT_SRGB_IMAGE_DESCRIPTION});
++                                                             SSceneBufferDescription{.format = DRM_FORMAT_ARGB8888, .imageDescription = getDefaultImageDescription()});
+ 
+     if (!beginRender(PMONITOR, fakeDamage, RENDER_MODE_FULL_FAKE, nullptr, PFRAMEBUFFER, true, options))
+         return nullptr;
+@@ -2708,12 +2703,12 @@ SP<IFramebuffer> IHyprRenderer::makeSnapshotFB(WP<Desktop::View::CPopup> popup,
+ 
+     if (!PFRAMEBUFFER->alloc(PMONITOR->m_transformedSize.x, PMONITOR->m_transformedSize.y, WORKSPACE ? DRM_FORMAT_ARGB8888 : snapshotFormat(PMONITOR)))
+         return nullptr;
+-    PFRAMEBUFFER->setImageDescription(WORKSPACE ? DEFAULT_SRGB_IMAGE_DESCRIPTION : PMONITOR->workBufferImageDescription());
++    PFRAMEBUFFER->setImageDescription(WORKSPACE ? getDefaultImageDescription() : PMONITOR->workBufferImageDescription());
+ 
+     SRenderOptions options;
+     if (WORKSPACE)
+         options.sceneResources = makeShared<CSceneResources>(createFB("workspace snapshot blur"),
+-                                                             SSceneBufferDescription{.format = DRM_FORMAT_ARGB8888, .imageDescription = DEFAULT_SRGB_IMAGE_DESCRIPTION});
++                                                             SSceneBufferDescription{.format = DRM_FORMAT_ARGB8888, .imageDescription = getDefaultImageDescription()});
+ 
+     if (!beginRender(PMONITOR, fakeDamage, RENDER_MODE_FULL_FAKE, nullptr, PFRAMEBUFFER, true, options))
+         return nullptr;
+@@ -2907,8 +2902,8 @@ SP<ITexture> IHyprRenderer::renderSplash(const std::function<SP<ITexture>(const
+     return tex;
+ }
+ 
+-// color, target description, SDR min and max luminance, saturation, brightness
+-using ColorConversionKey = std::tuple<float, float, float, float, uint64_t, float, int, float, float>;
++// color, source and target description, SDR min and max luminance, saturation, brightness
++using ColorConversionKey = std::tuple<float, float, float, float, uint64_t, uint64_t, float, int, float, float>;
+ 
+ struct SColorConversionKeyHash {
+     size_t operator()(const ColorConversionKey& key) const {
+@@ -2945,18 +2940,21 @@ CHyprColor IHyprRenderer::getConvertedColor(CRenderContext& ctx, const CHyprColo
+     if (colorConversionCache.size() >= MAX_COLOR_CONVERSION_CACHE_SIZE)
+         colorConversionCache.clear();
+ 
++    const auto               SRC_DESCR       = getDefaultImageDescription();
+     const auto               PMONITOR        = ctx.m_data.pMonitor;
+     const float              SDRMINLUMINANCE = PMONITOR ? PMONITOR->m_sdrMinLuminance : -1.F;
+     const int                SDRMAXLUMINANCE = PMONITOR ? PMONITOR->m_sdrMaxLuminance : -1;
+     const ColorConversionKey key             = {
+-        color.r, color.g, color.b, color.a, DESCR->id(), SDRMINLUMINANCE, SDRMAXLUMINANCE, PMONITOR ? PMONITOR->m_sdrSaturation : 1.F, PMONITOR ? PMONITOR->m_sdrBrightness : 1.F,
++        color.r,         color.g,         color.b,         color.a,
++        SRC_DESCR->id(), DESCR->id(),     SDRMINLUMINANCE, SDRMAXLUMINANCE,
++        PMONITOR ? PMONITOR->m_sdrSaturation : 1.F, PMONITOR ? PMONITOR->m_sdrBrightness : 1.F,
+     };
+ 
+     if (const auto IT = colorConversionCache.find(key); IT != colorConversionCache.end())
+         return IT->second;
+ 
+-    const auto settings  = getCMSettings(ctx, DEFAULT_SRGB_IMAGE_DESCRIPTION, DESCR, nullptr, true, SDRMINLUMINANCE, SDRMAXLUMINANCE);
+-    const auto converted = convertColor(color, DEFAULT_SRGB_IMAGE_DESCRIPTION, DESCR, settings);
++    const auto settings  = getCMSettings(ctx, SRC_DESCR, DESCR, nullptr, true, SDRMINLUMINANCE, SDRMAXLUMINANCE);
++    const auto converted = convertColor(color, SRC_DESCR, DESCR, settings);
+     colorConversionCache.emplace(key, converted);
+ 
+     return converted;
+diff --git a/src/screenshare/ScreenshareFrame.cpp b/src/screenshare/ScreenshareFrame.cpp
+index 008ee349b22..225d24ee9f5 100644
+--- a/src/screenshare/ScreenshareFrame.cpp
++++ b/src/screenshare/ScreenshareFrame.cpp
+@@ -465,7 +465,7 @@ bool CScreenshareFrame::beginCopy(SP<Render::IFramebuffer> framebuffer) {
+             m_session->m_sceneResources = makeShared<Render::CSceneResources>(Render::renderer()->createFB("workspace capture blur"),
+                                                                               Render::SSceneBufferDescription{
+                                                                                   .format           = DRM_FORMAT_ARGB8888,
+-                                                                                  .imageDescription = NColorManagement::DEFAULT_SRGB_IMAGE_DESCRIPTION,
++                                                                                  .imageDescription = NColorManagement::getDefaultImageDescription(),
+                                                                               });
+         options.sceneResources = m_session->m_sceneResources;
+     }
 diff --git a/tests/helpers/TransferFunction.cpp b/tests/helpers/TransferFunction.cpp
 index 8d5c21e3c86..c6a7b76c219 100644
 --- a/tests/helpers/TransferFunction.cpp
@@ -292,3 +384,56 @@ index 8d5c21e3c86..c6a7b76c219 100644
 +    EXPECT_EQ(fromString("gamma22force"), TF_GAMMA22);
 +    EXPECT_EQ(fromString("3"), TF_GAMMA22);
  }
+diff --git a/tests/protocols/WorkspaceCaptureSession.cpp b/tests/protocols/WorkspaceCaptureSession.cpp
+index 20c5f4a5107..948c679dffd 100644
+--- a/tests/protocols/WorkspaceCaptureSession.cpp
++++ b/tests/protocols/WorkspaceCaptureSession.cpp
+@@ -116,7 +116,7 @@ class CSessionTestTexture : public Render::ITexture {
+   public:
+     explicit CSessionTestTexture(const Vector2D& size) {
+         m_size             = size;
+-        m_imageDescription = NColorManagement::DEFAULT_SRGB_IMAGE_DESCRIPTION;
++        m_imageDescription = NColorManagement::getDefaultImageDescription();
+     }
+     bool ok() override {
+         return true;
+@@ -393,7 +393,7 @@ class CSessionTestRenderer : public Render::IHyprRenderer {
+     }
+     void expectCaptureTarget(Render::CRenderContext& ctx) {
+         ASSERT_TRUE(ctx.m_data.outFB);
+-        EXPECT_EQ(ctx.m_data.outFB->imageDescription(), NColorManagement::DEFAULT_SRGB_IMAGE_DESCRIPTION);
++        EXPECT_EQ(ctx.m_data.outFB->imageDescription(), NColorManagement::getDefaultImageDescription());
+         EXPECT_EQ(ctx.m_data.outFB->m_drmFormat, DRM_FORMAT_ARGB8888);
+     }
+     void prepareTarget(Render::CRenderContext& ctx, PHLMONITOR monitor, CRegion& damage, SP<Render::IFramebuffer> fb, bool simple) {
+@@ -406,10 +406,10 @@ class CSessionTestRenderer : public Render::IHyprRenderer {
+         ASSERT_TRUE(ctx.sceneResources()->bufferDescription());
+         const auto& description = *ctx.sceneResources()->bufferDescription();
+         EXPECT_EQ(description.format, DRM_FORMAT_ARGB8888);
+-        EXPECT_EQ(description.imageDescription, NColorManagement::DEFAULT_SRGB_IMAGE_DESCRIPTION);
++        EXPECT_EQ(description.imageDescription, NColorManagement::getDefaultImageDescription());
+         ASSERT_TRUE(ctx.sceneResources()->blurFramebuffer());
+         EXPECT_EQ(ctx.sceneResources()->blurFramebuffer()->m_drmFormat, DRM_FORMAT_ARGB8888);
+-        EXPECT_EQ(ctx.sceneResources()->blurFramebuffer()->imageDescription(), NColorManagement::DEFAULT_SRGB_IMAGE_DESCRIPTION);
++        EXPECT_EQ(ctx.sceneResources()->blurFramebuffer()->imageDescription(), NColorManagement::getDefaultImageDescription());
+         m_resources.emplace_back(ctx.sceneResources());
+         ++m_begins;
+         // Keep output and working FB distinct so setting only currentFB's
+@@ -947,7 +947,7 @@ TEST_F(CWorkspaceCaptureFrameTest, StaleSessionBlocksDirectScanoutOnlyWhileSubmi
+     EXPECT_FALSE(Screenshare::mgr()->isOutputDSBlocked(m_monitor));
+ }
+ 
+-TEST_F(CWorkspaceCaptureFrameTest, DmaAndShmRetainSessionOwnedSRGBResourcesThroughDeferredEnd) {
++TEST_F(CWorkspaceCaptureFrameTest, DmaAndShmRetainSessionOwnedResourcesThroughDeferredEnd) {
+     auto first  = Screenshare::mgr()->newSession(m_client, source());
+     auto second = Screenshare::mgr()->newSession(m_client, source());
+     ASSERT_TRUE(first);
+@@ -1092,7 +1092,7 @@ class CWorkspaceCaptureSceneTest : public CWorkspaceCaptureFrameTest {
+     SP<Render::IFramebuffer> popupSnapshot() {
+         auto snapshot = makeShared<CSessionTestSnapshotFramebuffer>();
+         EXPECT_TRUE(snapshot->alloc(m_monitor->m_transformedSize.x, m_monitor->m_transformedSize.y, DRM_FORMAT_ARGB8888));
+-        snapshot->setImageDescription(NColorManagement::DEFAULT_SRGB_IMAGE_DESCRIPTION);
++        snapshot->setImageDescription(NColorManagement::getDefaultImageDescription());
+         return snapshot;
+     }
+ 
