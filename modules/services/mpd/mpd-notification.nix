@@ -17,9 +17,9 @@ in
         value = {
           music-dir = "${config.hj.directory}/Music";
           scale = 96;
-          timeout = 3;
+          timeout = 5;
           text-topic = "Now Playing";
-          text-play = " %t\\n %a";
+          text-play = " %t\\n %a\\n <i>%A</i>";
           # don't show these notifications
           text-pause = "";
           text-stop = "";
