@@ -230,7 +230,7 @@ index b3630880984..8a210673d0c 100644
          }
  
 diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
-index cbb001725f5..4e5154054da 100644
+index cbb001725f5..93e9213fa45 100644
 --- a/src/render/Renderer.cpp
 +++ b/src/render/Renderer.cpp
 @@ -1979,17 +1979,12 @@ SCMSettings IHyprRenderer::getCMSettings(CRenderContext& ctx, const NColorManage
@@ -296,7 +296,7 @@ index cbb001725f5..4e5154054da 100644
  
  struct SColorConversionKeyHash {
      size_t operator()(const ColorConversionKey& key) const {
-@@ -2945,18 +2940,21 @@ CHyprColor IHyprRenderer::getConvertedColor(CRenderContext& ctx, const CHyprColo
+@@ -2945,18 +2940,28 @@ CHyprColor IHyprRenderer::getConvertedColor(CRenderContext& ctx, const CHyprColo
      if (colorConversionCache.size() >= MAX_COLOR_CONVERSION_CACHE_SIZE)
          colorConversionCache.clear();
  
@@ -306,9 +306,16 @@ index cbb001725f5..4e5154054da 100644
      const int                SDRMAXLUMINANCE = PMONITOR ? PMONITOR->m_sdrMaxLuminance : -1;
      const ColorConversionKey key             = {
 -        color.r, color.g, color.b, color.a, DESCR->id(), SDRMINLUMINANCE, SDRMAXLUMINANCE, PMONITOR ? PMONITOR->m_sdrSaturation : 1.F, PMONITOR ? PMONITOR->m_sdrBrightness : 1.F,
-+        color.r,         color.g,         color.b,         color.a,
-+        SRC_DESCR->id(), DESCR->id(),     SDRMINLUMINANCE, SDRMAXLUMINANCE,
-+        PMONITOR ? PMONITOR->m_sdrSaturation : 1.F, PMONITOR ? PMONITOR->m_sdrBrightness : 1.F,
++        color.r,
++        color.g,
++        color.b,
++        color.a,
++        SRC_DESCR->id(),
++        DESCR->id(),
++        SDRMINLUMINANCE,
++        SDRMAXLUMINANCE,
++        PMONITOR ? PMONITOR->m_sdrSaturation : 1.F,
++        PMONITOR ? PMONITOR->m_sdrBrightness : 1.F,
      };
  
      if (const auto IT = colorConversionCache.find(key); IT != colorConversionCache.end())

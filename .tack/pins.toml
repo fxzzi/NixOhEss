@@ -25,6 +25,8 @@ patches = [
   "https://github.com/NixOS/nixpkgs/pull/604638",
   # proton-ge-bin: GE-Proton11-19 -> GE-Proton11-20
   "https://github.com/NixOS/nixpkgs/pull/608369",
+  # mpd-notification: 0.9.4 -> 0.10.0
+  "https://github.com/NixOS/nixpkgs/pull/609097",
 ]
 [inputs.systems]
 url = "github:nix-systems/x86_64-linux"
@@ -78,8 +80,6 @@ patches = [
   "https://github.com/hyprwm/Hyprland/pull/17290",
   # input: fix cursor escaping pointer constraints
   "https://github.com/hyprwm/Hyprland/pull/17318",
-  # compositor: exit cleanly on SIGHUP
-  "https://github.com/hyprwm/Hyprland/pull/17330",
   # FP16 fixes
   "https://github.com/hyprwm/Hyprland/pull/17358",
 ]

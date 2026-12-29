@@ -105,46 +105,6 @@ diff --git a/scripts/layering-baseline.txt b/scripts/layering-baseline.txt
  src/output/MonitorFrameScheduler.cpp -> src/Compositor.hpp
  src/output/MonitorFrameScheduler.cpp -> src/render/Renderer.hpp
  src/output/MonitorFrameScheduler.hpp -> src/render/SyncFDManager.hpp
-diff --git a/src/Compositor.cpp b/src/Compositor.cpp
---- a/src/Compositor.cpp
-+++ b/src/Compositor.cpp
-@@ -109,7 +109,7 @@
- static int handleCritSignal(int signo, void* data) {
-     LOG(Log::DEBUG, "Hyprland received signal {}", signo);
- 
--    if (signo == SIGTERM || signo == SIGINT || signo == SIGKILL) {
-+    if (signo == SIGTERM || signo == SIGINT || signo == SIGHUP || signo == SIGKILL) {
-         // run hyprland.shutdown hooks
-         if (!Core::compositor()->m_isShuttingDown)
-             Event::bus()->m_events.exit.emit();
-@@ -329,6 +329,7 @@
- 
-     // register crit signal handler
-     m_critSigSource = wl_event_loop_add_signal(m_wlEventLoop, SIGTERM, handleCritSignal, nullptr);
-+    m_hupSigSource  = wl_event_loop_add_signal(m_wlEventLoop, SIGHUP, handleCritSignal, nullptr);
- 
-     if (!Env::envEnabled("HYPRLAND_NO_CRASHREPORTER")) {
-         for (const auto& s : UNRECOVERABLE_SIGNALS) {
-@@ -668,6 +669,8 @@
- 
-     if (m_critSigSource)
-         wl_event_source_remove(m_critSigSource);
-+    if (m_hupSigSource)
-+        wl_event_source_remove(m_hupSigSource);
- 
-     // this frees all wayland resources, including sockets
-     wl_display_destroy(m_wlDisplay);
-diff --git a/src/Compositor.hpp b/src/Compositor.hpp
---- a/src/Compositor.hpp
-+++ b/src/Compositor.hpp
-@@ -101,6 +101,7 @@
- 
-         uint64_t                       m_hyprlandPID    = 0;
-         wl_event_source*               m_critSigSource  = nullptr;
-+        wl_event_source*               m_hupSigSource   = nullptr;
-         rlimit                         m_originalNofile = {};
-         Hyprutils::OS::CFileDescriptor m_watchdogWriteFd;
- 
 diff --git a/src/actions/Actions.cpp b/src/actions/Actions.cpp
 --- a/src/actions/Actions.cpp
 +++ b/src/actions/Actions.cpp
@@ -1870,7 +1830,7 @@ diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
  
  struct SColorConversionKeyHash {
      size_t operator()(const ColorConversionKey& key) const {
-@@ -2945,18 +3068,21 @@
+@@ -2945,18 +3068,28 @@
      if (colorConversionCache.size() >= MAX_COLOR_CONVERSION_CACHE_SIZE)
          colorConversionCache.clear();
  
@@ -1880,9 +1840,16 @@ diff --git a/src/render/Renderer.cpp b/src/render/Renderer.cpp
      const int                SDRMAXLUMINANCE = PMONITOR ? PMONITOR->m_sdrMaxLuminance : -1;
      const ColorConversionKey key             = {
 -        color.r, color.g, color.b, color.a, DESCR->id(), SDRMINLUMINANCE, SDRMAXLUMINANCE, PMONITOR ? PMONITOR->m_sdrSaturation : 1.F, PMONITOR ? PMONITOR->m_sdrBrightness : 1.F,
-+        color.r,         color.g,         color.b,         color.a,
-+        SRC_DESCR->id(), DESCR->id(),     SDRMINLUMINANCE, SDRMAXLUMINANCE,
-+        PMONITOR ? PMONITOR->m_sdrSaturation : 1.F, PMONITOR ? PMONITOR->m_sdrBrightness : 1.F,
++        color.r,
++        color.g,
++        color.b,
++        color.a,
++        SRC_DESCR->id(),
++        DESCR->id(),
++        SDRMINLUMINANCE,
++        SDRMAXLUMINANCE,
++        PMONITOR ? PMONITOR->m_sdrSaturation : 1.F,
++        PMONITOR ? PMONITOR->m_sdrBrightness : 1.F,
      };
  
      if (const auto IT = colorConversionCache.find(key); IT != colorConversionCache.end())
@@ -2116,33 +2083,6 @@ diff --git a/src/screenshare/ScreenshareFrame.cpp b/src/screenshare/ScreenshareF
                                                                                });
          options.sceneResources = m_session->m_sceneResources;
      }
-diff --git a/start/src/main.cpp b/start/src/main.cpp
---- a/start/src/main.cpp
-+++ b/start/src/main.cpp
-@@ -1,3 +1,4 @@
-+#include <atomic>
- #include <csignal>
- #include <cstring>
- #include <print>
-@@ -27,7 +28,9 @@
- 
- //
- static void onSignal(int sig) {
--    if (!g_instance)
-+    static std::atomic<bool> exiting = false;
-+
-+    if (!g_instance || exiting.exchange(true))
-         return;
- 
-     g_instance->forceQuit();
-@@ -53,6 +56,7 @@
- 
-     terminateChildOnSignal(SIGTERM);
-     terminateChildOnSignal(SIGINT);
-+    terminateChildOnSignal(SIGHUP);
- 
-     int startArgv = -1;
- 
 diff --git a/tests/helpers/TransferFunction.cpp b/tests/helpers/TransferFunction.cpp
 --- a/tests/helpers/TransferFunction.cpp
 +++ b/tests/helpers/TransferFunction.cpp

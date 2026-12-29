@@ -113,9 +113,9 @@
     "type": "github",
     "owner": "feel-co",
     "repo": "hjem",
-    "rev": "5dec361823cb7b246b928f533f607c8c3b5404f7",
-    "narHash": "sha256-AX+0r2JcJKLrlqAYubwRGeEJeNYKGNO0JBJDLPAfIfY=",
-    "lastModified": 1798572672,
+    "rev": "c498394da46e48fd817dfeefe513ad60fadaab23",
+    "narHash": "sha256-185V9XkUsBkIVpNO/pWF8sZcXdtsko5lJCEwOBiPu2E=",
+    "lastModified": 1798581216,
     "public": true
   },
   "hush": {
@@ -130,13 +130,13 @@
     "type": "github",
     "owner": "hyprwm",
     "repo": "Hyprland",
-    "rev": "d828fa878f6932fdda833e4d9a0deea4d98cbca5",
-    "narHash": "sha256-WjXDUTn9AWWV60XvAM6+UPIxNv/TbCi0Lfi4xEqJzmU=",
-    "lastModified": 1798571446,
+    "rev": "e818423573637a1e90dc0fca6c3ecc31eb776fef",
+    "narHash": "sha256-N9zk7OYx7e9DqEsQYPDoifdREVdE1c/nuMc2kj1WgKo=",
+    "lastModified": 1798585122,
     "patched": {
-      "path": "/nix/store/playqmbp9k720d01vib0ijj7lgl7sv94-source",
-      "narHash": "sha256-KFH1V+EqNg2w6TDvXndcHNUphOBza5Z8Bjgxv1IZrEA=",
-      "lastModified": 1798571446,
+      "path": "/nix/store/hmjfs3sfn6qr833hc4r038a1mkbz04rp-source",
+      "narHash": "sha256-4H4FMxiwWZvVZ4X8F7pUCNMgBV9VZGtgFaTXGCmfJOU=",
+      "lastModified": 1798585122,
       "patches": [
         {
           "source": "https://github.com/hyprwm/Hyprland/pull/17042",
@@ -163,8 +163,8 @@
           "source": "https://github.com/hyprwm/Hyprland/pull/17290",
           "url": "https://github.com/hyprwm/Hyprland/pull/17290",
           "file": "patches/hyprland/pr-17290.patch",
-          "sha256": "cfe3a4de7637cbb7c3a5c632719ca4f38ca2e8a8e8ae7a40b3fc38964fab3a51",
-          "head": "4009f5e299f04d95713ba3c4399c2a51f17e2058"
+          "sha256": "e489c9e4e724f95db329a3ba581fa1334baa4a2d11026acbbaaf2f629c5773af",
+          "head": "5508f90a5fc6ae4674de000726d636c72b5a6081"
         },
         {
           "source": "https://github.com/hyprwm/Hyprland/pull/17318",
@@ -174,13 +174,6 @@
           "head": "06420ba2d2050ef5864f5f27046ebb87519b1762"
         },
         {
-          "source": "https://github.com/hyprwm/Hyprland/pull/17330",
-          "url": "https://github.com/hyprwm/Hyprland/pull/17330",
-          "file": "patches/hyprland/pr-17330.patch",
-          "sha256": "a0037f08e29e8cfc02defeb38390b0e585d8ba99a9d04abb2a9b02ffe888c1c1",
-          "head": "68dd117757c5381c65f055ba4733df687cd4670c"
-        },
-        {
           "source": "https://github.com/hyprwm/Hyprland/pull/17358",
           "url": "https://github.com/hyprwm/Hyprland/pull/17358",
           "file": "patches/hyprland/pr-17358.patch",
@@ -188,7 +181,7 @@
           "head": "cedc0d1363e8930cbceae258ff76fa84d8389d10"
         }
       ],
-      "diff": "abb8bd6e07d7932f515e4d7d872f7c3d470589d7992bec457900b1835bd91639"
+      "diff": "2976ba09828f8cb772a736f253616a348f94ff13ebcdf9f5acb3fc46bad087bd"
     }
   },
   "hyprutils": {
@@ -261,8 +254,8 @@
     "narHash": "sha256-R8a1KR9nCLLKNBob20JM3KihzL5r6rT0UgBOqxfIKhw=",
     "lastModified": 1798465808,
     "patched": {
-      "path": "/nix/store/7pqvs1brjl68mbhlhgi8wipbj1mcb90j-source",
-      "narHash": "sha256-bx6Rv4dWjrEC/TaS3P1NTkukmTEASgT1lj7uwsCHihw=",
+      "path": "/nix/store/gp7jbj2kadqnp6bf2qyjhqrg3fjjv7by-source",
+      "narHash": "sha256-hwBaV44b9k8YNpjDTxChpi/+jn51TbUdf3Ny6GS2E9A=",
       "lastModified": 1798465808,
       "patches": [
         {
@@ -285,9 +278,16 @@
           "file": "patches/nixpkgs/pr-608369.patch",
           "sha256": "d8213c8813082c9cc718ee96d0857028ea77625ed759a5942c443aad2254b631",
           "head": "2ec1b2b009ec15605369b1c2df2e0af591257521"
+        },
+        {
+          "source": "https://github.com/NixOS/nixpkgs/pull/609097",
+          "url": "https://github.com/NixOS/nixpkgs/pull/609097",
+          "file": "patches/nixpkgs/pr-609097.patch",
+          "sha256": "b359003eac0615932dc8ba62c7c18b269201095e7798c7a74b96efc7f877e0da",
+          "head": "53c017ca6401cf84fd53f1c647e053de3bd109dd"
         }
       ],
-      "diff": "552c1318cfafb969818f693eaf383bb9a4da222f8e442470f81dd265bcaa1992"
+      "diff": "81d8b79c7d4bda324b3bfb95bead5ba23ba022323b77e9d06281c395e7b38dea"
     }
   },
   "nvf": {

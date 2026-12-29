@@ -15,7 +15,6 @@ in
       xdg.config.files."mpd-notification.conf" = {
         generator = lib.generators.toKeyValue { };
         value = {
-          music-dir = "${config.hj.directory}/Music";
           scale = 96;
           timeout = 5;
           text-topic = "Now Playing";
