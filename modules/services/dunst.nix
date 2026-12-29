@@ -26,21 +26,21 @@ in
           value = {
             global = {
               follow = "mouse";
-              width = "(256,448)";
+              width = "(224,512)";
               origin = "top-right";
               offset = "(11,6)";
               notification_limit = 0;
               progress_bar = true;
-              progress_bar_height = 10;
+              progress_bar_height = 8;
               progress_bar_frame_width = 0;
-              progress_bar_corner_radius = 5;
+              progress_bar_corner_radius = 4;
               corner_radius = 6;
               icon_corner_radius = 6;
               indicate_hidden = true;
               separator_height = 2;
-              padding = 6;
-              horizontal_padding = 6;
-              text_icon_padding = 6;
+              padding = 8;
+              horizontal_padding = 8;
+              text_icon_padding = 10;
               frame_width = 2;
               gap_size = 2;
               separator_color = "frame";
@@ -78,6 +78,12 @@ in
             urgency_critical = {
               timeout = 6;
             };
+          };
+        };
+        # rules apply in order, a drop-in keeps these after global and urgency_*
+        "dunst/dunstrc.d/50-rules.conf" = {
+          generator = lib.generators.toINI { };
+          value = {
             screenshot = {
               appname = "screenshot";
               max_icon_size = 192;
@@ -93,9 +99,8 @@ in
             };
             mpd-notification = {
               appname = "mpd-notification";
-              max_icon_size = 96;
+              format = "%b"; # the title is already in the body
               word_wrap = false;
-              timeout = 3;
             };
             qbittorrent-ioerror-hide = {
               # qbittorrent shows an I/O error notification when you have
@@ -151,7 +156,10 @@ in
           ExecReload = "${getExe' pkgs.dunst "dunstctl"} reload";
         };
         restartTriggers = [ pkgs.dunst ];
-        reloadTriggers = [ config.hj.xdg.config.files."dunst/dunstrc".source ];
+        reloadTriggers = [
+          config.hj.xdg.config.files."dunst/dunstrc".source
+          config.hj.xdg.config.files."dunst/dunstrc.d/50-rules.conf".source
+        ];
       };
     };
   };
