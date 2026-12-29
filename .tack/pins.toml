@@ -80,6 +80,8 @@ patches = [
   "https://github.com/hyprwm/Hyprland/pull/17318",
   # compositor: exit cleanly on SIGHUP
   "https://github.com/hyprwm/Hyprland/pull/17330",
+  # FP16 fixes
+  "https://github.com/hyprwm/Hyprland/pull/17358",
 ]
 
 [inputs.niqspkgs]

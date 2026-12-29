@@ -1,0 +1,111 @@
+diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
+index ee0c5c6f94a..c3dd9d76af6 100644
+--- a/src/output/Monitor.cpp
++++ b/src/output/Monitor.cpp
+@@ -2734,7 +2734,7 @@ PImageDescription CMonitor::workBufferImageDescription() {
+     const auto& cached = m_cachedInternalDescription->value();
+ 
+     // HDR
+-    if (isHDRLikeTF || *PFP16TF != 0) {
++    if (isHDRLikeTF || (useFP16() && *PFP16TF != 0)) {
+         if (cached.transferFunction != LINEAR_IMAGE_DESCRIPTION->value().transferFunction || cached.luminances != value.luminances)
+             m_cachedInternalDescription = LINEAR_IMAGE_DESCRIPTION->with(value.luminances);
+         return m_cachedInternalDescription;
+diff --git a/src/output/MonitorResources.cpp b/src/output/MonitorResources.cpp
+index 979a72e3bd9..6112a68f031 100644
+--- a/src/output/MonitorResources.cpp
++++ b/src/output/MonitorResources.cpp
+@@ -61,6 +61,7 @@ void CMonitorResources::setImageDescription(NColorManagement::PImageDescription
+     if (m_mirrorTex)
+         m_mirrorTex->m_imageDescription = getMirrorTexImageDescription();
+     invalidateMirrorFB();
++    m_monitor->m_blurFBDirty = true;
+ }
+ 
+ SP<Render::IFramebuffer> CMonitorResources::getUnusedWorkBuffer() {
+diff --git a/src/render/shaders/glsl/blurFinish.glsl b/src/render/shaders/glsl/blurFinish.glsl
+index 76678ee4947..6344cae879e 100644
+--- a/src/render/shaders/glsl/blurFinish.glsl
++++ b/src/render/shaders/glsl/blurFinish.glsl
+@@ -27,10 +27,8 @@ vec4 blurFinish(vec4 pixColor, vec2 v_texcoord, float noise, float brightness
+     float noiseHash   = hash(v_texcoord);
+     float noiseAmount = noiseHash - 0.5;
+ #if USE_CM
+-    // Preserve the configured SDR strength while adding noise in source-linear light.
+-    float sdrNoise    = noiseAmount * noise * brightnessMultiplier;
+-    float linearNoise = sign(sdrNoise) * toLinearRGB(vec3(abs(sdrNoise)), sourceTF).r * (SDR_MAX_LUMINANCE - SDR_MIN_LUMINANCE) /
+-        max(srcTFRange.y - srcTFRange.x, 0.001);
++    float sdrRange = (SDR_MAX_LUMINANCE - SDR_MIN_LUMINANCE) / max(srcTFRange.y - srcTFRange.x, 0.001);
++    pixColor.rgb += noiseAmount * noise * pixColor.a * fromLinearRGB(vec3(sdrRange), sourceTF);
+ #else
+     pixColor.rgb += noiseAmount * noise * pixColor.a;
+ #endif
+@@ -39,7 +37,7 @@ vec4 blurFinish(vec4 pixColor, vec2 v_texcoord, float noise, float brightness
+     pixColor.rgb *= brightnessMultiplier;
+ 
+ #if USE_CM
+-    pixColor = doColorManagement(pixColor, 1.0, sourceTF, targetTF, convertMatrix, srcTFRange, dstTFRange, linearNoise);
++    pixColor = doColorManagement(pixColor, 1.0, sourceTF, targetTF, convertMatrix, srcTFRange, dstTFRange);
+ #endif
+ 
+     return pixColor;
+diff --git a/src/render/shaders/glsl/border.glsl b/src/render/shaders/glsl/border.glsl
+index e5d30afaab6..8e92f26b245 100644
+--- a/src/render/shaders/glsl/border.glsl
++++ b/src/render/shaders/glsl/border.glsl
+@@ -103,7 +103,7 @@ vec4
+     pixColor.rgb *= pixColor[3];
+ 
+ #if USE_CM
+-    return doColorManagement(pixColor, alpha * additionalAlpha, sourceTF, targetTF, convertMatrix, srcTFRange, dstTFRange, 0.0
++    return doColorManagement(pixColor, alpha * additionalAlpha, sourceTF, targetTF, convertMatrix, srcTFRange, dstTFRange
+ #if USE_ICC
+                              ,
+                              iccLut3D, iccLutSize
+diff --git a/src/render/shaders/glsl/cm_helpers.glsl b/src/render/shaders/glsl/cm_helpers.glsl
+index c812b4c135a..5f2cdc48abf 100644
+--- a/src/render/shaders/glsl/cm_helpers.glsl
++++ b/src/render/shaders/glsl/cm_helpers.glsl
+@@ -219,7 +219,7 @@ vec4[2]
+ #else
+ vec4
+ #endif
+-    doColorManagement(vec4 pixColor, float additionalAlpha, int srcTF, int dstTF, mat3 convertMatrix, vec2 srcTFRange, vec2 dstTFRange, float linearNoise
++    doColorManagement(vec4 pixColor, float additionalAlpha, int srcTF, int dstTF, mat3 convertMatrix, vec2 srcTFRange, vec2 dstTFRange
+ #if USE_ICC
+                       ,
+                       highp sampler3D iccLut3D, float iccLutSize
+@@ -243,7 +243,6 @@ vec4
+ 
+     pixColor.rgb /= max(sourceAlpha, 0.001);
+     pixColor.rgb = toLinearRGB(pixColor.rgb, srcTF);
+-    pixColor.rgb += linearNoise;
+     
+ #if USE_ICC
+     pixColor.rgb = applyIcc3DLut(pixColor.rgb, iccLut3D, iccLutSize);
+diff --git a/src/render/shaders/glsl/inner_glow.glsl b/src/render/shaders/glsl/inner_glow.glsl
+index 8cab13e2cec..0cdf2b6e3f7 100644
+--- a/src/render/shaders/glsl/inner_glow.glsl
++++ b/src/render/shaders/glsl/inner_glow.glsl
+@@ -90,7 +90,7 @@ vec4
+     pixColor.rgb *= pixColor[3];
+ 
+ #if USE_CM
+-    return doColorManagement(pixColor, additionalAlpha, sourceTF, targetTF, convertMatrix, srcTFRange, dstTFRange, 0.0
++    return doColorManagement(pixColor, additionalAlpha, sourceTF, targetTF, convertMatrix, srcTFRange, dstTFRange
+ #if USE_ICC
+                              ,
+                              iccLut3D, iccLutSize
+diff --git a/src/render/shaders/glsl/surface.frag b/src/render/shaders/glsl/surface.frag
+index 3b1b3eeea5a..c2eb17a32d1 100644
+--- a/src/render/shaders/glsl/surface.frag
++++ b/src/render/shaders/glsl/surface.frag
+@@ -107,7 +107,7 @@ void main() {
+ #else
+     pixColor =
+ #endif
+-        doColorManagement(pixColor, alpha, sourceTF, targetTF, convertMatrix, srcTFRange, dstTFRange, 0.0
++        doColorManagement(pixColor, alpha, sourceTF, targetTF, convertMatrix, srcTFRange, dstTFRange
+ #if USE_ICC
+                           ,
+                           iccLut3D, iccLutSize
