@@ -37,6 +37,10 @@ in
             url = "https://hyprland.cachix.org";
             public_key = "hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc=";
           }
+          {
+            url = "https://nvf.cachix.org";
+            public_key = "nvf.cachix.org-1:GMQWiUhZ6ux9D5CvFFMwnc2nFrUHTeGaXRlVBXo+naI=";
+          }
         ];
       };
     };
