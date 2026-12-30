@@ -89,7 +89,7 @@
   "clankerpatches": {
     "type": "fixed",
     "url": "https://github.com/fxzzi/open-gpu-kernel-modules/compare/vulkan...621.73.07-clankerpatches.patch",
-    "sha256": "sha256-/flOSiJPe4gtYw5bh9bEBsWiq2kb3wBph3wpnRAXAZ4=",
+    "sha256": "sha256-l8Tv+6pAgcLqVen47kFVZBsOh8twByPWg7KwgnfW19M=",
     "unpack": "file"
   },
   "creamlinux": {
