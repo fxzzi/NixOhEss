@@ -16,6 +16,7 @@ lib.recursiveUpdate {
   unitConfig.ConditionEnvironment = "WAYLAND_DISPLAY";
   serviceConfig = {
     Restart = "always";
+    RestartSec = 3;
     ExecStart = exec;
   };
 } extra

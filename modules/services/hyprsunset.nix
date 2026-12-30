@@ -20,6 +20,7 @@ in
         description = "Hyprsunset blue light filter";
         # --identity starts hyprsunset without changing temperature
         exec = "${getExe pkgs.hyprsunset} --identity";
+        extra.restartTriggers = [ pkgs.hyprsunset ];
       };
     };
   };

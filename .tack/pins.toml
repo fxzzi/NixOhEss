@@ -23,8 +23,6 @@ patches = [
   "https://github.com/NixOS/nixpkgs/pull/533027",
   # fuzzel: 1.15.0 -> 1.15.1
   "https://github.com/NixOS/nixpkgs/pull/604638",
-  # mpd-notification: 0.9.4 -> 0.10.0
-  "https://github.com/NixOS/nixpkgs/pull/609097",
 ]
 [inputs.systems]
 url = "github:nix-systems/x86_64-linux"

@@ -148,7 +148,7 @@ diff --git a/src/config/shared/monitor/MonitorRule.hpp b/src/config/shared/monit
 diff --git a/src/config/values/ConfigValues.cpp b/src/config/values/ConfigValues.cpp
 --- a/src/config/values/ConfigValues.cpp
 +++ b/src/config/values/ConfigValues.cpp
-@@ -692,7 +692,7 @@
+@@ -694,7 +694,7 @@
          MS<Bool>("render:new_render_scheduling", "enable new render scheduling, which should improve FPS on underpowered devices.", false),
          MS<Bool>("render:async_commit", "Submit eligible output commits asynchronously.", false),
          MS<Int>("render:non_shader_cm", "Enable CM without shader.", 3, {.min = 0, .max = 3, .map = OptionMap{{"disable", 0}, {"always", 1}, {"ondemand", 2}, {"ignore", 3}}}),
@@ -157,7 +157,7 @@ diff --git a/src/config/values/ConfigValues.cpp b/src/config/values/ConfigValues
          MS<Bool>("render:commit_timing_enabled", "Enable commit timing proto. Requires restart", true),
          MS<Bool>("render:icc_vcgt_enabled", "Enable sending VCGT ramps to KMS with ICC profiles", true),
          MS<Bool>("render:use_shader_blur_blend", "Use experimental blurred bg blending", false),
-@@ -706,6 +706,8 @@
+@@ -708,6 +708,8 @@
                  "Control fifo locking for not shown surfaces. always - use fifo lock for any surface, ignore_unfocused - ignore render_unfocused windows, never - skip locking "
                  "invisible surfaces",
                  0, {.min = 0, .max = 2, .map = OptionMap{{"always", 0}, {"ignore_unfocused", 1}, {"never", 2}}}),

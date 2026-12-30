@@ -1,7 +1,7 @@
 diff --git a/nixos/modules/module-list.nix b/nixos/modules/module-list.nix
 --- a/nixos/modules/module-list.nix
 +++ b/nixos/modules/module-list.nix
-@@ -1384,6 +1384,7 @@
+@@ -1383,6 +1383,7 @@
    ./services/networking/nbd.nix
    ./services/networking/ncdns.nix
    ./services/networking/ncps.nix
@@ -598,44 +598,6 @@ diff --git a/pkgs/by-name/fu/fuzzel/package.nix b/pkgs/by-name/fu/fuzzel/package
    };
  
    depsBuildBuild = [
-diff --git a/pkgs/by-name/mp/mpd-notification/package.nix b/pkgs/by-name/mp/mpd-notification/package.nix
---- a/pkgs/by-name/mp/mpd-notification/package.nix
-+++ b/pkgs/by-name/mp/mpd-notification/package.nix
-@@ -3,9 +3,7 @@
-   stdenv,
-   pkg-config,
-   fetchFromGitHub,
--  file,
-   iniparser,
--  ffmpeg,
-   libnotify,
-   libmpdclient,
-   discount,
-@@ -15,13 +13,13 @@
- 
- stdenv.mkDerivation (finalAttrs: {
-   pname = "mpd-notification";
--  version = "0.9.4";
-+  version = "0.10.0";
- 
-   src = fetchFromGitHub {
-     owner = "eworm-de";
-     repo = "mpd-notification";
-     rev = finalAttrs.version;
--    hash = "sha256-MzQX4rR+aGUNkKCGE+NuFTOM1TnPvT1dgYqSXZOD+GA=";
-+    hash = "sha256-/0vAHbyNhFk0Hw+TnhCixmdfZCyrMFeqrfsthW//ss8=";
-   };
- 
-   nativeBuildInputs = [
-@@ -32,8 +30,6 @@
-   buildInputs = [
-     iniparser
-     libnotify
--    file
--    ffmpeg
-     libmpdclient
-   ]
-   ++ lib.optionals (lib.meta.availableOn stdenv.hostPlatform systemdLibs) [
 diff --git a/pkgs/by-name/nc/ncro/package.nix b/pkgs/by-name/nc/ncro/package.nix
 new file mode 100644
 --- /dev/null

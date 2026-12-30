@@ -18,15 +18,14 @@ in
           scale = 96;
           timeout = 5;
           text-topic = "Now Playing";
-          text-play = " %t\\n %a\\n <i>%A</i>";
+          text-play = " %t\\n %a\\n %A";
           # don't show these notifications
           text-pause = "";
           text-stop = "";
         };
       };
       systemd.services.mpd-notification = {
-        description = "Notify about tracks played by mpd ";
-        documentation = [ "https://github.com/eworm-de/mpd-notification" ];
+        description = "Notify about tracks played by mpd";
         wantedBy = [ "mpd.service" ];
         bindsTo = [ "mpd.service" ];
         after = [ "mpd.service" ];

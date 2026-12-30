@@ -23,11 +23,14 @@ in
     hj = {
       packages = [ beer ];
       systemd.services.beer = self.lib.mkGraphicalService {
-        description = "A terminal worth pouring time into";
+        description = "Beer terminal server";
         exec = "${getExe beer} --server";
         extra = {
           reloadTriggers = [ config.hj.xdg.config.files."beer/beer.toml".source ];
-          serviceConfig.ExecReload = "${getExe' pkgs.coreutils "kill"} -USR1 $MAINPID";
+          serviceConfig = {
+            ExecReload = "${getExe' pkgs.coreutils "kill"} -USR1 $MAINPID";
+            OOMPolicy = "continue";
+          };
         };
       };
       xdg.config.files = {

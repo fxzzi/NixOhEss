@@ -29,6 +29,9 @@ in
       settings.default_session.command = getExe pkgs.tuigreet;
 
     };
+    systemd.services.greetd = {
+      description = "greetd login manager";
+    };
     environment.etc."tuigreet/config.toml".source =
       (pkgs.formats.toml { }).generate "tuigreet-config.toml"
         {

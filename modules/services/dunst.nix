@@ -144,11 +144,9 @@ in
         };
       };
       systemd.services.dunst = {
-        unitConfig = {
-          Description = "Dunst notification daemon";
-          After = [ "graphical-session-pre.target" ];
-          PartOf = [ "graphical-session.target" ];
-        };
+        description = "Dunst notification daemon";
+        after = [ "graphical-session.target" ];
+        partOf = [ "graphical-session.target" ];
         serviceConfig = {
           Type = "dbus";
           BusName = "org.freedesktop.Notifications";

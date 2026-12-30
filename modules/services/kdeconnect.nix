@@ -27,12 +27,22 @@ in
       kdeconnect = self.lib.mkGraphicalService {
         description = "KDE Connect daemon";
         exec = getExe' config.programs.kdeconnect.package "kdeconnectd";
-        extra.serviceConfig.Restart = "on-abort";
+        extra.serviceConfig = {
+          Type = "dbus";
+          BusName = "org.kde.kdeconnect";
+          Restart = "on-abort";
+        };
       };
       kdeconnect-indicator = self.lib.mkGraphicalService {
         description = "KDE Connect indicator";
         exec = getExe' config.programs.kdeconnect.package "kdeconnect-indicator";
         extra = {
+          # the indicator spawns its own daemon over D-Bus if ours is not up yet
+          wants = [ "kdeconnect.service" ];
+          after = [
+            "graphical-session.target"
+            "kdeconnect.service"
+          ];
           serviceConfig.Restart = "on-abort";
           # lets you open kdeconnect from the tray icon
           path = [ config.programs.kdeconnect.package ];

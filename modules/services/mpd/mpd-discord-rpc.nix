@@ -32,7 +32,6 @@ in
 
       systemd.services.mpd-discord-rpc = {
         description = "Discord Rich Presence for MPD";
-        documentation = [ "https://github.com/JakeStanger/mpd-discord-rpc" ];
         wantedBy = [ "mpd.service" ];
         bindsTo = [ "mpd.service" ];
         after = [ "mpd.service" ];

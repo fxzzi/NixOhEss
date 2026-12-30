@@ -14,7 +14,6 @@ in
   config = mkIf cfg.enable {
     hj.systemd.services.mpd-mpris = {
       description = "MPRIS bridge for MPD";
-      documentation = [ "https://github.com/natsukagami/mpd-mpris" ];
       wantedBy = [ "mpd.service" ];
       bindsTo = [ "mpd.service" ];
       after = [ "mpd.service" ];

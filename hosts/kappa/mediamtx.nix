@@ -57,6 +57,9 @@ in
       '';
       restartUnits = [ "mediamtx" ];
     };
-    systemd.services.mediamtx.serviceConfig.EnvironmentFile = config.hush.templates."mediamtx.env".path;
+    systemd.services.mediamtx = {
+      description = "MediaMTX media server";
+      serviceConfig.EnvironmentFile = config.hush.templates."mediamtx.env".path;
+    };
   };
 }
