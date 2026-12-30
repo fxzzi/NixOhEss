@@ -89,7 +89,7 @@
   "clankerpatches": {
     "type": "fixed",
     "url": "https://github.com/fxzzi/open-gpu-kernel-modules/compare/vulkan...621.73.07-clankerpatches.patch",
-    "sha256": "sha256-l8Tv+6pAgcLqVen47kFVZBsOh8twByPWg7KwgnfW19M=",
+    "sha256": "sha256-V0c6I66AJRUrJOzN0UH8ZFI7pEk3atdTU1+GO3E8A0s=",
     "unpack": "file"
   },
   "creamlinux": {
@@ -216,12 +216,12 @@
     "type": "github",
     "owner": "fufexan",
     "repo": "nix-gaming",
-    "rev": "c0b9a346f79e8fabe8fe595867ffee81b666db41",
-    "narHash": "sha256-F86kjn6ZP2rgQijOpze6Rh2Fp4q9Lu2SlbIBG7Wpao0=",
-    "lastModified": 1798526440,
+    "rev": "055d288d70dbb04f3de5a35159d8e529c7731bea",
+    "narHash": "sha256-LQoTgOehoXv861JHcll1hjajVYV6gXPDfE9JN1y2pPI=",
+    "lastModified": 1798609408,
     "archive": {
-      "hash": "sha256-trxCtq3wlLmK5eRTf3knzUWrKNjKr7RdCuQ2uXRpGQ4=",
-      "outHash": "sha256-ZW1knMtl6SKEMfa5gL6LBc0kojJWlRSu5dcNjX9mCw4="
+      "hash": "sha256-hytwGhrJUhQniqQoBJ+8v9ubtVy6s5bSnTeC/AHdSMY=",
+      "outHash": "sha256-BvrA5jtVKzdIHR2oplbtULhaC7G+JMp0vc8sVrwPiyw="
     },
     "public": true
   },
