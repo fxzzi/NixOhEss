@@ -15,7 +15,7 @@
     "nix-gaming": "github:fufexan/nix-gaming",
     "nixcord": "github:4evy/nixcord",
     "nixos-core": "github:manic-systems/nixos-core",
-    "nixpkgs": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst",
+    "nixpkgs": "https://channels.nixos.org/nixos-unstable-small/nixexprs.tar.zst",
     "nvf": "github:NotAShelf/nvf",
     "obs-kmscap": "github:fxzzi/obs-kmscap",
     "rags": "github:NotAShelf/rags",
@@ -249,14 +249,14 @@
   },
   "nixpkgs": {
     "type": "tarball",
-    "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1153835.c4761e97a7a1/nixexprs.tar.zst?lastModified=1798465808&rev=c4761e97a7a1219b83355ea42658cecc5f6d9b40",
-    "rev": "c4761e97a7a1219b83355ea42658cecc5f6d9b40",
-    "narHash": "sha256-R8a1KR9nCLLKNBob20JM3KihzL5r6rT0UgBOqxfIKhw=",
-    "lastModified": 1798465808,
+    "url": "https://releases.nixos.org/nixos/unstable-small/nixos-27.05pre1155442.c844c7349079/nixexprs.tar.zst?lastModified=1798613536&rev=c844c734907996d0ba3628f9b4815934b41e6248",
+    "rev": "c844c734907996d0ba3628f9b4815934b41e6248",
+    "narHash": "sha256-IYovT5DMakf7uqAwYig0arHV1WUN6jOqIgtNyX4dUWw=",
+    "lastModified": 1798613536,
     "patched": {
-      "path": "/nix/store/gp7jbj2kadqnp6bf2qyjhqrg3fjjv7by-source",
-      "narHash": "sha256-hwBaV44b9k8YNpjDTxChpi/+jn51TbUdf3Ny6GS2E9A=",
-      "lastModified": 1798465808,
+      "path": "/nix/store/b5ix5w8867115x6j6dfl94zf6b54mnbp-source",
+      "narHash": "sha256-7l94XQ2xd/fAOrzCYs63FloHvyeN76KTrAG25lsg3lA=",
+      "lastModified": 1798613536,
       "patches": [
         {
           "source": "https://github.com/NixOS/nixpkgs/pull/533027",
@@ -273,13 +273,6 @@
           "head": "653c295a585cbaf81b81fe18f5f1b716c2599460"
         },
         {
-          "source": "https://github.com/NixOS/nixpkgs/pull/608369",
-          "url": "https://github.com/NixOS/nixpkgs/pull/608369",
-          "file": "patches/nixpkgs/pr-608369.patch",
-          "sha256": "d8213c8813082c9cc718ee96d0857028ea77625ed759a5942c443aad2254b631",
-          "head": "2ec1b2b009ec15605369b1c2df2e0af591257521"
-        },
-        {
           "source": "https://github.com/NixOS/nixpkgs/pull/609097",
           "url": "https://github.com/NixOS/nixpkgs/pull/609097",
           "file": "patches/nixpkgs/pr-609097.patch",
@@ -287,7 +280,7 @@
           "head": "53c017ca6401cf84fd53f1c647e053de3bd109dd"
         }
       ],
-      "diff": "81d8b79c7d4bda324b3bfb95bead5ba23ba022323b77e9d06281c395e7b38dea"
+      "diff": "afc27d9eddcea2081a8f7652aec8d0d8580b38d0ddcff5a5633a132ad0eb8b9a"
     }
   },
   "nvf": {

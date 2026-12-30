@@ -27,17 +27,17 @@ in
             general = {
               hide_cursor = true;
               ignore_empty_input = true;
+              compositor_fade = true;
             };
             bezier = [
-              "easeOut, 0.61, 1, 0.88, 1"
-              "easeIn, 0.12, 0, 0.39, 0"
+              "almostLinear, 0.5, 0.5, 0.75, 1"
             ];
             animations = {
               inherit (land.hlConfig.animations) enabled;
 
               animation = [
-                "fadeIn, 1, 3, easeIn"
-                "fadeOut, 1, 3, easeOut"
+                "fadeIn, 1, 2, almostLinear"
+                "fadeOut, 1, 2, almostLinear"
               ];
             };
             background = [
@@ -62,6 +62,7 @@ in
                 outer_color = "0xff1a1b26";
                 inner_color = "0xff1a1b26";
                 font_color = "0xffc8d3f6";
+                capslock_color = "0xffff966c";
                 placeholder_text = "Password..."; # Text rendered when empty
                 fail_text = "Incorrect.";
                 font_family = "monospace Bold Italic";
@@ -87,7 +88,7 @@ in
               }
               {
                 monitor = land.defaultMonitor;
-                text = ''cmd[update:18000000] echo "$(date +'%A, %-d %B')"'';
+                text = ''cmd[update:60000] echo "$(date +'%A, %-d %B')"'';
                 color = "0xffc8d3f5";
                 font_size = 24;
                 font_family = "monospace Bold";
