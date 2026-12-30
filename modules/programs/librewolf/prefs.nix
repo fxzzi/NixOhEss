@@ -81,7 +81,7 @@ let
 
     # enable webrender-compositor, can help with power usage
     # FIXME: enable unconditionally once hyprland 0.58.0
-    "gfx.webrender.compositor.force-enabled" = config.cfg.programs.hyprland.useGit;
+    # "gfx.webrender.compositor.force-enabled" = config.cfg.programs.hyprland.useGit;
   };
   # lockPref here means the options will show grayed out in ff.
   jsPrefs = concatMapAttrsStringSep "\n" (
