@@ -28,7 +28,7 @@ in
               follow = "mouse";
               width = "(224,512)";
               origin = "top-right";
-              offset = "(11,6)";
+              offset = "(10,6)";
               notification_limit = 0;
               progress_bar = true;
               progress_bar_height = 8;
