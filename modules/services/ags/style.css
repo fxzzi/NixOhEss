@@ -1,9 +1,6 @@
 @import url("colors_ags.css");
 
 * {
-  transition:
-    color ease-in-out 0.25s,
-    background ease-in-out 0.25s;
   padding: unset;
   margin: unset;
 }
@@ -11,7 +8,9 @@
 .bar,
 .wall-picker,
 .power-menu,
-.polkit {
+.polkit,
+menu,
+tooltip {
   font: 15px monospace;
   font-weight: 600;
   color: @foreground;
@@ -34,12 +33,29 @@ button {
 menu {
   margin: 4px;
   padding: 6px;
+  background: @background;
+  border: 2px solid @color0;
+  border-radius: 6px;
 }
 menu separator {
   margin: 6px 0;
+  background: @color0;
 }
 menu menuitem {
   padding: 4px 6px;
+  border-radius: 4px;
+}
+menu menuitem:hover {
+  background: alpha(@color4, 0.15);
+}
+
+scrollbar slider {
+  background: @color8;
+}
+
+selection {
+  color: @foreground;
+  background: alpha(@color4, 0.5);
 }
 
 /* bar */
@@ -53,7 +69,6 @@ menu menuitem {
 .bar button {
   min-width: 0;
   min-height: 0;
-  padding: 0;
 }
 
 .bar separator {
@@ -85,7 +100,6 @@ menu menuitem {
 
 .workspaces button:hover {
   color: @color4;
-  background: transparent;
 }
 
 .icon {

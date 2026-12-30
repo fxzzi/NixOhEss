@@ -22,7 +22,7 @@ for _, a in ipairs({
 	{ "fadeShadow", 1.2, "almostLinear" },
 	{ "fadeDim", 1.2, "almostLinear" },
 	{ "fadeLayers", 1.4, "linear" },
-	{ "fadePopups", 2, "linear" },
+	{ "fadePopups", 1.2, "linear" },
 	{ "border", 2.5, "easeOutQuint" },
 	{ "specialWorkspace", 3, "snappy", "fade" },
 	{ "zoomFactor", 4, "snappy" },
