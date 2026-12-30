@@ -133,10 +133,19 @@ diff --git a/src/config/lua/bindings/LuaBindingsConfigRules.cpp b/src/config/lua
           [](ILuaConfigValue* v, CMonitorRuleParser& p) {
               p.rule().m_sdrEotf = NTransferFunction::fromString(*sc<const Config::STRING*>(v->data()));
               return true;
+@@ -132,7 +132,7 @@
+          }},
+         {"icc", []() -> ILuaConfigValue* { return new CLuaConfigString(STRVAL_EMPTY); },
+          [](ILuaConfigValue* v, CMonitorRuleParser& p) { return p.parseICC(*sc<const Config::STRING*>(v->data())); }},
+-        {"supports_wide_color", []() -> ILuaConfigValue* { return new CLuaConfigInt(0, -1, 1); },
++        {"supports_wide_color", []() -> ILuaConfigValue* { return new CLuaConfigInt(0, -1, 2); },
+          [](ILuaConfigValue* v, CMonitorRuleParser& p) {
+              p.rule().m_supportsWideColor = sc<int>(*sc<const Config::INTEGER*>(v->data()));
+              return true;
 diff --git a/src/config/shared/monitor/MonitorRule.hpp b/src/config/shared/monitor/MonitorRule.hpp
 --- a/src/config/shared/monitor/MonitorRule.hpp
 +++ b/src/config/shared/monitor/MonitorRule.hpp
-@@ -49,7 +49,7 @@
+@@ -49,13 +49,13 @@
          std::string                  m_mirrorOf      = "";
          bool                         m_enable10bit   = false;
          NCMType::eCMType             m_cmType        = NCMType::CM_SRGB;
@@ -145,6 +154,13 @@ diff --git a/src/config/shared/monitor/MonitorRule.hpp b/src/config/shared/monit
          float                        m_sdrSaturation = 1.F; // SDR -> HDR
          float                        m_sdrBrightness = 1.F; // SDR -> HDR
          Desktop::CReservedArea       m_reservedArea;
+         std::string                  m_iccFile;
+ 
+-        int                          m_supportsWideColor = 0;    // 0 - auto, 1 - force enable, -1 - force disable
++        int                          m_supportsWideColor = 0;    // 0 - auto, 1 - force enable, 2 - force enable and always signal BT2020, -1 - force disable
+         int                          m_supportsHDR       = 0;    // 0 - auto, 1 - force enable, -1 - force disable
+         float                        m_sdrMinLuminance   = 0.2F; // SDR -> HDR
+         int                          m_sdrMaxLuminance   = 80;   // SDR -> HDR
 diff --git a/src/config/values/ConfigValues.cpp b/src/config/values/ConfigValues.cpp
 --- a/src/config/values/ConfigValues.cpp
 +++ b/src/config/values/ConfigValues.cpp
@@ -561,26 +577,26 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 -    // Monitor considers only FSMODE_FULLSCREEN as FS
 -    if (Fullscreen::controller()->getFullscreenModes(m_self.lock()).internal != Fullscreen::FSMODE_FULLSCREEN) {
 -        reasons |= SC_WINDOWED;
+-        if (!full)
+-            return reasons;
+-    }
+-
+-    if (m_activeSpecialWorkspace) {
+-        reasons |= SC_SPECIAL;
 +    if (PWORKSPACE->m_alpha->value() != 1.f) {
 +        reasons |= SC_ALPHA;
          if (!full)
              return reasons;
      }
  
--    if (m_activeSpecialWorkspace) {
--        reasons |= SC_SPECIAL;
+-    if (Notification::overlay()->hasAny()) {
+-        reasons |= SC_NOTIFICATION;
 +    if (PWORKSPACE->m_renderOffset->value() != Vector2D{}) {
 +        reasons |= SC_OFFSET;
          if (!full)
              return reasons;
      }
  
--    if (Notification::overlay()->hasAny()) {
--        reasons |= SC_NOTIFICATION;
--        if (!full)
--            return reasons;
--    }
--
 -    if (ErrorOverlay::overlay()->active() && Desktop::focusState()->monitor() == m_self) {
 -        reasons |= SC_ERRORBAR;
 +    // Monitor considers only FSMODE_FULLSCREEN as FS
@@ -626,18 +642,6 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 +    if (!Render::renderer()->shouldUseOverlay(m_self.lock(), PWORKSPACE, true)) {
 +        if (m_activeSpecialWorkspace) {
 +            reasons |= SC_SPECIAL;
-+            if (!full)
-+                return reasons;
-+        }
-+
-+        if (Notification::overlay()->hasAny()) {
-+            reasons |= SC_NOTIFICATION;
-+            if (!full)
-+                return reasons;
-+        }
-+
-+        if (ErrorOverlay::overlay()->active() && Desktop::focusState()->monitor() == m_self) {
-+            reasons |= SC_ERRORBAR;
              if (!full)
                  return reasons;
          }
@@ -646,6 +650,18 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 -    for (auto const& fadeout : Desktop::fadingOutState()->fadeouts()) {
 -        if (!fadeout || fadeout->monitor() != m_self || fadeout->plane() < Desktop::eFadeoutPlane::FADEOUT_PLANE_WINDOW_OVER_FULLSCREEN)
 -            continue;
++        if (Notification::overlay()->hasAny()) {
++            reasons |= SC_NOTIFICATION;
++            if (!full)
++                return reasons;
++        }
++
++        if (ErrorOverlay::overlay()->active() && Desktop::focusState()->monitor() == m_self) {
++            reasons |= SC_ERRORBAR;
++            if (!full)
++                return reasons;
++        }
++
 +        if (PROTO::data->dndActive()) {
 +            reasons |= SC_DND;
 +            if (!full)
@@ -685,7 +701,10 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 +        for (auto const& w : Desktop::windowState()->windows()) {
 +            if (w == PCANDIDATE || !w->mapped() || !w->acceptsInput() || !w->alphaNonZero())
 +                continue;
-+
+ 
+-        reasons |= SC_WORKSPACES;
+-        if (!full)
+-            return reasons;
 +            if (w->m_workspace == PCANDIDATE->m_workspace && w->isFloating() && w->isAllowedOverFullscreen() && w->presentation().intersectsMonitor(m_self.lock())) {
 +                reasons |= SC_FLOAT;
 +                if (!full)
@@ -696,10 +715,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
 +        for (auto const& ws : State::Workspace::state()->workspaces()) {
 +            if (ws->m_alpha->value() <= 0.F || ws->type() != Workspace::eWorkspaceType::SPECIAL || ws->m_monitor != m_self)
 +                continue;
- 
--        reasons |= SC_WORKSPACES;
--        if (!full)
--            return reasons;
++
 +            reasons |= SC_WORKSPACES;
 +            if (!full)
 +                return reasons;
@@ -755,7 +771,31 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  
      // if swapchain in DS is an 8-bit format whilst we are configured for 10-bit, we may see a visible flicker
      // when leaving DS. Update the swapchain format here before any further rendering to avoid that
-@@ -2466,10 +2491,7 @@
+@@ -2317,7 +2342,8 @@
+ bool CMonitor::supportsWideColor() {
+     switch (m_supportsWideColor) {
+         case -1: return false;
+-        case 1: return true;
++        case 1:
++        case 2: return true;
+         default: return m_output->parsedEDID.supportsBT2020;
+     }
+ }
+@@ -2355,6 +2381,13 @@
+ }
+ 
+ bool CMonitor::wantsWideColor() {
++    // some monitors claim BT2020 support but ignore it in SDR, so wide CM looks washed out.
++    // they can still blank whenever BT2020 gets toggled though, e.g. when switching to HDR.
++    // always sending it avoids that, which may let certain monitor / gpu combos switch
++    // between SDR and HDR without a full blank.
++    if (m_supportsWideColor == 2)
++        return true;
++
+     const auto& DESC = m_imageDescription->value();
+     return supportsWideColor() && (wantsHDR() || (DESC.primariesNameSet && DESC.primariesNamed == CM_PRIMARIES_BT2020));
+ }
+@@ -2466,10 +2499,7 @@
  
  static bool isCompatibleTF(eTransferFunction sourceTF, eTransferFunction targetTF) {
      static auto PNONSHADER = CConfigValue<Config::INTEGER>("render:non_shader_cm");
@@ -766,7 +806,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
          || (*PNONSHADER == CM_NS_ONDEMAND                                                                                               // FIXME incorrect but good enough for DS
              && (sourceTF == NColorManagement::CM_TRANSFER_FUNCTION_GAMMA22 || sourceTF == NColorManagement::CM_TRANSFER_FUNCTION_SRGB)  //
              && (targetTF == NColorManagement::CM_TRANSFER_FUNCTION_GAMMA22 || targetTF == NColorManagement::CM_TRANSFER_FUNCTION_SRGB)) //
-@@ -2652,11 +2674,11 @@
+@@ -2652,11 +2682,11 @@
      return m_owner->m_output->test();
  }
  
@@ -780,7 +820,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
      const auto& STATE   = m_owner->m_output->state->state();
      const auto& MODE    = STATE.mode ? STATE.mode : STATE.customMode;
      if (!MODE) {
-@@ -2664,16 +2686,28 @@
+@@ -2664,16 +2694,28 @@
          return true;
      }
  
@@ -812,7 +852,7 @@ diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
  void CMonitorState::applyModeWithSwapchain(const SP<Aquamarine::SOutputMode>& mode) {
      m_owner->m_output->state->setMode(mode);
      updateSwapchain();
-@@ -2734,7 +2768,7 @@
+@@ -2734,7 +2776,7 @@
      const auto& cached = m_cachedInternalDescription->value();
  
      // HDR

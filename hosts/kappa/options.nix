@@ -127,6 +127,9 @@
               -- set the profile in my monitor OSD to srgb. This clamps the colours
               -- to srgb perfectly without Hyprland needing to step in.
               cm = "srgb",
+              -- always signal BT2020, avoids a blank when toggling HDR. This
+              -- monitor does nothing with the BT2020 flag in SDR, so it's safe.
+              supports_wide_color = 2,
               -- Ujin recommended this so it's what i'm using
               sdr_min_luminance = 0.005,
               -- in essence, set the brightness of SDR windows.

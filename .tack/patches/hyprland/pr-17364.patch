@@ -1,0 +1,54 @@
+diff --git a/src/config/lua/bindings/LuaBindingsConfigRules.cpp b/src/config/lua/bindings/LuaBindingsConfigRules.cpp
+index 125d626e150..5090ac9b06b 100644
+--- a/src/config/lua/bindings/LuaBindingsConfigRules.cpp
++++ b/src/config/lua/bindings/LuaBindingsConfigRules.cpp
+@@ -132,7 +132,7 @@ namespace {
+          }},
+         {"icc", []() -> ILuaConfigValue* { return new CLuaConfigString(STRVAL_EMPTY); },
+          [](ILuaConfigValue* v, CMonitorRuleParser& p) { return p.parseICC(*sc<const Config::STRING*>(v->data())); }},
+-        {"supports_wide_color", []() -> ILuaConfigValue* { return new CLuaConfigInt(0, -1, 1); },
++        {"supports_wide_color", []() -> ILuaConfigValue* { return new CLuaConfigInt(0, -1, 2); },
+          [](ILuaConfigValue* v, CMonitorRuleParser& p) {
+              p.rule().m_supportsWideColor = sc<int>(*sc<const Config::INTEGER*>(v->data()));
+              return true;
+diff --git a/src/config/shared/monitor/MonitorRule.hpp b/src/config/shared/monitor/MonitorRule.hpp
+index b5ebb4823c4..57bd29b4259 100644
+--- a/src/config/shared/monitor/MonitorRule.hpp
++++ b/src/config/shared/monitor/MonitorRule.hpp
+@@ -55,7 +55,7 @@ namespace Config {
+         Desktop::CReservedArea       m_reservedArea;
+         std::string                  m_iccFile;
+ 
+-        int                          m_supportsWideColor = 0;    // 0 - auto, 1 - force enable, -1 - force disable
++        int                          m_supportsWideColor = 0;    // 0 - auto, 1 - force enable, 2 - force enable and always signal BT2020, -1 - force disable
+         int                          m_supportsHDR       = 0;    // 0 - auto, 1 - force enable, -1 - force disable
+         float                        m_sdrMinLuminance   = 0.2F; // SDR -> HDR
+         int                          m_sdrMaxLuminance   = 80;   // SDR -> HDR
+diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
+index ee0c5c6f94a..3adac368ae1 100644
+--- a/src/output/Monitor.cpp
++++ b/src/output/Monitor.cpp
+@@ -2317,7 +2317,8 @@ void CMonitor::onCursorMovedOnMonitor() {
+ bool CMonitor::supportsWideColor() {
+     switch (m_supportsWideColor) {
+         case -1: return false;
+-        case 1: return true;
++        case 1:
++        case 2: return true;
+         default: return m_output->parsedEDID.supportsBT2020;
+     }
+ }
+@@ -2355,6 +2356,13 @@ float CMonitor::maxCLL() {
+ }
+ 
+ bool CMonitor::wantsWideColor() {
++    // some monitors claim BT2020 support but ignore it in SDR, so wide CM looks washed out.
++    // they can still blank whenever BT2020 gets toggled though, e.g. when switching to HDR.
++    // always sending it avoids that, which may let certain monitor / gpu combos switch
++    // between SDR and HDR without a full blank.
++    if (m_supportsWideColor == 2)
++        return true;
++
+     const auto& DESC = m_imageDescription->value();
+     return supportsWideColor() && (wantsHDR() || (DESC.primariesNameSet && DESC.primariesNamed == CM_PRIMARIES_BT2020));
+ }
