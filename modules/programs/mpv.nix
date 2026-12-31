@@ -8,8 +8,6 @@ let
   inherit (lib)
     mkEnableOption
     mkIf
-    mkOption
-    types
     generators
     concatStringsSep
     ;
@@ -20,14 +18,7 @@ let
   vrr = hlConfig.misc.vrr != 0;
 in
 {
-  options.cfg.programs.mpv = {
-    enable = mkEnableOption "mpv";
-    targetPeak = mkOption {
-      type = types.nullOr types.ints.positive;
-      default = null;
-      description = "Display peak brightness in nits for HDR video. Only applied when Hyprland direct scanout is 1 or 3.";
-    };
-  };
+  options.cfg.programs.mpv.enable = mkEnableOption "mpv";
   config = mkIf cfg.enable {
     hj = {
       packages = [
@@ -43,9 +34,6 @@ in
           value = {
             globalSection = {
               save-position-on-quit = "yes";
-              # dim subs in hdr
-              image-subs-hdr-peak = 5000;
-              sub-hdr-peak = 150;
               hwdec = "vulkan,auto";
               video-sync = if vrr then "audio" else "display-resample";
               volume-max = 150;
@@ -70,6 +58,15 @@ in
                 profile-cond = ''get("video-params/gamma") == "pq" or get("video-params/gamma") == "hlg"'';
                 profile-restore = "copy";
                 target-colorspace-hint-mode = "target";
+              };
+              # dim subs, only on hdr output
+              hdr-subs = {
+                profile-cond = ''get("video-target-params/gamma") == "pq"'';
+                profile-restore = "copy";
+                # must be above the display peak to do anything, higher is dimmer
+                image-subs-hdr-peak = 5000;
+                # text subs + osd, in nits
+                sub-hdr-peak = 150;
               };
               downmix-multichannel = {
                 profile-cond = ''get("audio-params/channel-count", 0) > 2'';

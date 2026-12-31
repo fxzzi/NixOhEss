@@ -75,10 +75,7 @@
       };
       lutris.enable = true;
       adb.enable = true;
-      mpv = {
-        enable = true;
-        targetPeak = 1530;
-      };
+      mpv.enable = true;
       obs-studio.enable = true;
       thunar = {
         enable = true;
