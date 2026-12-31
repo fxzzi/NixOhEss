@@ -106,7 +106,32 @@ in
             lua.enable = true;
             markdown = {
               enable = true;
-              extensions.render-markdown-nvim.enable = true;
+              extensions.render-markdown-nvim = {
+                enable = true;
+                setupOpts = {
+                  html.comment.conceal = false;
+                  sign.enabled = false;
+                  heading = {
+                    width = "block";
+                    right_pad = 2;
+                  };
+                  code = {
+                    width = "block";
+                    left_pad = 1;
+                    right_pad = 2;
+                  };
+                  win_options = {
+                    linebreak = {
+                      default = true;
+                      rendered = true;
+                    };
+                    breakindent = {
+                      default = true;
+                      rendered = true;
+                    };
+                  };
+                };
+              };
             };
             nix = {
               enable = true;
@@ -153,6 +178,12 @@ in
               setupOpts = {
                 flavour = "mocha";
                 transparent_background = true;
+                # not exposed by nvf
+                integrations.render_markdown = true;
+                # the integration uses mantle, which wallust sets to the background
+                custom_highlights = mkLuaInline ''
+                  function(c) return { RenderMarkdownCode = { bg = c.surface0 } } end
+                '';
                 # float.transparent = true;
                 color_overrides.mocha = mkIf wallust (mkLuaInline ''
                   (function()

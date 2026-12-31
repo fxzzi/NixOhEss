@@ -8,15 +8,32 @@ let
   inherit (lib)
     mkEnableOption
     mkIf
+    mkOption
+    optionalAttrs
+    types
     generators
     concatStringsSep
     ;
 
-  vrr = config.cfg.programs.hyprland.hlConfig.misc.vrr != 0;
+  cfg = config.cfg.programs.mpv;
+  inherit (config.cfg.programs.hyprland) hlConfig;
+
+  vrr = hlConfig.misc.vrr != 0;
+  directScanout = builtins.elem hlConfig.render.direct_scanout [
+    1
+    3
+  ];
 in
 {
-  options.cfg.programs.mpv.enable = mkEnableOption "mpv";
-  config = mkIf config.cfg.programs.mpv.enable {
+  options.cfg.programs.mpv = {
+    enable = mkEnableOption "mpv";
+    targetPeak = mkOption {
+      type = types.nullOr types.ints.positive;
+      default = null;
+      description = "Display peak brightness in nits for HDR video. Only applied when Hyprland direct scanout is 1 or 3.";
+    };
+  };
+  config = mkIf cfg.enable {
     hj = {
       packages = [
         (pkgs.mpv.override {
@@ -53,10 +70,15 @@ in
             sections = {
               # target mode follows hyprland's SDR description and never triggers
               # auto HDR, so pass HDR through and let hyprland tonemap
+              # if HDR isn't supported then MPV will automatically tonemap to SDR
               hdr = {
                 profile-cond = ''get("video-params/gamma") == "pq" or get("video-params/gamma") == "hlg"'';
                 profile-restore = "copy";
                 target-colorspace-hint-mode = "source";
+              }
+              # hyprland doesn't tonemap under direct scanout, so mpv has to
+              // optionalAttrs (directScanout && cfg.targetPeak != null) {
+                target-peak = cfg.targetPeak;
               };
               downmix-multichannel = {
                 profile-cond = ''get("audio-params/channel-count", 0) > 2'';
