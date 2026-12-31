@@ -80,6 +80,8 @@ patches = [
   "https://github.com/hyprwm/Hyprland/pull/17364",
   # add prefer_hdr window rule, nuke hdredid
   "https://github.com/hyprwm/Hyprland/pull/17371",
+  # actions: keep fullscreen on workspace move
+  "https://github.com/hyprwm/Hyprland/pull/17372",
 ]
 
 [inputs.niqspkgs]

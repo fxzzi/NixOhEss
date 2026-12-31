@@ -120,7 +120,15 @@ diff --git a/src/Compositor.cpp b/src/Compositor.cpp
 diff --git a/src/actions/Actions.cpp b/src/actions/Actions.cpp
 --- a/src/actions/Actions.cpp
 +++ b/src/actions/Actions.cpp
-@@ -961,6 +961,8 @@
+@@ -432,6 +432,7 @@
+         Fullscreen::controller()->setFullscreenMode(window, FULLSCREENMODE);
+ 
+         POLDWS->rememberFocusedWindow(POLDWS->getFirstWindow());
++        ws->rememberFocusedWindow(window);
+ 
+         if (ws->type() == Workspace::eWorkspaceType::SPECIAL)
+             pMonitor->setSpecialWorkspace(ws);
+@@ -961,6 +962,8 @@
              parsePropTrivial(PWINDOW->m_ruleApplicator->noVRR(), VAL);
          else if (PROP == "no_auto_hdr")
              parsePropTrivial(PWINDOW->m_ruleApplicator->noAutoHDR(), VAL);
@@ -129,7 +137,7 @@ diff --git a/src/actions/Actions.cpp b/src/actions/Actions.cpp
          else if (PROP == "persistent_size")
              parsePropTrivial(PWINDOW->m_ruleApplicator->persistentSize(), VAL);
          else if (PROP == "stay_focused")
-@@ -1111,10 +1113,8 @@
+@@ -1111,10 +1114,8 @@
          Pointer::pointerController()->warpTo(middle);
      }
  
