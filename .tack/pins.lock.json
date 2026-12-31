@@ -89,7 +89,7 @@
   "clankerpatches": {
     "type": "fixed",
     "url": "https://github.com/fxzzi/open-gpu-kernel-modules/compare/vulkan...621.73.07-clankerpatches.patch",
-    "sha256": "sha256-6+Dz88DhV7XPZVeI8NFjhZUVJpY2kw2Z0c8RVOgq3zA=",
+    "sha256": "sha256-lx1c5HGEuYDtTOquUOXppCbqGttCR/Rjpq5t6QCunGg=",
     "unpack": "file"
   },
   "creamlinux": {
@@ -134,8 +134,8 @@
     "narHash": "sha256-JLoH60hU9bjegREaFAsTSgbQoul0QuN018/eQr8ijsI=",
     "lastModified": 1798589431,
     "patched": {
-      "path": "/nix/store/cgrfzrrza5lzx2fh0dq6ib2kdjklfzj9-source",
-      "narHash": "sha256-15xs9DKmiksXASFaieoDu+0F4aceh/JdZ9ZQ99bLjZE=",
+      "path": "/nix/store/4f8mffj9wvrgvm9szb3q6y5lxz2fmswp-source",
+      "narHash": "sha256-FpKIB7Kw6J+7B4meLoKICngxWfrAgqCdFRMX/REAyAs=",
       "lastModified": 1798589431,
       "patches": [
         {
@@ -186,9 +186,16 @@
           "file": "patches/hyprland/pr-17364.patch",
           "sha256": "030f4950611cd385be56f1ab2b9d9846722e9d95822ce8f025183f195356331d",
           "head": "c8e0580008d17ee98e2af56ff2377cbf34acd3c3"
+        },
+        {
+          "source": "https://github.com/hyprwm/Hyprland/pull/17371",
+          "url": "https://github.com/hyprwm/Hyprland/pull/17371",
+          "file": "patches/hyprland/pr-17371.patch",
+          "sha256": "a3dca444cde7452c2a57bf3d2df404cfdae610e1d3fab5baa88690719c7ca6eb",
+          "head": "f415293b6e94395c2f824d50bb44585aed304610"
         }
       ],
-      "diff": "f8b32ec405e81e296a34998fca91969d9252f366b1f4dcda7adce2d8874c8bd9"
+      "diff": "db935aa29f3990079e639947748499bb63d8bceb7321c9595dc54b3877c66ebf"
     }
   },
   "hyprutils": {

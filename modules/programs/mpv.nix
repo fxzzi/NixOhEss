@@ -9,7 +9,6 @@ let
     mkEnableOption
     mkIf
     mkOption
-    optionalAttrs
     types
     generators
     concatStringsSep
@@ -19,10 +18,6 @@ let
   inherit (config.cfg.programs.hyprland) hlConfig;
 
   vrr = hlConfig.misc.vrr != 0;
-  directScanout = builtins.elem hlConfig.render.direct_scanout [
-    1
-    3
-  ];
 in
 {
   options.cfg.programs.mpv = {
@@ -65,20 +60,16 @@ in
               sub-font = "sans-serif";
               sub-scale-with-window = "yes";
               cursor-autohide = 1000;
+              # pass SDR content straight through to Hyprland as SDR
+              target-colorspace-hint-mode = "source";
             };
 
             sections = {
-              # target mode follows hyprland's SDR description and never triggers
-              # auto HDR, so pass HDR through and let hyprland tonemap
-              # if HDR isn't supported then MPV will automatically tonemap to SDR
+              # let mpv tonemap HDR content, instead of passing it straight through to Hyprland
               hdr = {
                 profile-cond = ''get("video-params/gamma") == "pq" or get("video-params/gamma") == "hlg"'';
                 profile-restore = "copy";
-                target-colorspace-hint-mode = "source";
-              }
-              # hyprland doesn't tonemap under direct scanout, so mpv has to
-              // optionalAttrs (directScanout && cfg.targetPeak != null) {
-                target-peak = cfg.targetPeak;
+                target-colorspace-hint-mode = "target";
               };
               downmix-multichannel = {
                 profile-cond = ''get("audio-params/channel-count", 0) > 2'';

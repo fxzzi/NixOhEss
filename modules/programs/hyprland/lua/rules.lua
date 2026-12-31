@@ -24,6 +24,12 @@ hl.window_rule({
 	idle_inhibit = "fullscreen",
 })
 
+-- so that mpv knows if we have HDR
+hl.window_rule({
+	match = { class = "mpv" },
+	prefer_hdr = true,
+})
+
 hl.window_rule({ match = { class = "atril" }, idle_inhibit = "focus" })
 
 -- oled flicker is annoying on some apps

@@ -78,6 +78,8 @@ patches = [
   "https://github.com/hyprwm/Hyprland/pull/17358",
   # monitor: allow supports_wide_color to always signal BT2020
   "https://github.com/hyprwm/Hyprland/pull/17364",
+  # add prefer_hdr window rule, nuke hdredid
+  "https://github.com/hyprwm/Hyprland/pull/17371",
 ]
 
 [inputs.niqspkgs]

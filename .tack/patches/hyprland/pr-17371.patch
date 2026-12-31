@@ -1,0 +1,333 @@
+diff --git a/src/Compositor.cpp b/src/Compositor.cpp
+index 7dadb977c83..ce3f17c03b6 100644
+--- a/src/Compositor.cpp
++++ b/src/Compositor.cpp
+@@ -854,7 +854,7 @@ PImageDescription CCompositor::getHDRImageDescription() {
+     if (MONITORS.size() != 1 || !MONITORS[0]->m_output || !MONITORS[0]->m_output->parsedEDID.hdrMetadata.has_value())
+         return DEFAULT_HDR_IMAGE_DESCRIPTION;
+ 
+-    return MONITORS[0]->getHDRImageDescription(NCMType::CM_HDR);
++    return MONITORS[0]->getHDRImageDescription();
+ }
+ 
+ bool CCompositor::shouldChangePreferredImageDescription() {
+diff --git a/src/actions/Actions.cpp b/src/actions/Actions.cpp
+index a0b4b143ccc..35f65a01f28 100644
+--- a/src/actions/Actions.cpp
++++ b/src/actions/Actions.cpp
+@@ -961,6 +961,8 @@ ActionResult Actions::setProp(const std::string& PROP, const std::string& VAL, s
+             parsePropTrivial(PWINDOW->m_ruleApplicator->noVRR(), VAL);
+         else if (PROP == "no_auto_hdr")
+             parsePropTrivial(PWINDOW->m_ruleApplicator->noAutoHDR(), VAL);
++        else if (PROP == "prefer_hdr")
++            parsePropTrivial(PWINDOW->m_ruleApplicator->preferHDR(), VAL);
+         else if (PROP == "persistent_size")
+             parsePropTrivial(PWINDOW->m_ruleApplicator->persistentSize(), VAL);
+         else if (PROP == "stay_focused")
+diff --git a/src/config/values/ConfigValues.cpp b/src/config/values/ConfigValues.cpp
+index b25a07c01fa..a6401f0c40d 100644
+--- a/src/config/values/ConfigValues.cpp
++++ b/src/config/values/ConfigValues.cpp
+@@ -689,8 +689,8 @@ std::vector<SP<IValue>> Values::getConfigValues() {
+                 {.min = 0, .max = 2, .map = OptionMap{{"disable", 0}, {"enable", 1}, {"auto", 2}}}),
+         MS<Bool>("render:cm_enabled", "Enable Color Management pipelines (requires restart to fully take effect)", true),
+         MS<Bool>("render:send_content_type", "Report content type to allow monitor profile autoswitch", true),
+-        MS<Int>("render:cm_auto_hdr", "Auto-switch to hdr mode when fullscreen app is in hdr. 3, 4 (prefer_*) also make hdr the app's preferred description", 1,
+-                {.min = 0, .max = 4, .map = OptionMap{{"disable", 0}, {"hdr", 1}, {"hdredid", 2}, {"prefer_hdr", 3}, {"prefer_hdredid", 4}}}),
++        MS<Int>("render:cm_auto_hdr", "Auto-switch to hdr mode when fullscreen app is in hdr. 3 (prefer_hdr) also makes hdr the app's preferred description", 1,
++                {.min = 0, .max = 4, .map = OptionMap{{"disable", 0}, {"hdr", 1}, {"hdredid", 1}, {"prefer_hdr", 3}, {"prefer_hdredid", 3}}}),
+         MS<Bool>("render:new_render_scheduling", "enable new render scheduling, which should improve FPS on underpowered devices.", false),
+         MS<Bool>("render:async_commit", "Submit eligible output commits asynchronously.", false),
+         MS<Int>("render:non_shader_cm", "Enable CM without shader.", 3, {.min = 0, .max = 3, .map = OptionMap{{"disable", 0}, {"always", 1}, {"ondemand", 2}, {"ignore", 3}}}),
+diff --git a/src/desktop/rule/windowRule/WindowRule.cpp b/src/desktop/rule/windowRule/WindowRule.cpp
+index 266825efb6a..9b43fddb483 100644
+--- a/src/desktop/rule/windowRule/WindowRule.cpp
++++ b/src/desktop/rule/windowRule/WindowRule.cpp
+@@ -265,6 +265,7 @@ static std::expected<WindowRuleEffectValue, std::string> parseWindowRuleEffect(C
+         case WINDOW_RULE_EFFECT_NO_SCREEN_SHARE:
+         case WINDOW_RULE_EFFECT_NO_VRR:
+         case WINDOW_RULE_EFFECT_NO_AUTO_HDR:
++        case WINDOW_RULE_EFFECT_PREFER_HDR:
+         case WINDOW_RULE_EFFECT_CONFINE_POINTER:
+         case WINDOW_RULE_EFFECT_NO_XDG_DRAGS:
+         case WINDOW_RULE_EFFECT_STAY_FOCUSED: return truthy(raw);
+diff --git a/src/desktop/rule/windowRule/WindowRuleApplicator.cpp b/src/desktop/rule/windowRule/WindowRuleApplicator.cpp
+index e33dd5e8e50..46912bd4658 100644
+--- a/src/desktop/rule/windowRule/WindowRuleApplicator.cpp
++++ b/src/desktop/rule/windowRule/WindowRuleApplicator.cpp
+@@ -78,6 +78,7 @@ std::unordered_set<CWindowRuleEffectContainer::storageType> CWindowRuleApplicato
+                                std::pair{std::ref(m_noScreenShare), [this] { return noScreenShareEffect(); }},
+                                std::pair{std::ref(m_noVRR), [this] { return noVRREffect(); }},
+                                std::pair{std::ref(m_noAutoHDR), [this] { return noAutoHDREffect(); }},
++                               std::pair{std::ref(m_preferHDR), [this] { return preferHDREffect(); }},
+                                std::pair{std::ref(m_tonemap), [this] { return tonemapEffect(); }},
+                                std::pair{std::ref(m_persistentSize), [this] { return persistentSizeEffect(); }},
+                                std::pair{std::ref(m_stayFocused), [this] { return stayFocusedEffect(); }},
+@@ -421,6 +422,11 @@ CWindowRuleApplicator::SRuleResult CWindowRuleApplicator::applyDynamicRule(const
+                 m_noAutoHDR.second |= rule->getPropertiesMask();
+                 break;
+             }
++            case WINDOW_RULE_EFFECT_PREFER_HDR: {
++                m_preferHDR.first.set(std::get<bool>(value), Types::PRIORITY_WINDOW_RULE);
++                m_preferHDR.second |= rule->getPropertiesMask();
++                break;
++            }
+             case WINDOW_RULE_EFFECT_TONEMAP: {
+                 m_tonemap.first.set(std::get<int64_t>(value), Types::PRIORITY_WINDOW_RULE);
+                 m_tonemap.second |= rule->getPropertiesMask();
+diff --git a/src/desktop/rule/windowRule/WindowRuleApplicator.hpp b/src/desktop/rule/windowRule/WindowRuleApplicator.hpp
+index e6d9df9d548..f39f34eaa48 100644
+--- a/src/desktop/rule/windowRule/WindowRuleApplicator.hpp
++++ b/src/desktop/rule/windowRule/WindowRuleApplicator.hpp
+@@ -122,6 +122,7 @@ namespace Desktop::Rule {
+         DEFINE_PROP(bool, noScreenShare, false, WINDOW_RULE_EFFECT_NO_SCREEN_SHARE)
+         DEFINE_PROP(bool, noVRR, false, WINDOW_RULE_EFFECT_NO_VRR)
+         DEFINE_PROP(bool, noAutoHDR, false, WINDOW_RULE_EFFECT_NO_AUTO_HDR)
++        DEFINE_PROP(bool, preferHDR, false, WINDOW_RULE_EFFECT_PREFER_HDR)
+         DEFINE_PROP(bool, persistentSize, false, WINDOW_RULE_EFFECT_PERSISTENT_SIZE)
+         DEFINE_PROP(bool, stayFocused, false, WINDOW_RULE_EFFECT_STAY_FOCUSED)
+         DEFINE_PROP(bool, confinePointer, false, WINDOW_RULE_EFFECT_CONFINE_POINTER)
+diff --git a/src/desktop/rule/windowRule/WindowRuleEffectContainer.cpp b/src/desktop/rule/windowRule/WindowRuleEffectContainer.cpp
+index 8c333f83727..3b4f7865ddc 100644
+--- a/src/desktop/rule/windowRule/WindowRuleEffectContainer.cpp
++++ b/src/desktop/rule/windowRule/WindowRuleEffectContainer.cpp
+@@ -75,6 +75,7 @@ static const std::vector<std::string> EFFECT_STRINGS = {
+     "no_screen_share",        //
+     "no_vrr",                 //
+     "no_auto_hdr",            //
++    "prefer_hdr",             //
+     "tonemap",                //
+     "scroll_mouse",           //
+     "scroll_touchpad",        //
+@@ -87,7 +88,7 @@ static const std::vector<std::string> EFFECT_STRINGS = {
+ 
+ // This is here so that if we change the rules, we get reminded to update
+ // the strings.
+-static_assert(WINDOW_RULE_EFFECT_LAST_STATIC == 63);
++static_assert(WINDOW_RULE_EFFECT_LAST_STATIC == 64);
+ 
+ static SP<Config::Values::IValue> boolValue(const char* name, Config::BOOL def = false) {
+     return makeShared<CBoolValue>(name, "", def);
+@@ -173,6 +174,7 @@ CWindowRuleEffectContainer::CWindowRuleEffectContainer() : IEffectContainer<eWin
+     registerStaticEffect(WINDOW_RULE_EFFECT_NO_SCREEN_SHARE, boolValue("no_screen_share"));
+     registerStaticEffect(WINDOW_RULE_EFFECT_NO_VRR, boolValue("no_vrr"));
+     registerStaticEffect(WINDOW_RULE_EFFECT_NO_AUTO_HDR, boolValue("no_auto_hdr"));
++    registerStaticEffect(WINDOW_RULE_EFFECT_PREFER_HDR, boolValue("prefer_hdr"));
+     registerStaticEffect(WINDOW_RULE_EFFECT_TONEMAP, stringValue("tonemap"));
+     registerStaticEffect(WINDOW_RULE_EFFECT_SCROLL_MOUSE, floatValue("scroll_mouse", 1.F, 0.01F, 10.F));
+     registerStaticEffect(WINDOW_RULE_EFFECT_SCROLL_TOUCHPAD, floatValue("scroll_touchpad", 1.F, 0.01F, 10.F));
+diff --git a/src/desktop/rule/windowRule/WindowRuleEffectContainer.hpp b/src/desktop/rule/windowRule/WindowRuleEffectContainer.hpp
+index 8f2f16413e2..ca25975f330 100644
+--- a/src/desktop/rule/windowRule/WindowRuleEffectContainer.hpp
++++ b/src/desktop/rule/windowRule/WindowRuleEffectContainer.hpp
+@@ -67,6 +67,7 @@ namespace Desktop::Rule {
+         WINDOW_RULE_EFFECT_NO_SCREEN_SHARE,
+         WINDOW_RULE_EFFECT_NO_VRR,
+         WINDOW_RULE_EFFECT_NO_AUTO_HDR,
++        WINDOW_RULE_EFFECT_PREFER_HDR,
+         WINDOW_RULE_EFFECT_TONEMAP,
+         WINDOW_RULE_EFFECT_SCROLL_MOUSE,
+         WINDOW_RULE_EFFECT_SCROLL_TOUCHPAD,
+diff --git a/src/helpers/CMType.cpp b/src/helpers/CMType.cpp
+index db2b73172f2..fb823b2ea11 100644
+--- a/src/helpers/CMType.cpp
++++ b/src/helpers/CMType.cpp
+@@ -3,11 +3,15 @@
+ #include <string>
+ #include <unordered_map>
+ 
+-static std::unordered_map<std::string, NCMType::eCMType> const table = {{"auto", NCMType::CM_AUTO},   {"srgb", NCMType::CM_SRGB}, {"wide", NCMType::CM_WIDE},
+-                                                                        {"edid", NCMType::CM_EDID},   {"hdr", NCMType::CM_HDR},   {"hdredid", NCMType::CM_HDR_EDID},
+-                                                                        {"dcip3", NCMType::CM_DCIP3}, {"dp3", NCMType::CM_DP3},   {"adobe", NCMType::CM_ADOBE}};
++static std::unordered_map<std::string, NCMType::eCMType> const table = {{"auto", NCMType::CM_AUTO}, {"srgb", NCMType::CM_SRGB},  {"wide", NCMType::CM_WIDE},
++                                                                        {"edid", NCMType::CM_EDID}, {"hdr", NCMType::CM_HDR},    {"dcip3", NCMType::CM_DCIP3},
++                                                                        {"dp3", NCMType::CM_DP3},   {"adobe", NCMType::CM_ADOBE}};
+ 
+ std::optional<NCMType::eCMType>                                NCMType::fromString(const std::string cmType) {
++    // hdredid was removed
++    if (cmType == "hdredid")
++        return CM_HDR;
++
+     auto it = table.find(cmType);
+     if (it == table.end())
+         return std::nullopt;
+diff --git a/src/helpers/CMType.hpp b/src/helpers/CMType.hpp
+index 67478dd9213..fab84dab881 100644
+--- a/src/helpers/CMType.hpp
++++ b/src/helpers/CMType.hpp
+@@ -11,7 +11,6 @@ namespace NCMType {
+         CM_WIDE,     // wide color gamut, BT2020 primaries
+         CM_EDID,     // primaries from edid (known to be inaccurate)
+         CM_HDR,      // wide color gamut and HDR PQ transfer function
+-        CM_HDR_EDID, // same as CM_HDR with edid primaries
+         CM_DCIP3,    // movie theatre with greenish white point
+         CM_DP3,      // applle P3 variant with blueish white point
+         CM_ADOBE,    // adobe colorspace
+diff --git a/src/ipc/s1/Commands.cpp b/src/ipc/s1/Commands.cpp
+index 04bd4226266..652468851b6 100644
+--- a/src/ipc/s1/Commands.cpp
++++ b/src/ipc/s1/Commands.cpp
+@@ -1733,6 +1733,8 @@ static std::string dispatchGetProp(eHyprCtlOutputFormat format, std::string requ
+         return windowPropToString(PWINDOW->m_ruleApplicator->noVRR());
+     else if (PROP == "no_auto_hdr")
+         return windowPropToString(PWINDOW->m_ruleApplicator->noAutoHDR());
++    else if (PROP == "prefer_hdr")
++        return windowPropToString(PWINDOW->m_ruleApplicator->preferHDR());
+     else if (PROP == "persistent_size")
+         return windowPropToString(PWINDOW->m_ruleApplicator->persistentSize());
+     else if (PROP == "stay_focused")
+diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
+index ee0c5c6f94a..8b5db4ce338 100644
+--- a/src/output/Monitor.cpp
++++ b/src/output/Monitor.cpp
+@@ -494,7 +494,7 @@ void CMonitor::applyCMType(NCMType::eCMType cmType, NTransferFunction::eTF cmSdr
+     m_activeCMType = cmType;
+ 
+     // SDR presets must not carry EDID HDR metadata, or clients see headroom an SDR transfer function can't encode
+-    const bool                                                        hdrPreset           = cmType == NCMType::CM_HDR || cmType == NCMType::CM_HDR_EDID;
++    const bool                                                        hdrPreset           = cmType == NCMType::CM_HDR;
+     auto                                                              oldImageDescription = m_imageDescription;
+     const auto                                                        chosenSdrEotf       = chooseTF(cmSdrEotf);
+ 
+@@ -561,8 +561,7 @@ void CMonitor::applyCMType(NCMType::eCMType cmType, NTransferFunction::eTF cmSdr
+                                                           .maxCLL              = maxCLL,
+                                                           .maxFALL             = maxFALL});
+             break;
+-        case NCMType::CM_HDR:
+-        case NCMType::CM_HDR_EDID: m_imageDescription = getHDRImageDescription(cmType); break;
++        case NCMType::CM_HDR: m_imageDescription = getHDRImageDescription(); break;
+         default: UNREACHABLE();
+     }
+ 
+@@ -593,8 +592,7 @@ bool CMonitor::applyMonitorRuleSoft(Config::CMonitorRule&& pMonitorRule) {
+         switch (m_cmType) {
+             case NCMType::CM_AUTO: m_cmType = m_enabled10bit && supportsWideColor() ? NCMType::CM_WIDE : NCMType::CM_SRGB; break;
+             case NCMType::CM_EDID: m_cmType = m_output->parsedEDID.chromaticityCoords.has_value() ? NCMType::CM_EDID : NCMType::CM_SRGB; break;
+-            case NCMType::CM_HDR:
+-            case NCMType::CM_HDR_EDID: m_cmType = supportsHDR() ? m_cmType : NCMType::CM_SRGB; break;
++            case NCMType::CM_HDR: m_cmType = supportsHDR() ? m_cmType : NCMType::CM_SRGB; break;
+             default: break;
+         }
+ 
+@@ -2385,24 +2383,20 @@ std::optional<NColorManagement::PImageDescription> CMonitor::getAutoHDRImageDesc
+     if (!FS_WINDOW || FS_WINDOW->wlSurface()->resource() != surface || !prefersHDRFor(FS_WINDOW))
+         return {};
+ 
+-    return getHDRImageDescription(getAutoHDRType());
++    return getHDRImageDescription();
+ }
+ 
+-// true when cm_auto_hdr is prefer_hdr or prefer_hdredid and the auto HDR description may be the window's preferred one. window is this monitor's fullscreen window
++// whether the window should be told HDR is preferred, either by cm_auto_hdr (3 or 4) or by the prefer_hdr window rule. window is this monitor's fullscreen window
+ bool CMonitor::prefersHDRFor(PHLWINDOW window) {
+     static const auto PAUTOHDR = CConfigValue<Config::INTEGER>("render:cm_auto_hdr");
+ 
+-    if (!window || *PAUTOHDR < 3 || !supportsHDR() || !m_activeMonitorRule.m_iccFile.empty() || m_cmType == NCMType::CM_HDR || m_cmType == NCMType::CM_HDR_EDID)
++    if (!window || !*PAUTOHDR || !supportsHDR() || !m_activeMonitorRule.m_iccFile.empty() || m_cmType == NCMType::CM_HDR)
+         return false;
+ 
+-    return !window->m_ruleApplicator->noAutoHDR().valueOrDefault();
+-}
+-
+-// CM type auto HDR switches to, EDID primaries for hdredid and prefer_hdredid
+-NCMType::eCMType CMonitor::getAutoHDRType() {
+-    static const auto PAUTOHDR = CConfigValue<Config::INTEGER>("render:cm_auto_hdr");
++    if (window->m_ruleApplicator->noAutoHDR().valueOrDefault())
++        return false;
+ 
+-    return *PAUTOHDR == 2 || *PAUTOHDR == 4 ? NCMType::CM_HDR_EDID : NCMType::CM_HDR;
++    return *PAUTOHDR >= 3 || window->m_ruleApplicator->preferHDR().valueOrDefault();
+ }
+ 
+ NColorManagement::SPCPRimaries CMonitor::getMasteringPrimaries() {
+@@ -2423,18 +2417,15 @@ NColorManagement::SImageDescription::SPCMasteringLuminances CMonitor::getMasteri
+     };
+ }
+ 
+-NColorManagement::PImageDescription CMonitor::getHDRImageDescription(NCMType::eCMType cmType) {
++NColorManagement::PImageDescription CMonitor::getHDRImageDescription() {
+     const auto  masteringPrimaries = getMasteringPrimaries();
+     const auto& defaultHDR         = DEFAULT_HDR_IMAGE_DESCRIPTION->value();
+-    const bool  edidPrimaries      = cmType == NCMType::CM_HDR_EDID;
+-    const auto  primaries =
+-        edidPrimaries && m_output->parsedEDID.chromaticityCoords.has_value() ? masteringPrimaries : NColorManagement::getPrimaries(NColorManagement::CM_PRIMARIES_BT2020);
+ 
+     return CImageDescription::from({
+         .transferFunction    = NColorManagement::CM_TRANSFER_FUNCTION_ST2084_PQ,
+-        .primariesNameSet    = !edidPrimaries,
++        .primariesNameSet    = true,
+         .primariesNamed      = NColorManagement::CM_PRIMARIES_BT2020,
+-        .primaries           = primaries,
++        .primaries           = NColorManagement::getPrimaries(NColorManagement::CM_PRIMARIES_BT2020),
+         .masteringPrimaries  = masteringPrimaries,
+         .luminances          = {.min       = minLuminance() >= 0 ? minLuminance() : defaultHDR.getTFMinLuminance(),
+                                 .max       = maxLuminance() > 0 ? sc<uint32_t>(maxLuminance()) : sc<uint32_t>(defaultHDR.getTFMaxLuminance()),
+diff --git a/src/output/Monitor.hpp b/src/output/Monitor.hpp
+index a06347ccda8..5288e1b7c75 100644
+--- a/src/output/Monitor.hpp
++++ b/src/output/Monitor.hpp
+@@ -344,12 +344,11 @@ namespace Monitor {
+ 
+         std::optional<NColorManagement::PImageDescription>          getFSImageDescription();
+         std::optional<NColorManagement::PImageDescription>          getAutoHDRImageDescription(const SP<CWLSurfaceResource>& surface);
+-        NCMType::eCMType                                            getAutoHDRType();
+         bool                                                        prefersHDRFor(PHLWINDOW window);
+ 
+         NColorManagement::SPCPRimaries                              getMasteringPrimaries();
+         NColorManagement::SImageDescription::SPCMasteringLuminances getMasteringLuminances();
+-        NColorManagement::PImageDescription                         getHDRImageDescription(NCMType::eCMType cmType);
++        NColorManagement::PImageDescription                         getHDRImageDescription();
+ 
+         uint32_t                                                    getPreferredReadFormat();
+ 
+diff --git a/src/output/MonitorColorController.cpp b/src/output/MonitorColorController.cpp
+index eebeb41f135..3da416b4c0c 100644
+--- a/src/output/MonitorColorController.cpp
++++ b/src/output/MonitorColorController.cpp
+@@ -115,7 +115,7 @@ void CMonitorColorController::applyAutoHDR(bool wantHDR, bool configuredHDR) {
+     if (!*PAUTOHDR || DESC_IS_HDR == wantHDR || (DESC_IS_HDR && configuredHDR))
+         return;
+ 
+-    const auto targetCM = wantHDR ? pMonitor->getAutoHDRType() : pMonitor->m_cmType;
++    const auto targetCM = wantHDR ? NCMType::CM_HDR : pMonitor->m_cmType;
+     LOG(Log::INFO, "[CM] Auto HDR: changing monitor cm to {}", sc<uint8_t>(targetCM));
+     pMonitor->applyCMType(targetCM, pMonitor->m_sdrEotf);
+     m_previousFSWindow.reset(); // trigger CTM update
+@@ -129,7 +129,7 @@ void CMonitorColorController::apply() {
+     static auto PNONSHADER = CConfigValue<Config::INTEGER>("render:non_shader_cm");
+     static auto PNSINTEROP = CConfigValue<Config::INTEGER>("render:non_shader_cm_interop");
+ 
+-    const bool  configuredHDR = (pMonitor->m_cmType == NCMType::CM_HDR_EDID || pMonitor->m_cmType == NCMType::CM_HDR);
++    const bool  configuredHDR = pMonitor->m_cmType == NCMType::CM_HDR;
+     const bool  canAutoHDR    = *PAUTOHDR && pMonitor->m_activeMonitorRule.m_iccFile.empty();
+     bool        wantHDR       = configuredHDR;
+ 
+diff --git a/tests/helpers/CMType.cpp b/tests/helpers/CMType.cpp
+index 0d2981cf57a..86f4afcfaf0 100644
+--- a/tests/helpers/CMType.cpp
++++ b/tests/helpers/CMType.cpp
+@@ -10,7 +10,7 @@ TEST(Helpers, cmTypeFromStringValid) {
+     EXPECT_EQ(fromString("wide"), CM_WIDE);
+     EXPECT_EQ(fromString("edid"), CM_EDID);
+     EXPECT_EQ(fromString("hdr"), CM_HDR);
+-    EXPECT_EQ(fromString("hdredid"), CM_HDR_EDID);
++    EXPECT_EQ(fromString("hdredid"), CM_HDR);
+     EXPECT_EQ(fromString("dcip3"), CM_DCIP3);
+     EXPECT_EQ(fromString("dp3"), CM_DP3);
+     EXPECT_EQ(fromString("adobe"), CM_ADOBE);
+@@ -30,7 +30,6 @@ TEST(Helpers, cmTypeToString) {
+     EXPECT_EQ(toString(CM_WIDE), "wide");
+     EXPECT_EQ(toString(CM_EDID), "edid");
+     EXPECT_EQ(toString(CM_HDR), "hdr");
+-    EXPECT_EQ(toString(CM_HDR_EDID), "hdredid");
+     EXPECT_EQ(toString(CM_DCIP3), "dcip3");
+     EXPECT_EQ(toString(CM_DP3), "dp3");
+     EXPECT_EQ(toString(CM_ADOBE), "adobe");
+@@ -42,7 +41,6 @@ TEST(Helpers, cmTypeRoundTrip) {
+     EXPECT_EQ(fromString(toString(CM_WIDE)), CM_WIDE);
+     EXPECT_EQ(fromString(toString(CM_EDID)), CM_EDID);
+     EXPECT_EQ(fromString(toString(CM_HDR)), CM_HDR);
+-    EXPECT_EQ(fromString(toString(CM_HDR_EDID)), CM_HDR_EDID);
+     EXPECT_EQ(fromString(toString(CM_DCIP3)), CM_DCIP3);
+     EXPECT_EQ(fromString(toString(CM_DP3)), CM_DP3);
+     EXPECT_EQ(fromString(toString(CM_ADOBE)), CM_ADOBE);
