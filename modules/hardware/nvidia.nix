@@ -55,9 +55,9 @@ in
               "RmEnableAggressiveVblank=1"
             ];
           };
-          # by default, when VRR is active, memclk will be maxed out. This isn't great for
-          # power consumption on idle. disable that behaviour and let memclk downclock.
           nvidia-modeset = {
+            # by default, when VRR is active, memclk will be maxed out. This isn't great for
+            # power consumption on idle. disable that behaviour and let memclk downclock.
             disable_vrr_memclk_switch = 1;
             # use lowest multiplier for VRR
             # stay at 1x until the frame rate falls below the VRR minimum

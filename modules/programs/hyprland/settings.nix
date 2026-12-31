@@ -114,7 +114,7 @@ in
         mouse_move_focuses_monitor = 0;
         # Focuses windows which ask for activation
         focus_on_activate = 1;
-        vrr = 2; # only apply VRR in fullscreen
+        vrr = 3; # only apply VRR in games and video content
         # screencopy_force_8b = false;
         # by default, ANR dialog shows up way too aggressively.
         anr_missed_pings = 6;
