@@ -64,6 +64,8 @@ in
             vrr_lfc_lowest_multiplier = 1;
             # time repeated frames in hardware, evens out low fps VRR
             vrr_lfc_hw_timer = 1;
+            # enter/leave HDR without a modeset. BT.2020 changes still use one
+            hdr_modeset = 0;
           };
         };
       };
