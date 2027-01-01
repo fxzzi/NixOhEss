@@ -402,7 +402,7 @@ diff --git a/src/backend/drm/DRM.cpp b/src/backend/drm/DRM.cpp
  }
  
  bool Aquamarine::CDRMBackend::shouldBlit() {
-@@ -1781,12 +1826,21 @@
+@@ -1802,12 +1847,21 @@
  bool Aquamarine::SDRMPlane::init(drmModePlane* plane) {
      id = plane->plane_id;
  
@@ -425,7 +425,7 @@ diff --git a/src/backend/drm/DRM.cpp b/src/backend/drm/DRM.cpp
      if (!getDRMProp(backend->gpu->fd, id, props.values.type, &type))
          return false;
  
-@@ -1846,13 +1900,21 @@
+@@ -1867,13 +1921,21 @@
          auto CRTC = backend->crtcs.at(i);
          if (type == DRM_PLANE_TYPE_PRIMARY && !CRTC->primary) {
              CRTC->primary = self.lock();
@@ -447,7 +447,7 @@ diff --git a/src/backend/drm/DRM.cpp b/src/backend/drm/DRM.cpp
      }
  
      return true;
-@@ -1922,10 +1984,12 @@
+@@ -1943,10 +2005,12 @@
  }
  
  bool Aquamarine::SDRMConnector::init(drmModeConnector* connector) {
@@ -461,7 +461,7 @@ diff --git a/src/backend/drm/DRM.cpp b/src/backend/drm/DRM.cpp
  
      auto name = drmModeGetConnectorTypeName(connector->connector_type);
      if (!name)
-@@ -2158,6 +2222,9 @@
+@@ -2179,6 +2243,9 @@
  
      backend->backend->log(AQ_LOG_DEBUG,
                            std::format("drm: connector {} crtc {} Colorspace ({})", szName, (props.values.Colorspace ? "supports" : "doesn't support"), props.values.Colorspace));
@@ -471,7 +471,7 @@ diff --git a/src/backend/drm/DRM.cpp b/src/backend/drm/DRM.cpp
  }
  
  void Aquamarine::SDRMConnector::connect(drmModeConnector* connector) {
-@@ -2642,6 +2709,7 @@
+@@ -2664,6 +2731,7 @@
          requiresSync = true;
          return false;
      }
@@ -479,7 +479,7 @@ diff --git a/src/backend/drm/DRM.cpp b/src/backend/drm/DRM.cpp
  
      if (!drmFB || drmFB->dead) {
          backend->log(AQ_LOG_ERROR, "drm: Asynchronous commit buffer failed to import to KMS");
-@@ -2928,6 +2996,8 @@
+@@ -2950,6 +3018,8 @@
              }
          }
  
@@ -488,7 +488,7 @@ diff --git a/src/backend/drm/DRM.cpp b/src/backend/drm/DRM.cpp
          if (!drmFB) {
              backend->backend->log(AQ_LOG_ERROR, "drm: Buffer failed to import to KMS");
              return false;
-@@ -3000,6 +3070,7 @@
+@@ -3022,6 +3092,7 @@
              } else
                  swapchain->rollback();
          }
@@ -496,7 +496,7 @@ diff --git a/src/backend/drm/DRM.cpp b/src/backend/drm/DRM.cpp
      }
  
      // Re-send CTM when it changes, when preserving a non-identity CTM over a modeset,
-@@ -3518,6 +3589,40 @@
+@@ -3540,6 +3611,40 @@
      return connector->sched.frameScheduled();
  }
  
@@ -537,7 +537,7 @@ diff --git a/src/backend/drm/DRM.cpp b/src/backend/drm/DRM.cpp
  int Aquamarine::CDRMOutput::getConnectorID() {
      return connector->id;
  }
-@@ -3533,6 +3638,7 @@
+@@ -3555,6 +3660,7 @@
  
      // scheduled from inside a running frame, schedule it once the running frame is done.
      rescheduleListener = connector->sched.rescheduleNeeded.listen([this]() { scheduleFrame(AQ_SCHEDULE_NEEDS_FRAME); });
