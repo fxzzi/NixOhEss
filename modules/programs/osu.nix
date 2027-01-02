@@ -24,6 +24,8 @@ let
         "env --unset=PIPEWIRE_LATENCY"
         # use the in game FPS limiter instead
         "MANGOHUD_FPS_LIMIT=0"
+        # let the game control vsync, its VRR mode relies on it
+        "MANGOHUD_CONFIG=read_cfg,gl_vsync=-2"
 
         # lazer uses sdl2 by default
         "OSU_SDL3=1"

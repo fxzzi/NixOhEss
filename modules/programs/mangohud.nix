@@ -11,22 +11,21 @@ let
     types
     mkIf
     generators
-    min
     concatStringsSep
     ;
-  inherit (builtins) floor;
   cfg = config.cfg.programs.mangohud;
 
-  # If VRR is enabled, cap FPS slightly *below* the refresh rate to avoid the FIFO filling up which would cause
-  # significant latency. Note that this optimization is *only* possible on VRR displays because it would cause
-  # periodic stutters on fixed refresh rate displays.
-  # see: <https://github.com/ppy/osu-framework/blob/06e28ecb30f9136304a4cd8889550884bf05a346/osu.Framework/Platform/GameHost.cs#L1358>
+  # If VRR is enabled, cap FPS slightly *below* the refresh rate, so frames don't arrive before the display is ready
+  # for them. With FIFO they would queue up and add significant latency. With immediate/mailbox they only wait or get
+  # dropped, which hurts frame pacing. Don't do this on fixed refresh rate displays, it would cause periodic stutters.
+  # This is the community-derived formula for the cap Reflex uses. It always leaves 1/3600s (~0.28ms) of slack per frame.
+  # see: <https://forums.blurbusters.com/viewtopic.php?p=125714>
   fpsLimit =
     let
       rr = cfg.refreshRate;
     in
     if config.cfg.programs.hyprland.hlConfig.misc.vrr != 0 then
-      floor (min (rr * 0.985) (rr - 2))
+      rr * 3600.0 / (rr + 3600)
     else
       rr;
 in
@@ -66,7 +65,6 @@ in
             # tonemapped in HDR. So lighten it ourselves
             text_outline_color = 262626;
             fps_limit = mkIf (cfg.refreshRate != null) "${toString fpsLimit},0";
-            vsync = 1;
             gl_vsync = 0;
             vulkan_present_mode = "immediate";
             preset = "0,1,2";
